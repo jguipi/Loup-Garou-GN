@@ -163,6 +163,8 @@ Le total de chaque scénario est vérifié : loups + autres rôles = nombre de j
 
 **Village (4) :** Voyante, Salvateur, Chasseur, Ivrogne.
 
+**Info annoncée au départ :** 2 loups et 4 villageois. Côté village, annoncer 1 rôle d'information, 1 de protection, 1 d'action et 1 de confusion. Ne révéler aucun rôle précis.
+
 **Symbole conseillé :** geste. À 6, c'est le plus facile à voir sans faire trop de bruit.
 
 **Faux symbole :** l'Ivrogne (un seul piège).
@@ -183,6 +185,8 @@ Le total de chaque scénario est vérifié : loups + autres rôles = nombre de j
 
 **Village (4) :** Voyante, Ivrogne, Reclus, Chasseur.
 
+**Info annoncée au départ :** 2 loups et 4 villageois seulement. Ne pas annoncer le nombre de rôles d'information ou de confusion : le doute entre la Voyante et l'Ivrogne est le cœur du scénario.
+
 **Symbole conseillé :** phrase de code.
 
 **Faux symbole :** l'Ivrogne.
@@ -200,6 +204,8 @@ Le total de chaque scénario est vérifié : loups + autres rôles = nombre de j
 **Loups (2) :** Loup simple, Loup blanc.
 
 **Village (4) :** Voyante, Sorcière, Chasseur, Soldat.
+
+**Info annoncée au départ :** 2 loups et 4 villageois seulement. Ne pas révéler les rôles précis, notamment la présence du Loup blanc.
 
 **Symbole conseillé :** objet caché.
 
@@ -219,6 +225,8 @@ Le total de chaque scénario est vérifié : loups + autres rôles = nombre de j
 
 **Village (4) :** Cupidon, Voyante, Salvateur, Corbeau.
 
+**Info annoncée au départ :** 2 loups et 4 villageois seulement. Ne pas annoncer les rôles précis ni l'existence des amoureux.
+
 **Symbole conseillé :** geste.
 
 **Faux symbole :** aucun.
@@ -236,6 +244,8 @@ Le total de chaque scénario est vérifié : loups + autres rôles = nombre de j
 **Loups (2) :** 2 Loups simples.
 
 **Village (4) :** Enfant sauvage, Voyante, Salvateur, Soldat.
+
+**Info annoncée au départ :** 2 loups et 4 villageois seulement. Ne pas révéler les rôles précis ni annoncer qu'un joueur peut rejoindre les loups.
 
 **Symbole conseillé :** objet caché.
 
@@ -255,6 +265,8 @@ Le total de chaque scénario est vérifié : loups + autres rôles = nombre de j
 
 **Village (4) :** Sorcière, Corbeau, Chasseur, Salvateur.
 
+**Info annoncée au départ :** 2 loups et 4 villageois. Ne pas révéler les rôles précis. Le titre annonce déjà l'absence de Voyante ; garder secrète l'information donnée à l'intervention 3.
+
 **Symbole conseillé :** phrase de code.
 
 **Faux symbole :** aucun (aucun rôle de confusion).
@@ -272,6 +284,8 @@ Le total de chaque scénario est vérifié : loups + autres rôles = nombre de j
 **Loups (2) :** 2 Loups simples.
 
 **Village (4) :** Détective, Empathe, Saint, Ivrogne.
+
+**Info annoncée au départ :** 2 loups et 4 villageois seulement. Ne pas annoncer le nombre de rôles d'information : le scénario repose sur les indices et leur interprétation.
 
 **Symbole conseillé :** objet caché.
 

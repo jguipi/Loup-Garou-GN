@@ -237,8 +237,8 @@ li input[type=checkbox]{margin-right:8px;accent-color:var(--gold)}
   .pcard .foot{padding:1mm 2mm;font-size:5.1pt}
   body[data-tab=print-all] .hero,body[data-tab=print-all] .tabs,body[data-tab=print-all] .layout,body[data-tab=print-all] #live,body[data-tab=print-all] footer{display:none!important}
   body[data-tab=print-all] #print-all{display:block!important}
-  body[data-tab=print-all] #print-all>header{margin-bottom:12mm}
-  body[data-tab=print-all] #print-all>header h1{font:900 20pt/1.1 var(--serif);margin:0 0 4mm;color:#111}
+  body[data-tab=print-all] #print-all>header{display:flex;align-items:baseline;justify-content:space-between;gap:4mm;margin-bottom:3mm;font-size:9pt;color:#444}
+  body[data-tab=print-all] #print-all>header h1{font:900 11pt/1.1 var(--serif);margin:0;color:#444}
   body[data-tab=print-all] #print-all>header p{margin:0}
   body[data-tab=print-all] #print-all .nbanner{display:block!important}
   body[data-tab=print-all] .print-doc{break-before:page}
@@ -246,7 +246,9 @@ li input[type=checkbox]{margin-right:8px;accent-color:var(--gold)}
   body[data-tab=print-all] .print-doc>h2{font:900 16pt/1.15 var(--serif);margin:0 0 6mm;padding-bottom:2mm;border-bottom:1px solid #999;break-after:avoid}
   body[data-tab=print-all] .print-doc-content{display:block;columns:1}
   body[data-tab=print-all] .print-doc-content .sec{break-inside:auto}
-  body[data-tab=print-all] .print-doc[data-kind=fiche] .print-doc-content,
+  body[data-tab=print-all] .print-doc[data-kind=fiche]>h2{font:900 17pt/1.1 var(--serif);color:#111;margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid #111;text-transform:uppercase;letter-spacing:.04em}
+  body[data-tab=print-all] .print-doc[data-kind=fiche] .print-doc-content{columns:2;column-gap:8px}
+  body[data-tab=print-all] .print-doc[data-kind=fiche] .sec{break-inside:avoid}
   body[data-tab=print-all] .print-doc[data-kind=personnages] .print-doc-content{columns:2;column-gap:8mm}
   body[data-tab=print-all] .print-doc[data-kind=fiche] .sec.verso{column-span:all;break-before:page}
   body[data-tab=print-all] .print-doc[data-kind=fiche] .intro,
