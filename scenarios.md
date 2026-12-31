@@ -5,6 +5,7 @@ Les règles de base sont dans `game.md`. Ce fichier donne :
 - Les quêtes générales (une par manche, ou une seule par partie à moins de 7 joueurs).
 
 Le total de chaque scénario est vérifié : loups + autres rôles = nombre de joueurs.
+Les effectifs indiqués n'incluent pas le maître du jeu.
 
 ## Choisir un scénario
 
@@ -23,12 +24,16 @@ Le total de chaque scénario est vérifié : loups + autres rôles = nombre de j
 | 11 | Le modèle | 6 | Un joueur peut devenir loup s'il perd son modèle |
 | 12 | Sans voyante | 6 | Aucune enquête, seulement des accusations |
 | 13 | Petit comité | 6 | Beaucoup d'informations, toutes les rumeurs sont vraies |
+| 14 | Première nuit à huit | 8 | Accessible, rôles variés et jeu équilibré |
+| 15 | Double brouillard | 8 | Enquêtes incertaines et fausses pistes |
+| 16 | La meute divisée | 8 | Trahison, alliances et rôles à risque |
 
 ### Descendre ou monter en nombre de joueurs
 
 - Pour retirer des joueurs, retirer dans cet ordre : les Maçons (2 à la fois), le Reclus, l'Idiot.
 - Pour en ajouter, ajouter le Fossoyeur, puis le Maire.
 - Garder le nombre de loups du tableau de `game.md` (6 à 10 : 2 loups, 11 à 15 : 3, 16 à 20 : 4).
+- Pour une partie à **8 joueurs**, utiliser de préférence l'un des scénarios 14 à 16 ci-dessous. Ils sont conçus pour cet effectif et ont chacun exactement 2 loups et 6 rôles du village.
 
 <!--n:1-6-->
 
@@ -294,6 +299,66 @@ Le total de chaque scénario est vérifié : loups + autres rôles = nombre de j
 **Twist, Vérité du village :** toutes les rumeurs lues par le maître du jeu sont vraies. L'Ivrogne reçoit une fausse carte de Voyante, même s'il n'y a pas de Voyante en jeu.
 
 **Quête :** compte collectif (jusqu'à 15).
+
+---
+
+## Scénario 14 : Première nuit à huit (8 joueurs)
+
+**Pour qui :** première partie à 8, avec des rôles faciles à expliquer.
+
+**Loups (2) :** 2 Loups simples.
+
+**Village (6) :** Voyante, Salvateur, Chasseur, Sorcière, Soldat, Reclus.
+
+**Info annoncée au départ :** 2 loups et 6 villageois. Ne pas révéler les rôles précis.
+
+**Symbole conseillé :** geste.
+
+**Faux symbole :** le Reclus peut paraître loup aux enquêtes qui le précisent.
+
+**Twist :** aucun. Utiliser les règles de base.
+
+**Quêtes :** dessin dans le dos, ordre sans parler, compte collectif.
+
+---
+
+## Scénario 15 : Double brouillard (8 joueurs)
+
+**Pour qui :** groupe qui aime les enquêtes contradictoires et les déductions.
+
+**Loups (2) :** 1 Loup simple, 1 Loup empoisonneur.
+
+**Village (6) :** Voyante, Ivrogne, Reclus, Renard, Salvateur, Chasseur.
+
+**Info annoncée au départ :** 2 loups et 6 villageois. Ne pas annoncer le nombre de rôles d'information ou de confusion.
+
+**Symbole conseillé :** phrase de code.
+
+**Faux symbole :** l'Ivrogne.
+
+**Twist, Deux visions :** la Voyante et l'Ivrogne reçoivent tous deux une carte de Voyante. L'Ivrogne reçoit des réponses plausibles mais fausses. Le Reclus paraît loup aux enquêtes. Le Loup empoisonneur peut fausser une enquête selon les règles du rôle.
+
+**Quêtes :** téléphone arabe, ordre sans parler, mime en équipe.
+
+---
+
+## Scénario 16 : La meute divisée (8 joueurs)
+
+**Pour qui :** groupe qui aime les trahisons et les alliances risquées.
+
+**Loups (2) :** 1 Loup simple, 1 Loup blanc.
+
+**Village (6) :** Voyante, Sorcière, Chasseur, Cupidon, Soldat, Renard.
+
+**Info annoncée au départ :** 2 loups et 6 villageois. Ne pas révéler les rôles précis, notamment la présence du Loup blanc.
+
+**Symbole conseillé :** objet caché.
+
+**Faux symbole :** aucun.
+
+**Twist, Trahison :** annoncer : « Un des loups ne joue pas pour la meute. » À partir de la manche 2, le Loup blanc peut viser l'autre loup avec une carte Attaque. S'il est le dernier loup actif à la fin, il gagne seul. Le Loup simple ne sait pas que son partenaire est le Loup blanc.
+
+**Quêtes :** pierre-feuille-ciseaux, mime en équipe, dessin dans le dos.
 
 ---
 
