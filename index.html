@@ -32,7 +32,7 @@ a{color:var(--gold)}
 .tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;justify-content:center;padding:10px;background:rgba(8,11,26,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .tab{font:600 14px var(--sans);color:var(--muted);text-decoration:none;padding:9px 20px;border-radius:999px;border:1px solid transparent;transition:.2s}
 .tab:hover{color:#fff}
-#nwrap{position:absolute;right:14px;top:50%;transform:translateY(-50%);font:600 14px var(--sans);color:var(--muted)}
+#nwrap{align-self:center;font:600 14px var(--sans);color:var(--muted)}
 #nsel{font:inherit;color:#fff;background:#151a3a;border:1px solid var(--line);border-radius:999px;padding:6px 10px;cursor:pointer}
 [data-off]{display:none!important}
 .nbanner{margin:0 0 24px;padding:14px 20px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--muted)}
@@ -279,6 +279,7 @@ li input[type=checkbox]{margin-right:8px;accent-color:var(--gold)}
   <a class="tab" href="#scenarios" data-tab="scenarios"><span class="e">🎭</span>Scénarios &amp; quêtes</a>
   <a class="tab" href="#fiche" data-tab="fiche"><span class="e">📄</span>Fiche joueur</a>
   <a class="tab" href="#mj" data-tab="mj"><span class="e">🎬</span>Fiche MJ</a>
+  <a class="tab" href="mj-board.html"><span class="e">🔒</span>Tableau MJ</a>
   <a class="tab" href="#personnages" data-tab="personnages"><span class="e">📖</span>Personnages</a>
   <a class="tab" href="#cartes" data-tab="cartes"><span class="e">🃏</span>Cartes</a>
   <label id="nwrap">👥 <select id="nsel" aria-label="Nombre de joueurs"></select></label>
