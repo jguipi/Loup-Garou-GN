@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "phase": "2",
+  "players": [
+    {
+      "id": "f4308cf6-ea24-4412-9f9b-bd84f997dcda",
+      "name": "Alice",
+      "role": "Soldat",
+      "camp": "wolf",
+      "notes": "Test sauvegarde"
+    },
+    {
+      "id": "401c6ee0-e2f4-4dba-9e60-dbfd61dddda4",
+      "name": "Bob",
+      "role": "Loup simple",
+      "camp": "wolf",
+      "notes": ""
+    },
+    {
+      "id": "cda08025-afef-4839-bea3-7ced1cf6a99a",
+      "name": "Claire",
+      "role": "Chasseur",
+      "camp": "village",
+      "notes": ""
+    }
+  ],
+  "events": [
+    {
+      "id": "edd74887-45b6-49f6-a076-532283b73d1c",
+      "time": "2026-12-31T22:30:18.867Z",
+      "phase": "1",
+      "kind": "vote",
+      "actor": "401c6ee0-e2f4-4dba-9e60-dbfd61dddda4",
+      "target": "f4308cf6-ea24-4412-9f9b-bd84f997dcda",
+      "actorName": "Bob",
+      "targetName": "Alice",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "91cff91d-47d1-4b42-be19-c02f1f47ddf4",
+      "time": "2026-12-31T22:30:18.877Z",
+      "phase": "1",
+      "kind": "vote",
+      "actor": "cda08025-afef-4839-bea3-7ced1cf6a99a",
+      "target": "f4308cf6-ea24-4412-9f9b-bd84f997dcda",
+      "actorName": "Claire",
+      "targetName": "Alice",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "0db5b630-4d47-4c65-9889-da822e4d84cc",
+      "time": "2026-12-31T22:30:18.878Z",
+      "phase": "1",
+      "kind": "attack",
+      "actor": "401c6ee0-e2f4-4dba-9e60-dbfd61dddda4",
+      "target": "f4308cf6-ea24-4412-9f9b-bd84f997dcda",
+      "actorName": "Bob",
+      "targetName": "Alice",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "0fcb3a6d-1040-4592-aaac-cccbc471f059",
+      "time": "2026-12-31T22:30:18.879Z",
+      "phase": "1",
+      "kind": "avoided",
+      "actor": null,
+      "target": "f4308cf6-ea24-4412-9f9b-bd84f997dcda",
+      "actorName": "Inconnu / MJ",
+      "targetName": "Alice",
+      "detail": "Soldat, première attaque ignorée",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "164d9f4f-8255-4b20-a4e7-75eabec55636",
+      "time": "2026-12-31T22:30:18.879Z",
+      "phase": "1",
+      "kind": "loss",
+      "actor": null,
+      "target": "401c6ee0-e2f4-4dba-9e60-dbfd61dddda4",
+      "actorName": "Inconnu / MJ",
+      "targetName": "Bob",
+      "detail": "",
+      "delta": -1,
+      "weight": 1
+    },
+    {
+      "id": "56c5eba4-8b87-42eb-9804-7d99a0f42c01",
+      "time": "2026-12-31T22:30:25.191Z",
+      "phase": "2",
+      "kind": "camp",
+      "actor": null,
+      "target": "f4308cf6-ea24-4412-9f9b-bd84f997dcda",
+      "actorName": "Inconnu / MJ",
+      "targetName": "Alice",
+      "detail": "Village → Loups",
+      "delta": 0,
+      "weight": 1,
+      "before": "village",
+      "after": "wolf"
+    },
+    {
+      "id": "e3f59805-ffd8-40e8-ae46-3acd6388f60f",
+      "time": "2026-12-31T22:30:57.904Z",
+      "phase": "2",
+      "kind": "heal",
+      "actor": null,
+      "target": "401c6ee0-e2f4-4dba-9e60-dbfd61dddda4",
+      "actorName": "Inconnu / MJ",
+      "targetName": "Bob",
+      "detail": "",
+      "delta": 1,
+      "weight": 1
+    },
+    {
+      "id": "27a173c1-031b-41b3-bdbc-f85584aceb3d",
+      "time": "2026-12-31T22:31:31.426Z",
+      "phase": "2",
+      "kind": "vote",
+      "actor": null,
+      "target": "f4308cf6-ea24-4412-9f9b-bd84f997dcda",
+      "actorName": "Inconnu / MJ",
+      "targetName": "Alice",
+      "detail": "",
+      "delta": 0,
+      "weight": 2
+    }
+  ]
+}

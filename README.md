@@ -24,6 +24,20 @@ Le projet ne nécessite ni installation de dépendances, ni étape de compilatio
 - Les onglets **Fiche joueur**, **Fiche MJ**, **Personnages** et **Cartes** proposent une version imprimable. Les cartes sont au format compact de 47 x 65 mm, avec 16 cartes par page A4. Utilise le bouton **Imprimer**, puis choisis l'imprimante ou l'option d'enregistrement en PDF du navigateur.
 - **Tout imprimer** génère un seul paquet : fiche joueur, guide des personnages et cartes compatibles avec le nombre sélectionné. Les scénarios, la fiche MJ et les règles complètes sont exclus. Imprime-les depuis leurs onglets si nécessaire.
 
+### Tableau secret du MJ
+
+Ouvre **Tableau MJ** depuis les onglets, ou [http://localhost:8000/mj-board.html](http://localhost:8000/mj-board.html). Utilise cette page seulement sur l'ordinateur du MJ. Le masque d'entrée et le bouton **Masquer le tableau** cachent l'écran, mais ne sont pas une authentification. Ne partage pas le navigateur avec les joueurs.
+
+- Ajoute les joueurs et leurs rôles secrets. Chacun commence avec 2 vies. Note le camp réel, les amoureux, le modèle et les pouvoirs utilisés.
+- Choisis la manche, puis enregistre qui vote pour qui, les attaques, les protections, les pertes de vie et les morts évitées avec leur raison. Pour les bulletins anonymes, laisse l'auteur inconnu. Le tableau ne peut pas retrouver un auteur absent du bulletin.
+- Les votes sont comptés par manche. Une attaque ou un vote ne retire pas de vie automatiquement : résous les effets selon les règles, puis note le résultat. La limite d'une vie perdue par manche est vérifiée, avec l'exception du Chasseur.
+- Le journal conserve l'ordre et l'heure des événements. Les changements de rôle et de camp y figurent aussi. Les notes des joueurs restent un aide-mémoire modifiable. **Annuler le dernier événement** corrige la dernière saisie et recalcule les vies et les votes.
+- La sauvegarde est locale au navigateur et à l'adresse du site. Utilise un seul onglet de suivi. **Exporter l'histoire (JSON)** conserve une copie privée, avec les rôles secrets. Il n'y a pas d'import ni de synchronisation entre appareils. Exporte avant **Nouvelle partie**, avant d'effacer les données du navigateur ou de changer d'adresse.
+- À la fin, indique le résultat annoncé et les derniers faits marquants dans **Fin de partie : le récap pour l'IA**. Clique sur **Créer le fichier récap pour l'IA (.md)**. Le fichier contient les rôles initiaux et finaux, les vies restantes, les votes par manche, le journal complet et une consigne pour un récit excitant avec jusqu'à 5 faits saillants, sans inventer de faits. Le résultat n'est jamais déduit automatiquement.
+- Après la révélation des rôles, joins ce fichier à ton IA et demande-lui de suivre la consigne incluse. Relis le récit avant de le partager. Le site ne contacte aucune IA : tu décides où transmettre ce fichier privé. Les événements non saisis et les auteurs de bulletins anonymes restent inconnus.
+
+Le tableau est exclu des impressions. Aucun changement aux règles du jeu.
+
 ## Contenu du projet
 
 | Fichier | Contenu |
@@ -34,6 +48,7 @@ Le projet ne nécessite ni installation de dépendances, ni étape de compilatio
 | `fiche-mj.md` | Checklist, résolution des manches et aide-mémoire du maître du jeu. |
 | `cartes.md` | Données des cartes imprimables et du guide des personnages. |
 | `index.html` | Site statique qui transforme les fichiers Markdown en pages interactives et imprimables. |
+| `mj-board.html` | Tableau local et journal secret du maître du jeu. |
 | `vendor/marked.min.js` | Parseur Markdown local utilisé par le site. |
 
 Les fichiers `fiche-joueur.pdf`, `fiche-mj.pdf`, `cartes.pdf` et `guide-personnages.pdf` sont des exports. Ils ne se mettent pas à jour avec les fichiers Markdown. Réexporte-les après toute modification destinée à l'impression.
