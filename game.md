@@ -842,6 +842,13 @@ Pour une première partie avec **6 joueurs** (le groupe prévu) :
 - **3 manches, une seule quête de 5 à 10 minutes.**
 - **60 minutes de jeu.**
 
+Pour une partie avec **8 joueurs** (sans compter le maître du jeu) :
+
+- Choisir l'un des scénarios **Première nuit à huit**, **Double brouillard** ou **La meute divisée** (voir `scenarios.md`).
+- **2 loups et 6 rôles du village**, conformément au tableau des effectifs.
+- **3 manches et une quête par manche.** La règle d'une quête unique ne concerne que les groupes de moins de 7 joueurs.
+- Prévoir environ **60 à 75 minutes**.
+
 <!--/n-->
 
 <!--n:10-16-->
