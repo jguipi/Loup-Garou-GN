@@ -1,0 +1,363 @@
+# SCÉNARIOS : STYLES DE PARTIE ET QUÊTES
+
+Les règles de base sont dans `game.md`. Ce fichier donne :
+- Des combinaisons de rôles prêtes à jouer (aucun rôle sans pouvoir).
+- Les quêtes générales (une par manche, ou une seule par partie à moins de 7 joueurs).
+
+Le total de chaque scénario est vérifié : loups + autres rôles = nombre de joueurs.
+
+## Choisir un scénario
+
+| # | Nom | Joueurs | Ambiance |
+|---|---|---:|---|
+| 1 | Classique de la meute | 12 | Facile, bon pour une première partie |
+| 2 | Chaos et faux-semblants | 13 | Beaucoup de confusion, personne ne sait à qui se fier |
+| 3 | Le loup solitaire | 12 | Un loup trahit la meute |
+| 4 | Contagion | 14 à 15 | Les loups peuvent convertir |
+| 5 | Mascarade | 13 | Beaucoup d'informations, style *Blood on the Clocktower* |
+| 6 | Mini-soirée | 10 | Format court, 2 manches |
+| 7 | Huis clos | 6 | Petit groupe, 60 minutes |
+| 8 | Brouillard | 6 | Deux fausses Voyantes, personne ne sait laquelle est vraie |
+| 9 | Le traître | 6 | Un loup tue l'autre pour gagner seul |
+| 10 | Cœurs brisés | 6 | Des amoureux liés, peut-être de camps opposés |
+| 11 | Le modèle | 6 | Un joueur peut devenir loup s'il perd son modèle |
+| 12 | Sans voyante | 6 | Aucune enquête, seulement des accusations |
+| 13 | Petit comité | 6 | Beaucoup d'informations, toutes les rumeurs sont vraies |
+
+### Descendre ou monter en nombre de joueurs
+
+- Pour retirer des joueurs, retirer dans cet ordre : les Maçons (2 à la fois), le Reclus, l'Idiot.
+- Pour en ajouter, ajouter le Fossoyeur, puis le Maire.
+- Garder le nombre de loups du tableau de `game.md` (6 à 10 : 2 loups, 11 à 15 : 3, 16 à 20 : 4).
+
+<!--n:1-6-->
+
+### Moins de 7 joueurs (scénarios 7 à 13)
+
+- **Une seule quête par partie**, à l'intervention 3 (fin de la manche 2). Au plus un bonus ou un avantage dans toute la partie. La soirée libre n'est presque pas interrompue.
+- Horaire de 60 minutes : 20 h 30 départ, 20 h 45 fin de la manche 1, 21 h 00 fin de la manche 2 et quête, 21 h 15 fin de la manche 3, 21 h 30 conseil final.
+- Les loups ont 3 cartes Attaque chacun. La deadline de meute se réduit à trouver 1 partenaire.
+- Les loups gagnent à 2 loups contre 2 non-loups actifs. Les deux vies par joueur donnent le temps de jouer.
+- Les duels se jouent à 2 équipes de 3, un champion par équipe. Les fantômes jouent la quête, sans être champions.
+- Interdits à 6 : Maçons, Chien-loup, Infect Père des Loups (la parité arrive trop vite). Cupidon, Loup blanc et Enfant sauvage ne sont permis que dans leur scénario.
+
+<!--/n-->
+
+---
+
+## Scénario 1 : Classique de la meute (12 joueurs)
+
+**Pour qui :** première partie, groupe qui découvre le jeu.
+
+**Loups (3) :** 3 Loups simples.
+
+**Village (9) :** Voyante, Salvateur, Chasseur, Sorcière, Soldat, Ivrogne, Reclus, Maçon, Maçon.
+
+**Symbole conseillé :** objet caché (autocollant sous le badge).
+
+**Faux symbole :** l'Ivrogne.
+
+**Twist :** aucun. Les règles de base seulement.
+
+**Quêtes :** dessin dans le dos, beer pong, compte collectif.
+
+---
+
+## Scénario 2 : Chaos et faux-semblants (13 joueurs)
+
+**Pour qui :** groupe qui connaît déjà le jeu et veut du chaos.
+
+**Loups (3) :** 2 Loups simples, 1 Loup empoisonneur.
+
+**Village (10) :** Voyante, Ivrogne, Reclus, Espion, Trouble-fête, Saint, Corbeau, Idiot, Salvateur, Enfant sauvage.
+
+**Symbole conseillé :** phrase de code.
+
+**Faux symbole :** l'Ivrogne et l'Espion.
+
+**Twist, Brouillard de minuit :** à chaque manche, le maître du jeu choisit une enquête au hasard et lui donne une réponse fausse. Personne ne sait laquelle.
+
+**Quêtes :** téléphone arabe, tour de gobelets, ordre sans parler.
+
+---
+
+## Scénario 3 : Le loup solitaire (12 joueurs)
+
+**Pour qui :** groupe qui aime les trahisons.
+
+**Loups (3) :** 2 Loups simples, 1 Loup blanc.
+
+**Village (9) :** Voyante, Sorcière, Chasseur, Cupidon, Soldat, Petite fille, Renard, Idiot, Montreur d'ours.
+
+**Symbole conseillé :** geste.
+
+**Faux symbole :** aucun (les loups ont déjà assez de problèmes).
+
+**Twist, Trahison :** le maître du jeu annonce au départ : « Un des loups ne joue pas pour la meute. » Le Loup blanc ne sait pas que les autres ne savent pas qui il est. S'il est le dernier loup actif à la fin, il gagne seul.
+
+**Quêtes :** pierre-feuille-ciseaux, mime en équipe, dessin dans le dos.
+
+---
+
+## Scénario 4 : Contagion (14 à 15 joueurs)
+
+**Pour qui :** grand groupe qui veut de la tension.
+
+**Loups (3) :** 1 Infect Père des Loups, 2 Loups simples.
+
+**Village (11) :** Chien-loup, Enfant sauvage, Voyante, Salvateur, Sorcière, Chasseur, Cupidon, Soldat, Montreur d'ours, Renard, Gitane.
+
+**Pour 15 joueurs :** ajouter le Fossoyeur.
+
+**Symbole conseillé :** objet caché. Le maître du jeu garde des autocollants de rechange pour les convertis.
+
+**Faux symbole :** aucun.
+
+**Twist, Contagion silencieuse :** une conversion n'est jamais annoncée. Le converti reçoit une enveloppe discrète. Le village le comprend seulement en regardant les votes et les attaques.
+
+**Quêtes :** beer pong, téléphone arabe, ordre sans parler.
+
+---
+
+## Scénario 5 : Mascarade (13 joueurs)
+
+**Pour qui :** groupe qui aime l'information et la déduction (esprit *Blood on the Clocktower*).
+
+**Loups (3) :** 2 Loups simples, 1 Loup empoisonneur.
+
+**Village (10) :** Lavandière, Détective, Empathe, Voyante, Fossoyeur, Ivrogne, Reclus, Maire, Soldat, Saint.
+
+**Symbole conseillé :** phrase de code.
+
+**Faux symbole :** l'Ivrogne.
+
+**Twist, Vérité du village :** toutes les rumeurs que le maître du jeu lit à voix haute sont vraies. Il choisit seulement les rumeurs qu'il peut confirmer. Les joueurs apprennent donc à se méfier des rumeurs qu'il ne lit pas.
+
+**Quêtes :** compte collectif, mime en équipe, tour de gobelets.
+
+---
+
+## Scénario 6 : Mini-soirée (10 joueurs)
+
+**Pour qui :** petit groupe avec peu de temps. 45 minutes.
+
+**Loups (2) :** 2 Loups simples.
+
+**Village (8) :** Voyante, Salvateur, Chasseur, Ivrogne, Reclus, Idiot, Soldat, Renard.
+
+**Symbole conseillé :** geste.
+
+**Faux symbole :** l'Ivrogne.
+
+**Twist, Format court :** seulement **2 manches** et **2 quêtes**. Interventions à 20 h 30, 20 h 45, 21 h 00, 21 h 15 (conseil final). La règle de fin de partie s'applique après le conseil final.
+
+**Quêtes :** beer pong, dessin dans le dos.
+
+---
+
+## Scénario 7 : Huis clos (6 joueurs)
+
+**Pour qui :** le groupe de l'événement. 60 minutes.
+
+**Loups (2) :** 2 Loups simples.
+
+**Village (4) :** Voyante, Salvateur, Chasseur, Ivrogne.
+
+**Symbole conseillé :** geste. À 6, c'est le plus facile à voir sans faire trop de bruit.
+
+**Faux symbole :** l'Ivrogne (un seul piège).
+
+**Twist, Chaque vie compte :** la première perte de vie de la partie est annoncée publiquement (sans dire la cause). Les joueurs savent qu'il se passe quelque chose.
+
+**Règles à 6 :** voir « Moins de 7 joueurs » plus haut.
+
+**Quête :** dessin dans le dos.
+
+---
+
+## Scénario 8 : Brouillard (6 joueurs)
+
+**Pour qui :** groupe qui aime douter de tout. 60 minutes.
+
+**Loups (2) :** 2 Loups simples.
+
+**Village (4) :** Voyante, Ivrogne, Reclus, Chasseur.
+
+**Symbole conseillé :** phrase de code.
+
+**Faux symbole :** l'Ivrogne.
+
+**Twist, Double doute :** la Voyante et l'Ivrogne reçoivent la même carte de Voyante. Aucun des deux ne sait s'il est le vrai. Le Reclus paraît loup aux deux.
+
+**Quête :** ordre sans parler.
+
+---
+
+## Scénario 9 : Le traître (6 joueurs)
+
+**Pour qui :** groupe qui aime les trahisons. 60 minutes.
+
+**Loups (2) :** Loup simple, Loup blanc.
+
+**Village (4) :** Voyante, Sorcière, Chasseur, Soldat.
+
+**Symbole conseillé :** objet caché.
+
+**Faux symbole :** aucun.
+
+**Twist, Trahison :** le maître du jeu annonce au départ : « L'un des loups ne joue pas pour la meute. » À partir de la manche 2, le Loup blanc peut viser l'autre loup avec une carte Attaque. S'il est le dernier loup actif à la fin, il gagne seul. Le Loup simple ne sait pas que son partenaire est le Loup blanc.
+
+**Quête :** pierre-feuille-ciseaux.
+
+---
+
+## Scénario 10 : Cœurs brisés (6 joueurs)
+
+**Pour qui :** groupe qui aime les alliances forcées. 60 minutes.
+
+**Loups (2) :** 2 Loups simples.
+
+**Village (4) :** Cupidon, Voyante, Salvateur, Corbeau.
+
+**Symbole conseillé :** geste.
+
+**Faux symbole :** aucun.
+
+**Twist, Amour fatal :** Cupidon désigne 2 amoureux en secret au départ (lui-même est permis). Les amoureux se connaissent par enveloppe. Si l'un perd sa dernière vie, l'autre perd 1 vie. Un loup peut aimer un joueur du village.
+
+**Quête :** mime en équipe.
+
+---
+
+## Scénario 11 : Le modèle (6 joueurs)
+
+**Pour qui :** groupe qui accepte le risque. 60 minutes.
+
+**Loups (2) :** 2 Loups simples.
+
+**Village (4) :** Enfant sauvage, Voyante, Salvateur, Soldat.
+
+**Symbole conseillé :** objet caché.
+
+**Faux symbole :** aucun.
+
+**Twist, Bombe à retardement :** si le modèle de l'Enfant sauvage perd sa dernière vie, l'Enfant devient loup. Si le modèle était du village, les loups passent à 3 contre 2 et gagnent aussitôt. Le village doit protéger le modèle sans savoir qui est l'Enfant sauvage. Le choix du modèle est un pari.
+
+**Quête :** beer pong.
+
+---
+
+## Scénario 12 : Sans voyante (6 joueurs)
+
+**Pour qui :** groupe qui préfère accuser que consulter. 60 minutes.
+
+**Loups (2) :** Loup simple, Loup empoisonneur.
+
+**Village (4) :** Sorcière, Corbeau, Chasseur, Salvateur.
+
+**Symbole conseillé :** phrase de code.
+
+**Faux symbole :** aucun (aucun rôle de confusion).
+
+**Twist, Œil ouvert :** aucune enquête dans cette partie. À l'intervention 3, le maître du jeu annonce publiquement un joueur actif qui **n'est pas** un loup (tiré au hasard parmi les non-loups).
+
+**Quête :** téléphone arabe.
+
+---
+
+## Scénario 13 : Petit comité (6 joueurs)
+
+**Pour qui :** groupe qui aime l'information et la déduction. 60 minutes.
+
+**Loups (2) :** 2 Loups simples.
+
+**Village (4) :** Détective, Empathe, Saint, Ivrogne.
+
+**Symbole conseillé :** objet caché.
+
+**Faux symbole :** l'Ivrogne.
+
+**Twist, Vérité du village :** toutes les rumeurs lues par le maître du jeu sont vraies. L'Ivrogne reçoit une fausse carte de Voyante, même s'il n'y a pas de Voyante en jeu.
+
+**Quête :** compte collectif (jusqu'à 15).
+
+---
+
+## Les quêtes
+
+Chaque quête indique : type, durée, matériel, et ce qu'elle rapporte. Les quêtes coopératives donnent un succès (bonus du village) ou un échec (avantage des loups). Les duels d'équipes ne révèlent aucun loup : l'équipe gagnante choisit en secret qui reçoit un bonus. Voir `game.md` section 8.
+
+Le maître du jeu peut choisir librement, ou tirer une quête au hasard.
+
+### 1. Dessin dans le dos (coopérative)
+
+- **Durée :** 5 à 8 minutes.
+- **Matériel :** un mot sur une carte.
+- **Déroulement :** le maître du jeu place tout le monde en file (ordre tiré au sort). Le premier lit le mot, puis le dessine avec le doigt dans le dos du suivant. Chacun a 30 secondes. Le suivant redessine ce qu'il a senti dans le dos de la personne qui le suit. Le dernier devine le mot. Il a une seule réponse.
+- **Succès :** le mot est juste. Le maître du jeu accepte un synonyme évident.
+- **Sabotage :** un loup peut dessiner un autre mot ou déformer le dessin. Un loup trop évident se fait repérer à la fin.
+
+### 2. Téléphone arabe (coopérative)
+
+- **Durée :** 5 minutes.
+- **Matériel :** une phrase de 10 mots sur une carte.
+- **Déroulement :** le maître du jeu murmure la phrase au premier. Elle passe de bouche à oreille dans l'ordre de la file. Le dernier répète la phrase à voix haute.
+- **Succès :** au plus 2 mots sont faux.
+- **Sabotage :** un loup change un mot ou en avale un.
+
+### 3. Ordre sans parler (coopérative)
+
+- **Durée :** 3 à 5 minutes.
+- **Matériel :** aucun.
+- **Déroulement :** tout le monde se range en ligne par mois de naissance, de janvier à décembre, sans parler ni écrire. Gestes seulement.
+- **Succès :** au plus 2 joueurs mal placés. Plusieurs joueurs nés le même mois peuvent se placer dans n'importe quel ordre.
+- **Sabotage :** un loup peut montrer un faux mois avec ses doigts.
+
+### 4. Compte collectif (coopérative)
+
+- **Durée :** 5 minutes.
+- **Matériel :** minuteur.
+- **Déroulement :** en cercle, les joueurs doivent compter de 1 à 20 (de 1 à 15 à 6 joueurs) sans ordre défini. Si deux personnes parlent en même temps, le compte recommence à 1.
+- **Succès :** atteindre le but avant la fin du temps.
+- **Sabotage :** un loup peut parler en même temps que quelqu'un, en faisant semblant de s'être trompé.
+
+### 5. Mime en équipe (coopérative)
+
+- **Durée :** 5 à 8 minutes.
+- **Matériel :** 5 mots sur des cartes.
+- **Déroulement :** le maître du jeu désigne un mimeur différent pour chaque mot. Le groupe a 40 secondes par mot pour deviner.
+- **Succès :** au moins 3 mots sur 5 trouvés.
+- **Sabotage :** un loup mimeur peut mimer de façon confuse. Un loup dans le groupe peut proposer de mauvaises réponses à voix haute.
+
+### 6. Beer pong (duel de champions)
+
+- **Durée :** 5 à 8 minutes.
+- **Matériel :** 6 gobelets par côté, 2 balles. Remplir d'eau, ou jouer sans alcool.
+- **Déroulement :** le maître du jeu forme 2 équipes avec des jetons de couleur. Chaque équipe choisit un champion en 1 minute. Les champions jouent une partie rapide à 3 gobelets chacun. Les équipes peuvent encourager, pas aider.
+- **Récompense :** l'équipe gagnante choisit en secret une personne (dans l'équipe ou non, elle-même incluse) qui reçoit un bonus. Voir `game.md` section 8.
+- **Pas d'échec du village :** le résultat ne révèle jamais si un loup a gagné.
+- **Égalité :** nouvelle manche de 2 minutes.
+
+### 7. Tour de gobelets (duel de champions)
+
+- **Durée :** 5 minutes.
+- **Matériel :** 15 gobelets par équipe, bandeau.
+- **Déroulement :** chaque équipe choisit un champion qui construit une tour les yeux bandés. Son équipe le guide à la voix pendant 3 minutes.
+- **Récompense :** comme le beer pong. La tour la plus haute gagne. Si elle tombe, l'autre équipe gagne.
+
+### 8. Pierre-feuille-ciseaux (duel de champions)
+
+- **Durée :** 3 à 5 minutes.
+- **Matériel :** aucun.
+- **Déroulement :** 2 équipes ou plus. Chaque équipe choisit un champion. Les champions jouent en tournoi éclair, meilleur de 3.
+- **Récompense :** comme le beer pong.
+- **Variante :** bras de fer pour des équipes de 2 seulement.
+
+---
+
+## Notes pour le maître du jeu
+
+- Préparer les cartes de quête avant la soirée. Ne pas improviser les critères de succès.
+- Pour les duels, tirer les équipes au hasard avec des jetons. Ne pas essayer d'équilibrer le nombre de loups par équipe : l'incertitude fait partie du jeu.
+- Pour les quêtes coopératives, ne pas révéler tout de suite qui a saboté. Laisser les confessions et les rumeurs le faire.
+- Si une quête traîne, couper après 10 minutes et compter l'échec.
