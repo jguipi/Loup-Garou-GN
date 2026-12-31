@@ -1,6 +1,6 @@
 # CARTES : RÔLES, MISSIONS, QUÊTES
 
-Imprime, découpe sur les bordures et remets une carte à chaque joueur dans son enveloppe. Format carte à jouer (63 x 88 mm), 9 cartes par page A4. À l'impression, choisis "Échelle 100 %" et "Aucune marge" ou "Par défaut".
+Imprime, découpe sur les bordures et remets une carte à chaque joueur dans son enveloppe. Format compact (47 x 65 mm), 16 cartes par page A4, en grille de 4 x 4. Les catégories partagent les pages pour limiter le nombre de feuilles. À l'impression, choisis "Échelle 100 %" et "Aucune marge" ou "Par défaut".
 
 ## Cartes de rôle
 
