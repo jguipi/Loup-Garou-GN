@@ -47,6 +47,7 @@ a{color:var(--gold)}
 #toc a:hover{background:rgba(255,255,255,.05);color:#fff}
 #toc a.on{background:rgba(240,201,120,.1);color:#fff;border-left-color:var(--gold)}
 @media (max-width:960px){.layout{grid-template-columns:1fr}#toc{display:none}}
+@media (max-width:760px){#nwrap{position:static;transform:none;margin-left:auto}}
 
 /* ---------- sections ---------- */
 .intro{color:var(--muted);font-size:17px;margin-bottom:28px}
@@ -147,6 +148,8 @@ li input[type=checkbox]{margin-right:8px;accent-color:var(--gold)}
 .rl .e{font-size:20px;line-height:1.3;flex:none}
 .rl p{margin:0;font-size:14px;line-height:1.4}
 .rls[class*=cat-] .rl b{color:var(--c)}
+#print-all{display:none}
+.print-card-pages{display:none}
 
 /* ---------- role cards (63 x 88 mm) and character guide ---------- */
 .tabs{flex-wrap:wrap}
@@ -219,9 +222,43 @@ li input[type=checkbox]{margin-right:8px;accent-color:var(--gold)}
   body[data-tab=cartes] #content{display:block;columns:auto}
   body[data-tab=cartes] .sec{border:0;padding:0;margin:0;background:none;break-inside:auto}
   body[data-tab=cartes] .sec>h2,body[data-tab=cartes] .intro,body[data-tab=cartes] .ptitle{display:none}
-  .cpage{display:grid;grid-template-columns:repeat(3,63mm);grid-auto-rows:88mm;justify-content:center;gap:0;margin:0;break-after:page}
+  body[data-tab=cartes] #content>.sec .cpage{display:none}
+  body[data-tab=cartes] #content>.print-card-pages{display:block}
+  .cpage{display:grid;grid-template-columns:repeat(4,47mm);grid-auto-rows:65mm;justify-content:center;gap:1mm;margin:0;break-after:page}
   #content>.sec:last-child .cpage:last-child{break-after:auto}
-  .pcard{zoom:1}
+  body[data-tab=cartes] #content>.print-card-pages .cpage:last-child{break-after:auto}
+  .pcard{zoom:1;width:47mm;height:65mm;border-radius:1.5mm;font-size:7.3pt;line-height:1.15}
+  .pcard .top{gap:1mm;padding:1.4mm 2mm}
+  .pcard .em{font-size:16pt}
+  .pcard .camp{font-size:4.8pt}
+  .pcard h4{font-size:9.2pt}
+  .pcard .body{gap:1mm;padding:1.4mm 1.6mm}
+  .pcard .f b{font-size:5.1pt;letter-spacing:.05em;margin-bottom:0}
+  .pcard .foot{padding:1mm 2mm;font-size:5.1pt}
+  body[data-tab=print-all] .hero,body[data-tab=print-all] .tabs,body[data-tab=print-all] .layout,body[data-tab=print-all] #live,body[data-tab=print-all] footer{display:none!important}
+  body[data-tab=print-all] #print-all{display:block!important}
+  body[data-tab=print-all] #print-all>header{margin-bottom:12mm}
+  body[data-tab=print-all] #print-all>header h1{font:900 20pt/1.1 var(--serif);margin:0 0 4mm;color:#111}
+  body[data-tab=print-all] #print-all>header p{margin:0}
+  body[data-tab=print-all] #print-all .nbanner{display:block!important}
+  body[data-tab=print-all] .print-doc{break-before:page}
+  body[data-tab=print-all] .print-doc:first-of-type{break-before:auto}
+  body[data-tab=print-all] .print-doc>h2{font:900 16pt/1.15 var(--serif);margin:0 0 6mm;padding-bottom:2mm;border-bottom:1px solid #999;break-after:avoid}
+  body[data-tab=print-all] .print-doc-content{display:block;columns:1}
+  body[data-tab=print-all] .print-doc-content .sec{break-inside:auto}
+  body[data-tab=print-all] .print-doc[data-kind=fiche] .print-doc-content,
+  body[data-tab=print-all] .print-doc[data-kind=personnages] .print-doc-content{columns:2;column-gap:8mm}
+  body[data-tab=print-all] .print-doc[data-kind=fiche] .sec.verso{column-span:all;break-before:page}
+  body[data-tab=print-all] .print-doc[data-kind=fiche] .intro,
+  body[data-tab=print-all] .print-doc[data-kind=personnages] .intro{column-span:all}
+  body[data-tab=print-all] .print-doc[data-kind=cartes] .print-doc-content{columns:auto}
+  body[data-tab=print-all] .print-doc[data-kind=cartes] .sec{border:0;padding:0;margin:0;background:none;break-inside:auto}
+  body[data-tab=print-all] .print-doc[data-kind=cartes] .sec>h2,
+  body[data-tab=print-all] .print-doc[data-kind=cartes] .intro{display:none}
+  body[data-tab=print-all] .print-doc[data-kind=cartes]>h2{display:none}
+  body[data-tab=print-all] .print-doc[data-kind=cartes] .sec .cpage{display:none}
+  body[data-tab=print-all] .print-doc[data-kind=cartes] .print-card-pages{display:block}
+  body[data-tab=print-all] .print-doc[data-kind=cartes] .print-card-pages .cpage:last-child{break-after:auto}
 }
 </style>
 </head>
@@ -245,6 +282,7 @@ li input[type=checkbox]{margin-right:8px;accent-color:var(--gold)}
   <a class="tab" href="#personnages" data-tab="personnages"><span class="e">📖</span>Personnages</a>
   <a class="tab" href="#cartes" data-tab="cartes"><span class="e">🃏</span>Cartes</a>
   <label id="nwrap">👥 <select id="nsel" aria-label="Nombre de joueurs"></select></label>
+  <button class="tab" id="printallbtn" type="button" onclick="printAll()" disabled><span class="e">🖨️</span>Tout imprimer</button>
   <button class="tab" id="printbtn" onclick="window.print()" hidden><span class="e">🖨️</span>Imprimer (A4 recto verso)</button>
 </nav>
 
@@ -253,6 +291,7 @@ li input[type=checkbox]{margin-right:8px;accent-color:var(--gold)}
   <nav id="toc"></nav>
   <main id="content"></main>
 </div>
+<main id="print-all"></main>
 
 <footer>Cette page se met à jour toute seule quand <code>game.md</code> ou <code>scenarios.md</code> change.</footer>
 <div id="live"><i></i><span id="live-t">connexion...</span></div>
@@ -304,11 +343,16 @@ li input[type=checkbox]{margin-right:8px;accent-color:var(--gold)}
    2. Helpers
    ========================================================= */
 const FILES={game:'game.md',scenarios:'scenarios.md',fiche:'fiche-joueur.md',mj:'fiche-mj.md',cartes:'cartes.md',personnages:'cartes.md'};
+const PRINT_TABS=['fiche','personnages','cartes'];
 const TAB_LABEL={game:'Le jeu',scenarios:'Scénarios & quêtes',fiche:'Fiche joueur',mj:'Fiche MJ',cartes:'Cartes',personnages:'Personnages'};
 const $=(s,r=document)=>r.querySelector(s);
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const pick=(map,text,dflt)=>{const n=norm(text);for(const [k,v] of map)if(n.includes(k))return v;return dflt};
+function markRoleAvailability(el,name){
+  const role=norm(name);
+  if(role.startsWith('macon')||role==='chien-loup'||role==='infect pere des loups')el.dataset.n='7-20';
+}
 
 const ROLE_EMOJI=[['loup blanc','🤍'],['empoisonneur','☠️'],['infect','🧟'],['chien-loup','🐕'],['loup','🐺'],['voyante','🔮'],['lavandiere','🧺'],['detective','🕵️'],['empathe','💞'],['fossoyeur','⚰️'],['renard','🦊'],['ours','🐻'],['gitane','🪬'],['salvateur','🛡️'],['soldat','⚔️'],['maire','🏛️'],['sorciere','🧪'],['chasseur','🏹'],['corbeau','🐦‍⬛'],['cupidon','💘'],['idiot','🤪'],['petite fille','👧'],['macon','🧱'],['ivrogne','🍺'],['reclus','🕯️'],['saint','😇'],['espion','🕶️'],['trouble','🎭'],['enfant sauvage','🌿']];
 const QUEST_EMOJI=[['dessin','✍️'],['telephone','📞'],['ordre','🗓️'],['compte','🔢'],['mime','🎭'],['beer','🍺'],['gobelets','🥤'],['pierre','✊']];
@@ -381,6 +425,7 @@ function buildCards(sec){
     const camp=plain(c.get('Camp')||''),copies=+(c.get('Copies')||1);
     const icon=c.get('Icône')||(isRole?pick(ROLE_EMOJI,c.name,'✨'):/mission/i.test(title)?'🎯':/qu[eê]te/i.test(title)?pick(QUEST_EMOJI,c.name,'🎲'):'✨');
     const el=document.createElement('article');el.className='pcard '+campClass(camp)+(c.get('Pour')==='MJ'?' mjonly':'');
+    if(isRole)markRoleAvailability(el,c.name);
     el.innerHTML='<header class="top"><span class="em"></span><div><div class="camp"></div><h4></h4></div></header><div class="body"></div>'+(isRole?'<footer class="foot"><span>🤫 Carte secrète</span><span>❤️ ❤️</span></footer>':'');
     el.querySelector('.em').textContent=icon;el.querySelector('.camp').textContent=camp;el.querySelector('h4').textContent=c.name;
     const body=el.querySelector('.body');
@@ -390,7 +435,7 @@ function buildCards(sec){
     if(isRole&&but)body.insertAdjacentHTML('beforeend',`<div class="f"><b>But</b>${but}</div>`);
     for(let i=0;i<copies;i++)els.push(el.cloneNode(true));
   });
-  for(let i=0;i<els.length;i+=9){const pg=document.createElement('div');pg.className='cpage';els.slice(i,i+9).forEach(e=>pg.append(e));sec.append(pg)}
+  for(let i=0;i<els.length;i+=16){const pg=document.createElement('div');pg.className='cpage';els.slice(i,i+16).forEach(e=>pg.append(e));sec.append(pg)}
 }
 /* ---- character guide: same data as the role cards, one entry per role, grouped by category ---- */
 function buildGuide(out){
@@ -408,6 +453,7 @@ function buildGuide(out){
     list.forEach(c=>{
       const camp=plain(c.get('Camp')||''),but=c.get('But');
       const d=document.createElement('div');d.className='gr '+campClass(camp);
+      markRoleAvailability(d,c.name);
       d.innerHTML=`<div class="gi"></div><div><h4></h4><span class="tag"></span><p><b>Pouvoir</b>${c.get('Guide')||c.get('Pouvoir')||''}</p>${but?`<p><b>But</b>${but}</p>`:''}<p><b>Conseil</b>${c.get('Conseil')||''}</p></div>`;
       d.querySelector('.gi').textContent=pick(ROLE_EMOJI,c.name,'✨');d.querySelector('h4').textContent=c.name;d.querySelector('.tag').textContent=camp;
       sec.append(d)});
@@ -449,7 +495,17 @@ function decorate(root,tab){
     else{if(!intro){intro=document.createElement('div');intro.className='intro';out.append(intro)}intro.append(n)}
   });
 
-  if(tab==='cartes'){out.querySelectorAll('.sec').forEach(buildCards);return out}
+  if(tab==='cartes'){
+    out.querySelectorAll('.sec').forEach(buildCards);
+    const printPages=document.createElement('div');printPages.className='print-card-pages';
+    const cards=[...out.querySelectorAll('.sec .pcard')];
+    for(let i=0;i<cards.length;i+=16){
+      const pg=document.createElement('div');pg.className='cpage';
+      cards.slice(i,i+16).forEach(c=>pg.append(c.cloneNode(true)));
+      printPages.append(pg);
+    }
+    out.append(printPages);return out;
+  }
   if(tab==='personnages')return buildGuide(out);
 
   // handouts: a trailing --- in a section means "page break before the next one"
@@ -468,6 +524,7 @@ function decorate(root,tab){
           const name=st.textContent.replace(/\s?:$/,'');
           const rest=li.cloneNode(true);rest.firstChild.remove();
           const d=document.createElement('div');d.className='rl';
+          markRoleAvailability(d,name);
           d.innerHTML='<span class="e"></span><p><b></b> <span></span></p>';
           d.firstChild.textContent=pick(ROLE_EMOJI,name,'✨');d.querySelector('b').textContent=name+' :';
           d.querySelector('p span').innerHTML=rest.innerHTML.trim();g.append(d)});
@@ -483,7 +540,7 @@ function decorate(root,tab){
           if(!grid){grid=document.createElement('div');grid.className='cards';n.before(grid)}
           const name=st.textContent.trim().replace(/\.$/,'');
           const c=document.createElement('div');c.className='card '+cat;
-          if(/macon|chien-loup|infect/.test(norm(name)))c.dataset.n='7-20'; // interdits a 6 joueurs
+          markRoleAvailability(c,name);
           const q=n.cloneNode(true);q.firstChild.remove();
           c.innerHTML=`<div class="em">${pick(ROLE_EMOJI,name,'✨')}</div><h5></h5><p>${q.innerHTML.trim()}</p>`;
           c.querySelector('h5').textContent=name;grid.append(c);n.remove();
@@ -521,7 +578,7 @@ function decorate(root,tab){
 /* =========================================================
    4. Render, TOC, tabs, live reload
    ========================================================= */
-const cache={};let tab=null,spy=null;
+const cache={};let tab=null,spy=null,printingAll=false;
 /* player count filter: null = tout. Markdown blocks between <!--n:LO-HI--> and <!--/n--> only show when LO<=N<=HI */
 let N=+localStorage.getItem('n')||null;
 const sel=$('#nsel');
@@ -546,19 +603,75 @@ function render(){
 }
 
 function applyN(){
-  const els=[...document.querySelectorAll('#content [data-n]')];
-  const dist=e=>{const [a,b]=e.dataset.n.split('-').map(Number);return N<a?a-N:N>b?N-b:0};
-  const sc=els.filter(e=>e.dataset.sc),near=N&&sc.length?Math.min(...sc.map(dist)):0;
-  els.forEach(e=>{if(N&&dist(e)>(e.dataset.sc?near:0))e.dataset.off=1;else delete e.dataset.off});
+  const near=filterByCount($('#content'),tab);
   document.querySelectorAll('.nbanner').forEach(b=>b.remove());
-  if(N&&['game','scenarios'].includes(tab)){
+  if(N){
     const w=[...(cache.game||'').matchAll(/\|\s*(\d+) à (\d+)\s*\|\s*(\d+)\s*\|/g)].find(m=>N>=+m[1]&&N<=+m[2]);
     const b=document.createElement('div');b.className='nbanner';
     b.innerHTML=`👥 <b>${N} joueurs</b>`+(w?` · 🐺 <b>${w[3]} loups</b>`:'')+(near&&tab==='scenarios'?`<br>Aucun scénario pour ${N} joueurs. Voici les plus proches. Pour ajuster, voir « Descendre ou monter en nombre de joueurs ».`:'');
     $('#content').prepend(b);
   }
-  sel.parentElement.hidden=!['game','scenarios'].includes(tab);
   buildToc();
+}
+
+function filterByCount(root,sourceTab){
+  const els=[...root.querySelectorAll('[data-n]')];
+  const dist=e=>{const [a,b]=e.dataset.n.split('-').map(Number);return N<a?a-N:N>b?N-b:0};
+  const sc=els.filter(e=>e.dataset.sc),near=N&&sourceTab==='scenarios'&&sc.length?Math.min(...sc.map(dist)):0;
+  els.forEach(e=>{if(N&&dist(e)>(e.dataset.sc?near:0))e.dataset.off=1;else delete e.dataset.off});
+  repackPrintCards(root);
+  return near;
+}
+
+function repackPrintCards(root){
+  root.querySelectorAll('.print-card-pages').forEach(deck=>{
+    const cards=[...deck.querySelectorAll('.pcard:not([data-off])')];
+    deck.replaceChildren();
+    for(let i=0;i<cards.length;i+=16){
+      const page=document.createElement('div');page.className='cpage';
+      cards.slice(i,i+16).forEach(card=>page.append(card));
+      deck.append(page);
+    }
+  });
+}
+
+function printAll(){
+  if(PRINT_TABS.some(k=>cache[k]==null)){
+    liveT.textContent='Impression indisponible : les documents ne sont pas tous chargés.';
+    return;
+  }
+  const root=$('#print-all');root.replaceChildren();
+  const header=document.createElement('header');
+  const title=document.createElement('h1');title.textContent='Kit de partie : Loup-Garou, la nuit des secrets';
+  const summary=document.createElement('p');
+  const w=N?[...(cache.game||'').matchAll(/\|\s*(\d+) à (\d+)\s*\|\s*(\d+)\s*\|/g)].find(m=>N>=+m[1]&&N<=+m[2]):null;
+  summary.textContent=N?`${N} joueurs${w?` · ${w[3]} loups`:''}`:'Tous les joueurs';
+  header.append(title,summary);root.append(header);
+
+  PRINT_TABS.forEach(key=>{
+    const {title,md}=prep(cache[key],key);
+    const box=document.createElement('div');box.innerHTML=marked.parse(md);
+    const decorated=decorate(box,key);
+    const doc=document.createElement('section');doc.className='print-doc';doc.dataset.kind=key;
+    const heading=document.createElement('h2');heading.textContent=title;
+    const content=document.createElement('div');content.className='print-doc-content';
+    content.append(...decorated.childNodes);
+    const near=filterByCount(content,key);
+    if(key==='scenarios'&&N&&near){
+      const note=document.createElement('p');note.className='nbanner';
+      note.textContent=`Aucun scénario prévu pour ${N} joueurs. Les scénarios les plus proches sont imprimés.`;
+      content.prepend(note);
+    }
+    doc.append(heading,content);root.append(doc);
+  });
+
+  const previousTab=document.body.dataset.tab;
+  const previousTitle=document.title;
+  printingAll=true;document.body.dataset.tab='print-all';document.title='Kit de partie'+(N?` - ${N} joueurs`:'');
+  window.addEventListener('afterprint',()=>{
+    printingAll=false;document.body.dataset.tab=previousTab;document.title=previousTitle;render();
+  },{once:true});
+  window.print();
 }
 
 function buildToc(){
@@ -593,8 +706,9 @@ async function poll(first){
       const t=await r.text();
       if(cache[k]!==t){cache[k]=t;changed=true}
     }
+    $('#printallbtn').disabled=PRINT_TABS.some(k=>cache[k]==null);
     live.classList.remove('off');
-    if(changed){render();if(!first){live.classList.add('flash');setTimeout(()=>live.classList.remove('flash'),1500)}}
+    if(changed){if(!printingAll)render();if(!first){live.classList.add('flash');setTimeout(()=>live.classList.remove('flash'),1500)}}
     liveT.textContent='Live · '+(first?'chargé':'mis à jour')+' '+new Date().toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
     if(!changed&&!first)liveT.textContent=liveT.textContent.replace(/(mis à jour|chargé)/,'à jour');
   }catch(e){
