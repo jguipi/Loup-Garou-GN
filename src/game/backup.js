@@ -13,7 +13,9 @@ export function downloadBackup(state, label = "sauvegarde") {
 }
 
 export async function readBackup(file) {
-  const state = JSON.parse(await file.text());
-  if (state?.version !== 2 || !Array.isArray(state.players) || !Array.isArray(state.events) || !state.config?.code) throw new Error("Ce fichier n'est pas une sauvegarde de partie.");
+  const notBackup = new Error("Ce fichier n'est pas une sauvegarde de partie.");
+  let state;
+  try { state = JSON.parse(await file.text()); } catch { throw notBackup; }
+  if (state?.version !== 2 || !Array.isArray(state.players) || !Array.isArray(state.events) || !state.config?.code) throw notBackup;
   return state;
 }
