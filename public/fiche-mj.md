@@ -63,6 +63,10 @@ Maximum 1 vie perdue par joueur et par manche (sauf le tir du Chasseur). Une urn
 
 - Ils ne se connaissent pas. Même symbole pour tous, dans l'enveloppe.
 - **Faux symbole :** donne-le à 1 ou 2 rôles de confusion si le scénario le demande.
+- **Loup dormant :** donne-lui une carte Voyante. Réponds au hasard à ses enquêtes. Au réveil, passe-le en Loup simple (onglet Joueurs), avec symbole et 3 cartes Attaque.
+- **Pyromane :** note ses marqués. À l'Embrasement, chaque marqué actif perd 1 vie (le Salvateur peut l'éviter).
+- **Tueur masqué :** 4 cartes Attaque, sans symbole. La Voyante le voit PAS LOUP. **Bouffon :** la Voyante le voit LOUP.
+- **Prophète :** note sa prédiction de chaque manche. Il gagne s'il a eu raison 2 fois.
 - **Joueur de flûte :** note ses joueurs charmés. Il peut en charmer jusqu'à 2 actifs par manche ; les charmés ne savent pas qui les a charmés.
 - **Deadline (20 h 45) :** chaque loup dépose un papier avec les loups trouvés.
 - **Meute complète :** 1 carte Attaque en plus, à un loup tiré au sort.
@@ -77,6 +81,8 @@ Maximum 1 vie perdue par joueur et par manche (sauf le tir du Chasseur). Une urn
 - **Loups :** autant de loups actifs que de non-loups actifs, ou plus. Les convertis comptent.
 - **Loup blanc :** dernier loup actif à la fin, il gagne seul.
 - **Joueur de flûte :** après les effets en chaîne, vérifie s'il a charmé tous les autres joueurs actifs. S'il y est parvenu, il gagne seul avant les autres camps.
+- **Rôles solitaires :** Bouffon, Pyromane, Tueur masqué, Prophète. Leur victoire s'ajoute à celle d'un camp. Coche-les dans l'onglet Fin.
+- **Sans loup :** le village gagne quand le Tueur masqué et le Pyromane sont éliminés. Sinon, il gagne s'il a éliminé au plus 2 innocents par le vote.
 - **Sans gagnant après le conseil final :** si les loups ont perdu plus de la moitié de leurs vies de départ, le village gagne. Sinon, les loups.
 
 ## La quête de chaque manche

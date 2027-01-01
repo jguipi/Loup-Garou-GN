@@ -1,7 +1,7 @@
 // Manifeste du paquet de confessions : tout ce qu'un outil de montage (ou une IA) doit savoir pour faire un montage drôle.
 // Contient des secrets (rôles). À utiliser après la révélation des rôles.
 import { PHASES, RESULTS } from "./rules.js";
-import { liveEvents, lives, player } from "./engine.js";
+import { liveEvents, lives, player, soloNames } from "./engine.js";
 import { clock, minutesSince } from "./narrate.js";
 
 const status = (state, id) => (lives(state, id) === 0 ? "éliminé" : lives(state, id) === 1 ? "blessé" : "en pleine santé");
@@ -32,7 +32,7 @@ export function montageManifest(state, clips) {
     .map((c) => ({ file: `${c.folderName}/${c.fileName}`, player: c.name, context: "confessionnal libre", recordedAt: new Date(c.createdAt).toISOString(), consentToUse: c.meta?.consent !== false }));
   return {
     game: "Loup-Garou : la nuit des secrets", exportedAt: new Date().toISOString(),
-    result: RESULTS[state.conclusion.winner] || "non renseigné", finalNotes: state.conclusion.notes,
+    result: RESULTS[state.conclusion.winner] || "non renseigné", soloWinners: soloNames(state), finalNotes: state.conclusion.notes,
     gameStartedAt: state.config.started,
     players: state.players.map((p) => ({ name: p.name, initialRole: events.find((e) => e.kind === "role" && e.target === p.id)?.before || p.role, finalRole: p.role, finalCamp: p.camp, finalStatus: status(state, p.id), confessions: confessions.filter((c) => c.player === p.name).length })),
     confessions, freeClips: free,

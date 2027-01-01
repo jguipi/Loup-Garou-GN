@@ -1,6 +1,6 @@
 // Moteur de la partie. Fonctions pures : (état, commande) -> nouvel état, ou GameError.
 // L'état est un journal d'événements. Vies, votes et quotas se recalculent, rien n'est stocké en double.
-import { PHASES, VIF_BONUSES, defaultCamp, powersOf, roleKey } from "./rules.js";
+import { HOSTILE_ROLES, PHASES, VIF_BONUSES, defaultCamp, powersOf, roleKey } from "./rules.js";
 import { clock, minutesSince, narrate } from "./narrate.js";
 
 export class GameError extends Error {}
@@ -20,7 +20,7 @@ export function newState({ code, gm, bells, ballots = 2, confessionLimit = 2, co
       notes: "", mission: p.mission || "", pin: null, noVote: false, charmed: false, fakeSymbol: false,
     })),
     events: [],
-    conclusion: { winner: "", notes: "" },
+    conclusion: { winner: "", notes: "", solos: [] },
   };
 }
 
@@ -119,12 +119,47 @@ export function publicView(state) {
   };
 }
 
+const lastLoss = (state, id) => liveEvents(state).filter((e) => e.kind === "loss" && e.target === id).at(-1);
+const eliminatedBy = (state, cause) => state.players.filter((p) => !isActive(state, p.id) && lastLoss(state, p.id)?.data?.cause === cause);
+
+// Partie sans loup : le village gagne quand les menaces solitaires sont éliminées, ou en limitant les innocents tués par le vote.
+function noWolfHint(state) {
+  const threats = state.players.filter((p) => HOSTILE_ROLES.includes(p.role));
+  if (threats.length) return threats.every((p) => !isActive(state, p.id)) ? "Toutes les menaces solitaires sont éliminées : victoire du village." : "";
+  const innocents = eliminatedBy(state, "vote").filter((p) => p.role !== "Bouffon").length;
+  return innocents > 2 ? `${innocents} innocents éliminés par le vote : le village a perdu (il n'y a aucun loup).` : "";
+}
+
+export const soloNames = (state) => (state.conclusion.solos || []).map((id) => player(state, id)?.name).filter(Boolean);
+
+// Objectifs des rôles solitaires déjà atteints. Le MJ confirme, et coche les gagnants dans l'onglet Fin.
+export function soloHints(state) {
+  const out = [];
+  const by = (cause) => eliminatedBy(state, cause).map((p) => p.id);
+  const fire = by("fire");
+  for (const p of state.players) {
+    if (p.role === "Bouffon" && by("vote").includes(p.id)) out.push(`${p.name} (Bouffon) a été éliminé(e) par le vote : il gagne.`);
+    if (p.role === "Pyromane" && fire.length >= 3) out.push(`L'Embrasement a éliminé ${fire.length} joueurs : ${p.name} (Pyromane) gagne.`);
+    if (p.role === "Tueur masqué") {
+      const hits = liveEvents(state).filter((e) => e.kind === "loss" && e.data?.by === p.id).length;
+      if (hits >= 3) out.push(`${p.name} (Tueur masqué) a fait perdre ${hits} vies : il gagne s'il est encore actif au conseil final.`);
+    }
+    if (p.role === "Prophète") {
+      const right = liveEvents(state).filter((e) => e.actor === p.id && e.data?.power === "prophetie"
+        && liveEvents(state).some((l) => l.kind === "loss" && l.data?.cause === "vote" && l.phase === e.phase && l.target === e.target)).length;
+      if (right >= 2) out.push(`${p.name} (Prophète) a prédit ${right} votes : il gagne.`);
+    }
+  }
+  return out;
+}
+
 export function winHint(state) {
   const active = state.players.filter((p) => isActive(state, p.id));
   const wolves = active.filter((p) => p.camp === "wolf");
   const flute = state.players.find((p) => p.role === "Joueur de flûte" && isActive(state, p.id));
   const others = active.filter((p) => p !== flute);
   if (flute && others.length && others.every((p) => p.charmed)) return "Le Joueur de flûte a charmé tous les autres joueurs actifs.";
+  if (!state.players.some((p) => p.camp === "wolf")) return noWolfHint(state);
   if (!wolves.length) return "Plus aucun loup actif : victoire du village.";
   if (wolves.length >= active.length - wolves.length) return "Autant de loups que de non-loups actifs : victoire des loups.";
   if (wolves.length === 1 && wolves[0].role === "Loup blanc") return "Le Loup blanc est le dernier loup actif : il gagne seul.";
@@ -135,11 +170,11 @@ export function winHint(state) {
 export function suggestInvestigation(state, askerId, targetId, env = defaultEnv) {
   const asker = player(state, askerId), target = player(state, targetId);
   const why = [];
-  if (asker?.role === "Ivrogne") return { answer: env.rng() < 0.5 ? "LOUP" : "PAS LOUP", why: ["Ivrogne : réponse au hasard."] };
+  if (asker?.role === "Ivrogne" || asker?.role === "Loup dormant") return { answer: env.rng() < 0.5 ? "LOUP" : "PAS LOUP", why: ["Ivrogne : réponse au hasard."] };
   let wolf = target.camp === "wolf";
-  if (target.role === "Reclus") { wolf = true; why.push("Reclus : toujours LOUP."); }
+  if (target.role === "Reclus" || target.role === "Bouffon") { wolf = true; why.push(`${target.role} : toujours LOUP.`); }
   if (target.role === "Espion") why.push("Espion : parfois LOUP, à ton choix.");
-  if (wolf && target.role !== "Reclus" && state.control.brouillard > 0) { wolf = false; why.push("Brouillard actif : PAS LOUP."); }
+  if (wolf && target.role !== "Reclus" && target.role !== "Bouffon" && state.control.brouillard > 0) { wolf = false; why.push("Brouillard actif : PAS LOUP."); }
   const troubled = liveEvents(state).some((e) => e.data?.power === "trouble" && e.phase === state.phase && e.data.targets.includes(targetId));
   if (troubled) { wolf = !wolf; why.push("Trouble-fête : réponse inversée."); }
   return { answer: wolf ? "LOUP" : "PAS LOUP", why };
@@ -166,6 +201,14 @@ export function resolveView(state, phase = state.phase) {
     const child = player(state, model.actor);
     if (child.camp !== "wolf") chain.push({ text: `Le modèle de ${child.name} est éliminé. L'Enfant sauvage devient loup.`, cmd: { type: "setCamp", id: child.id, camp: "wolf" } });
   }
+  const fire = ev.find((e) => e.data?.power === "embrasement");
+  if (fire) {
+    const marked = new Set(liveEvents(state).filter((e) => e.actor === fire.actor && e.data?.power === "marque").flatMap((e) => e.data.targets));
+    for (const id of marked) {
+      const hit = ev.some((e) => e.kind === "loss" && e.target === id && e.data?.cause === "fire");
+      if (isActive(state, id) && !hit) chain.push({ text: `Embrasement : ${player(state, id).name} est marqué(e) et perd 1 vie.`, cmd: { type: "record", kind: "loss", target: id, cause: "fire", detail: "Embrasement" } });
+    }
+  }
   for (const hunter of state.players.filter((p) => p.role === "Chasseur" && lives(state, p.id) === 0)) {
     const shot = liveEvents(state).some((e) => e.data?.power === "tir" && e.actor === hunter.id);
     if (!shot) chain.push({ text: `${hunter.name} (Chasseur) est éliminé(e). Il ou elle doit tirer sur quelqu'un.` });
@@ -174,7 +217,7 @@ export function resolveView(state, phase = state.phase) {
     protections: ev.filter((e) => e.kind === "protection"),
     blocks: powers(["bloque"]),
     attacks: ev.filter((e) => e.kind === "attack"),
-    actions: powers(["soin", "poison", "corbeau", "tir", "infect", "charme", "trouble", "modele", "cupidon", "camp", "vif"]),
+    actions: powers(["soin", "poison", "corbeau", "tir", "infect", "charme", "trouble", "modele", "cupidon", "camp", "vif", "marque", "embrasement", "prophetie"]),
     votes: tally(state, phase),
     chain,
     infos: powers(["voyante", "renard", "espion", "gitane", "espionnage"]).map((e) => ({ event: e, done: answered.has(e.id) })),
@@ -217,6 +260,7 @@ const COMMANDS = {
     const [min, max] = Array.isArray(power.targets) ? power.targets : [power.targets, power.targets];
     if (targets.length < min || targets.length > max || new Set(targets).size !== targets.length) fail(`Choisis ${min === max ? min : `${min} à ${max}`} joueur(s) différents.`);
     targets.forEach((id) => { if (!isActive(state, id)) fail(`${needPlayer(state, id).name} est déjà éliminé(e).`); });
+    if (key === "embrasement" && Number(state.phase) < 2) fail("L'Embrasement se lance à partir de la manche 2.");
     if (power.choices && !power.choices.some(([v]) => v === choice)) fail("Fais un choix.");
     if (power.text && !String(text || "").trim()) fail("Écris ta question.");
     if (key === "salvateur") {
@@ -291,7 +335,7 @@ const COMMANDS = {
 
   // ----- MJ -----
   // Événement libre (même logique que l'ancien tableau MJ).
-  record(state, { kind, actor, target, detail = "", weight = 1, cause = "normal" }, env) {
+  record(state, { kind, actor, target, detail = "", weight = 1, cause = "normal", by }, env) {
     if (!["vote", "attack", "protection", "avoided", "loss", "heal", "power", "note"].includes(kind)) fail("Type d'événement inconnu.");
     if (!["note", "power"].includes(kind) && !target) fail("Choisis une cible pour cet événement.");
     let delta = 0, reason = detail.trim();
@@ -304,7 +348,7 @@ const COMMANDS = {
     if (kind === "loss") {
       if (!isActive(state, target)) fail("Ce joueur est déjà éliminé.");
       const lost = liveEvents(state).some((e) => e.target === target && e.phase === state.phase && e.kind === "loss");
-      if (lost && cause !== "hunter") fail("Une seule vie perdue par manche. Seul le tir du Chasseur peut dépasser cette limite.");
+      if (lost && cause !== "hunter" && cause !== "fire") fail("Une seule vie perdue par manche. Seuls le tir du Chasseur et l'Embrasement peuvent dépasser cette limite.");
       delta = -1;
       if (cause === "hunter") reason = "Tir du Chasseur" + (reason ? " : " + reason : "");
     }
@@ -313,7 +357,8 @@ const COMMANDS = {
       if (lives(state, target) >= 2) fail("Ce joueur a déjà ses 2 vies.");
       delta = 1;
     }
-    return push(state, rec(state, env, kind, { actor, target, detail: reason, delta, weight: kind === "vote" ? weight : 1 }));
+    const data = kind === "loss" && cause !== "normal" ? { cause, ...(by ? { by } : {}) } : undefined;
+    return push(state, rec(state, env, kind, { actor, target, detail: reason, delta, weight: kind === "vote" ? weight : 1, data }));
   },
 
   answer(state, { target, text, re }, env) {
@@ -392,7 +437,7 @@ const COMMANDS = {
     const safe = Object.fromEntries(Object.entries(patch).filter(([k]) => ["ballots", "confessionLimit", "confessionSeconds", "symbol", "bells"].includes(k)));
     return { ...state, config: { ...state.config, ...safe } };
   },
-  conclude(state, { winner, notes }) { return { ...state, conclusion: { winner, notes } }; },
+  conclude(state, { winner, notes, solos }) { return { ...state, conclusion: { winner, notes, solos: solos ?? state.conclusion.solos ?? [] } }; },
 };
 
 function shiftBells(state, ms) {

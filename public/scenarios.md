@@ -28,6 +28,11 @@ Les effectifs indiqués n'incluent pas le maître du jeu.
 | 15 | Double brouillard | 8 | Enquêtes incertaines et fausses pistes |
 | 16 | La meute divisée | 8 | Trahison, alliances et rôles à risque |
 | 17 | Le village sous le charme | 6 | Un rôle solitaire tente de gagner seul |
+| 18 | Le réveil | 8 | Les loups ne savent pas encore qu'ils sont loups |
+| 19 | Un seul tueur | 7 | Aucun loup, un tueur parmi vous |
+| 20 | Chacun son secret | 10 | Aucun loup, quatre rôles solitaires |
+| 21 | Il n'y a pas de loup | 8 | Le village chasse des loups qui n'existent pas |
+| 22 | Trois camps | 12 | Loups, Joueur de flûte, Pyromane et Bouffon |
 
 ### Descendre ou monter en nombre de joueurs
 
@@ -388,6 +393,110 @@ Les effectifs indiqués n'incluent pas le maître du jeu.
 **Quête :** compte collectif (jusqu'à 15).
 
 **Règles à 6 :** une seule quête dans la partie, à l'intervention 3. Le Joueur de flûte n'est ni villageois ni loup et ne compte dans aucune des deux équipes.
+
+---
+
+## Scénario 18 : Le réveil (8 joueurs)
+
+**Pour qui :** groupe qui connaît déjà les loups et veut de la surprise.
+
+**Loups (2) :** 2 Loups dormants.
+
+**Village (6) :** Voyante, Salvateur, Chasseur, Sorcière, Soldat, Reclus.
+
+**Symbole conseillé :** objet caché, remis au réveil.
+
+**Faux symbole :** aucun.
+
+**Twist, Le réveil :** au départ, les 2 loups reçoivent une carte de Voyante et se croient village. Ils n'ont ni symbole ni carte Attaque. Pas de papier de meute. À l'intervention 3 (fin de la manche 2), le maître du jeu passe chacun en Loup simple : enveloppe discrète, symbole, 3 cartes Attaque, sans annonce. Les loups se cherchent pendant la manche 3. La vraie Voyante les voit LOUP. Les enquêtes des dormants reçoivent des réponses au hasard.
+
+**Quêtes :** dessin dans le dos, beer pong, compte collectif.
+
+---
+
+## Scénario 19 : Un seul tueur (7 joueurs)
+
+**Pour qui :** petit groupe qui aime l'enquête sans meute.
+
+**Loups :** aucun.
+
+**Village (5) :** Voyante, Salvateur, Chasseur, Sorcière, Soldat.
+
+**Rôles solitaires (2) :** Tueur masqué, Bouffon.
+
+**Info annoncée au départ :** « Il n'y a pas de meute. Mais quelqu'un n'est pas venu pour rire. » Ne dis pas combien de rôles solitaires il y a.
+
+**Symbole conseillé :** aucun.
+
+**Faux symbole :** aucun.
+
+**Twist, Le tueur parmi nous :** le Tueur masqué a 4 cartes Attaque et ne connaît personne. La Voyante le voit PAS LOUP. Elle voit le Bouffon LOUP : elle accuse donc le mauvais. Le village gagne quand le Tueur masqué est éliminé. Le Tueur masqué gagne seul s'il fait perdre 3 vies et reste actif au conseil final. Le Bouffon gagne seul si le village l'élimine par un vote. Les victoires s'ajoutent.
+
+**Quêtes :** dessin dans le dos, ordre sans parler, tour de gobelets.
+
+---
+
+## Scénario 20 : Chacun son secret (10 joueurs)
+
+**Pour qui :** groupe qui connaît bien le jeu et veut du chaos.
+
+**Loups :** aucun.
+
+**Village (6) :** Voyante, Salvateur, Chasseur, Sorcière, Soldat, Détective.
+
+**Rôles solitaires (4) :** Pyromane, Tueur masqué, Bouffon, Prophète.
+
+**Info annoncée au départ :** « Il n'y a pas de meute. Il y a quatre secrets. » Ne dis pas lesquels.
+
+**Symbole conseillé :** aucun.
+
+**Faux symbole :** aucun.
+
+**Twist, Quatre secrets :** chaque rôle solitaire poursuit son but (voir `game.md`). Le village ne sait pas qui est dangereux. Il gagne quand le Tueur masqué et le Pyromane sont éliminés. Le Bouffon et le Prophète ne menacent personne, mais ils faussent les votes. Toutes les victoires solitaires s'ajoutent.
+
+**Quêtes :** beer pong, téléphone arabe, compte collectif.
+
+---
+
+## Scénario 21 : Il n'y a pas de loup (8 joueurs)
+
+**Pour qui :** groupe qui veut une partie de paranoïa pure. À jouer une fois.
+
+**Loups :** aucun.
+
+**Village (7) :** Voyante, Reclus, Salvateur, Chasseur, Sorcière, Soldat, Empathe.
+
+**Rôle solitaire (1) :** Bouffon.
+
+**Info annoncée au départ :** « Une meute rôde. Trouvez-la. » C'est faux. Personne ne reçoit de symbole.
+
+**Symbole conseillé :** aucun.
+
+**Faux symbole :** aucun.
+
+**Twist, La chasse aux fantômes :** il n'y a aucun loup. Réponds PAS LOUP à toutes les enquêtes, sauf pour le Reclus et le Bouffon (LOUP). Le village gagne s'il élimine 2 innocents ou moins par le vote (le Bouffon ne compte pas). Plus il vote, plus il perd. Le Bouffon gagne s'il est éliminé par un vote. Avoue le mensonge au conseil final.
+
+**Quêtes :** mime en équipe, ordre sans parler, téléphone arabe.
+
+---
+
+## Scénario 22 : Trois camps (12 joueurs)
+
+**Pour qui :** grand groupe qui connaît le jeu et veut plusieurs menaces à la fois.
+
+**Loups (3) :** 2 Loups simples, 1 Loup empoisonneur.
+
+**Village (6) :** Voyante, Salvateur, Sorcière, Chasseur, Détective, Soldat.
+
+**Rôles solitaires (3) :** Joueur de flûte, Pyromane, Bouffon.
+
+**Symbole conseillé :** objet caché.
+
+**Faux symbole :** aucun.
+
+**Twist, Trois menaces :** les loups attaquent, le Pyromane brûle, le Joueur de flûte charme. Le Bouffon se fait passer pour un loup devant la Voyante. Chacun gagne selon sa règle, et les victoires solitaires s'ajoutent à celle d'un camp.
+
+**Quêtes :** beer pong, téléphone arabe, ordre sans parler.
 
 ---
 

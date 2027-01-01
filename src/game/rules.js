@@ -48,6 +48,10 @@ export const ROLE_POWERS = {
   "Enfant sauvage": [P("modele", "Choisir un modèle", 1, G(1))],
   "Chien-loup": [P("camp", "Choisir son camp", 0, G(1), { choices: [["village", "Village"], ["wolf", "Loups"]] })],
   "Joueur de flûte": [P("charme", "Charmer (jusqu'à 2 joueurs)", [1, 2], M(1))],
+  Pyromane: [P("marque", "Marquer 2 joueurs", 2, M(1)), P("embrasement", "Embrasement (les marqués perdent 1 vie)", 0, G(1))],
+  "Tueur masqué": [P("attaque", "Carte Attaque", 1, G(4), { kind: "attack" })],
+  Prophète: [P("prophetie", "Prédire qui perdra une vie par le vote", 1, M(1))],
+  "Loup dormant": [VOYANTE], // il se croit Voyante jusqu'à son réveil (le MJ le passe en Loup simple)
   "Loup simple": [P("attaque", "Carte Attaque", 1, G(3), { kind: "attack", wolf: true })],
   "Loup blanc": [
     P("attaque", "Carte Attaque", 1, G(3), { kind: "attack", wolf: true }),
@@ -62,13 +66,17 @@ export const ROLE_POWERS = {
     P("bloque", "Bloquer un pouvoir (une manche)", 1, M(1), { wolf: true }),
   ],
 };
-// Rôles sans action : Lavandière, Détective, Empathe, Fossoyeur, Montreur d'ours, Soldat, Maire, Idiot, Maçons, Reclus, Saint.
+// Rôles sans action : Lavandière, Détective, Empathe, Fossoyeur, Montreur d'ours, Soldat, Maire, Idiot, Maçons, Reclus, Saint, Bouffon.
+
+// Rôles solitaires : leur victoire s'ajoute à celle d'un camp. Les deux premiers (hors Bouffon, Prophète) menacent tout le monde.
+export const SOLO_ROLES = ["Joueur de flûte", "Bouffon", "Pyromane", "Tueur masqué", "Prophète"];
+export const HOSTILE_ROLES = ["Tueur masqué", "Pyromane"];
 
 // Le catalogue de game.md dit « Maçons » (pluriel). Chaque joueur reçoit « Maçon ».
 export const roleKey = (role) => (role === "Maçon" ? "Maçons" : role);
 export const powersOf = (role) => ROLE_POWERS[roleKey(role)] || [];
 // Ce que le joueur voit sur sa carte (l'Ivrogne croit être Voyante).
-export const shownRole = (role) => (role === "Ivrogne" ? "Voyante" : role);
+export const shownRole = (role) => (role === "Ivrogne" || role === "Loup dormant" ? "Voyante" : role);
 
 export function parseRoles(gameMd) {
   const section = gameMd.split("## 3. Les rôles")[1]?.split("\n## 4.")[0] || "";
@@ -95,7 +103,7 @@ export function parseScenarios(md) {
   for (const part of md.split(/^## Scénario /m).slice(1)) {
     const head = part.match(/^(\d+) : (.+?) \(/);
     if (!head) continue;
-    const roles = [...part.matchAll(/^\*\*(?:Loups|Village) \(\d+\) :\*\* (.+)$/gm)].flatMap((m) => expandRoles(m[1]));
+    const roles = [...part.matchAll(/^\*\*(?:Loups|Village|Rôles? solitaires?) \(\d+\) :\*\* (.+)$/gm)].flatMap((m) => expandRoles(m[1]));
     const extra = part.match(/^\*\*Pour \d+ joueurs :\*\* ajouter (?:le |la |l'|les )?([^.\n]+)\./m);
     for (const r of extra ? [roles, [...roles, extra[1]]] : [roles]) list.push({ label: `${head[1]}. ${head[2]} (${r.length} joueurs)`, roles: r });
   }

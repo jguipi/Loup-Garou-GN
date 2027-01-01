@@ -141,6 +141,37 @@ Imprime, découpe sur les bordures et remets une carte à chaque joueur dans son
 **But :** Gagne seul si tous les autres joueurs actifs sont charmés après une résolution. Les charmés restent charmés tant qu'ils sont actifs.
 **Conseil :** Charme sans attirer l'attention. Il te faut toucher tout le monde encore en jeu.
 
+### Bouffon
+**Camp :** Solitaire
+**Pouvoir :** Aucun. La Voyante te voit LOUP, comme le Reclus. Fais-toi soupçonner.
+**But :** Gagne seul si le village t'élimine par un vote. Tu continues ensuite comme fantôme.
+**Conseil :** Sois louche, mais pas trop. Un village méfiant te laissera tranquille.
+
+### Pyromane
+**Camp :** Solitaire
+**Pouvoir :** Chaque manche, marque 2 autres joueurs actifs. Une fois, à partir de la manche 2, lance l'Embrasement : chaque marqué encore actif perd 1 vie.
+**But :** Gagne seul si l'Embrasement élimine au moins 3 joueurs.
+**Conseil :** Les vies sont publiques. Marque les joueurs déjà blessés.
+
+### Tueur masqué
+**Camp :** Solitaire
+**Pouvoir :** 4 cartes Attaque pour la partie : choisis une cible sur l'écran de la salle de jeu. Tu ne connais personne. La Voyante te voit PAS LOUP.
+**But :** Gagne seul si tes attaques font perdre au moins 3 vies et si tu es encore actif au conseil final.
+**Conseil :** Tu n'as pas de meute. Reste un joueur comme les autres.
+
+### Prophète
+**Camp :** Solitaire
+**Pouvoir :** Chaque manche, nomme en secret le joueur qui va perdre une vie par le vote du village.
+**But :** Gagne seul si tu as eu raison 2 fois.
+**Conseil :** Tu peux influencer le vote pour avoir raison.
+
+### Loup dormant
+**Camp :** Loups
+**Pour :** MJ
+**Pouvoir :** Donne au joueur une carte **Voyante**, pas celle-ci. Il se croit Voyante. Tes réponses à ses enquêtes sont au hasard. Au réveil, passe-le en Loup simple.
+**Guide :** Tu reçois une carte de Voyante et tu crois l'être. En réalité, tu es un loup. Le MJ te réveille plus tard, avec le symbole et tes cartes Attaque.
+**Conseil :** Ne montre jamais cette carte au joueur.
+
 ### Loup simple
 **Camp :** Loups
 **Copies :** 4
