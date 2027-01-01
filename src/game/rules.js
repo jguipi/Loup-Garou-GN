@@ -82,3 +82,22 @@ export function parseRoles(gameMd) {
   }
   return roles;
 }
+
+// Les scénarios de scenarios.md en listes de rôles prêtes à charger. Un scénario « 14 à 15 joueurs » donne deux entrées.
+const expandRoles = (text) => text.replace(/\.$/, "").split(", ").flatMap((item) => {
+  const [, count = "1", name] = item.match(/^(?:(\d+) )?(.+)$/);
+  const role = name.startsWith("Loups ") ? "Loup " + name.slice(6).replace(/s$/, "") : name;
+  return Array(Number(count)).fill(role);
+});
+
+export function parseScenarios(md) {
+  const list = [];
+  for (const part of md.split(/^## Scénario /m).slice(1)) {
+    const head = part.match(/^(\d+) : (.+?) \(/);
+    if (!head) continue;
+    const roles = [...part.matchAll(/^\*\*(?:Loups|Village) \(\d+\) :\*\* (.+)$/gm)].flatMap((m) => expandRoles(m[1]));
+    const extra = part.match(/^\*\*Pour \d+ joueurs :\*\* ajouter (?:le |la |l'|les )?([^.\n]+)\./m);
+    for (const r of extra ? [roles, [...roles, extra[1]]] : [roles]) list.push({ label: `${head[1]}. ${head[2]} (${r.length} joueurs)`, roles: r });
+  }
+  return list;
+}

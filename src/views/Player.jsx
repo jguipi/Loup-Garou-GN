@@ -70,6 +70,8 @@ function Card({ state, me, roles }) {
   const shown = shownRole(me.role);
   const info = roles[shown === "Maçon" ? "Maçons" : shown];
   const wolf = isWolf(state, me.id);
+  const [open, setOpen] = useState(false); // le rôle reste caché tant que le joueur ne le découvre pas
+  if (!open) return <div className="card"><p>Personne ne doit regarder ton écran.</p><button onClick={() => setOpen(true)}>👁 Découvrir mon rôle</button></div>;
   return (
     <div className="card">
       <p className="eyebrow">TON RÔLE SECRET</p>
