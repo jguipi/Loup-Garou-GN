@@ -381,6 +381,7 @@ const COMMANDS = {
     const target = liveEvents(state).find((e) => e.id === ref) || fail("Événement introuvable ou déjà annulé.");
     let next = push(state, rec(state, env, "void", { ref, detail: `${target.kind} ${target.actorName}${target.targetName ? " → " + target.targetName : ""}` }));
     const t = player(next, target.target);
+    if (t && target.delta && (lives(next, t.id) > 2 || lives(next, t.id) < 0)) fail(`Annuler cet événement donnerait à ${t.name} un nombre de vies impossible. Annule d'abord ses événements plus récents.`);
     if (target.kind === "role" && t?.role === target.after) next = mapPlayer(next, t.id, { role: target.before });
     if (target.kind === "camp" && t?.camp === target.after) next = mapPlayer(next, t.id, { camp: target.before });
     return next;
