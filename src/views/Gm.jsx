@@ -216,7 +216,7 @@ function Players({ store, state }) {
       </div>
       <form className="panel row" onSubmit={async (e) => { e.preventDefault(); if (await run({ type: "addPlayer", name: newName, role: newRole })) setNewName(""); }}>
         <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ajouter un joueur en retard" />
-        <select value={newRole} onChange={(e) => setNewRole(e.target.value)}>{roleNames.map((r) => <option key={r}>{r}</option>)}</select>
+        <select aria-label="Rôle du nouveau joueur" value={newRole} onChange={(e) => setNewRole(e.target.value)}>{roleNames.map((r) => <option key={r}>{r}</option>)}</select>
         <button disabled={!newName.trim()}>Ajouter</button>
       </form>
     </div>
@@ -232,8 +232,8 @@ function Journal({ store, state }) {
   return (
     <div>
       <form className="panel row" onSubmit={async (e) => { e.preventDefault(); if (await run({ type: "record", kind, target, detail })) setDetail(""); }}>
-        <select value={kind} onChange={(e) => setKind(e.target.value)}>{["note", "power", "avoided", "loss", "heal", "attack", "protection"].map((k) => <option key={k} value={k}>{KINDS[k]}</option>)}</select>
-        <select value={target} onChange={(e) => setTarget(e.target.value)}><option value="">Sans cible</option>{state.players.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+        <select aria-label="Type d'événement" value={kind} onChange={(e) => setKind(e.target.value)}>{["note", "power", "avoided", "loss", "heal", "attack", "protection"].map((k) => <option key={k} value={k}>{KINDS[k]}</option>)}</select>
+        <select aria-label="Cible" value={target} onChange={(e) => setTarget(e.target.value)}><option value="">Sans cible</option>{state.players.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
         <input value={detail} onChange={(e) => setDetail(e.target.value)} placeholder="Détail ou raison" />
         <button>Noter</button>
       </form>
