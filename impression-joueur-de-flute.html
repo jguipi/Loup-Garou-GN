@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cartes du Joueur de flûte</title>
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: #21172b;
+      background: #f3f0f5;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .actions {
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .actions button {
+      padding: .7rem 1rem;
+      border: 0;
+      border-radius: .5rem;
+      color: #fff;
+      background: #583b70;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .sheet {
+      min-height: 250mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4mm;
+      padding: 10mm;
+    }
+
+    .card {
+      width: 47mm;
+      height: 65mm;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: .35mm solid #35223f;
+      border-radius: 1.5mm;
+      background: #fff;
+      box-shadow: 0 1mm 3mm #21172b26;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 1.5mm;
+      padding: 2mm;
+      color: #fff;
+      background: #583b70;
+    }
+
+    .icon {
+      font-size: 19pt;
+      line-height: 1;
+    }
+
+    .camp {
+      margin-bottom: .6mm;
+      font-size: 5.5pt;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font: 900 10pt/1.05 Georgia, "Times New Roman", serif;
+    }
+
+    .content {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 1.4mm;
+      padding: 1.8mm;
+      font-size: 6.4pt;
+      line-height: 1.14;
+    }
+
+    .label {
+      display: block;
+      margin-bottom: .2mm;
+      color: #583b70;
+      font-size: 5.2pt;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .footer {
+      padding: 1.2mm 2mm;
+      border-top: .2mm dashed #aa9db2;
+      color: #554b5a;
+      font-size: 5.4pt;
+      text-align: center;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .actions { display: none; }
+      .sheet { min-height: 277mm; padding: 0; }
+      .card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="actions"><button onclick="window.print()">Imprimer les 2 cartes</button></div>
+  <main class="sheet" aria-label="Deux cartes du Joueur de flûte">
+    <article class="card">
+      <header class="top">
+        <span class="icon" aria-hidden="true">🎶</span>
+        <div><div class="camp">Solitaire</div><h1>Joueur de flûte</h1></div>
+      </header>
+      <div class="content">
+        <div><span class="label">Pouvoir</span>Chaque manche, charme jusqu’à 2 joueurs actifs non charmés. Le MJ leur remet un signe secret.</div>
+        <div><span class="label">But</span>Tu gagnes seul si tous les autres joueurs actifs sont charmés après une résolution.</div>
+        <div><span class="label">Conseil</span>Charme discrètement tout le monde encore en jeu.</div>
+      </div>
+      <footer class="footer">Carte secrète · Garde ton rôle caché</footer>
+    </article>
+    <article class="card">
+      <header class="top">
+        <span class="icon" aria-hidden="true">🎶</span>
+        <div><div class="camp">Solitaire</div><h1>Joueur de flûte</h1></div>
+      </header>
+      <div class="content">
+        <div><span class="label">Pouvoir</span>Chaque manche, charme jusqu’à 2 joueurs actifs non charmés. Le MJ leur remet un signe secret.</div>
+        <div><span class="label">But</span>Tu gagnes seul si tous les autres joueurs actifs sont charmés après une résolution.</div>
+        <div><span class="label">Conseil</span>Charme discrètement tout le monde encore en jeu.</div>
+      </div>
+      <footer class="footer">Carte secrète · Garde ton rôle caché</footer>
+    </article>
+  </main>
+</body>
+</html>

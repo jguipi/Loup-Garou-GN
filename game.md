@@ -15,11 +15,11 @@ Le jeu dure environ 60 à 90 minutes et ressemble à une émission de téléréa
 
 Il ne doit pas y avoir de phases où tout le monde doit s'asseoir autour d'une table ou fermer les yeux. Les joueurs n'ont pas besoin d'être réunis au même moment pour participer aux actions courantes.
 
-### Deux équipes, zéro rôle vide
+### Des camps distincts, zéro rôle vide
 
 Il y a deux équipes : **les loups** et **le village** (tous les autres).
 
-**Aucun joueur n'est un simple villageois.** Chaque joueur a un pouvoir, ou une particularité qui embrouille les autres (un rôle qui se croit autre chose, un rôle qui paraît louche, un rôle qui trompe les enquêtes). Les rôles sont inspirés de *Blood on the Clocktower* et des extensions du Loup-Garou.
+**Aucun joueur n'est un simple villageois.** Chaque joueur a un pouvoir, ou une particularité qui embrouille les autres (un rôle qui se croit autre chose, un rôle qui paraît louche, un rôle qui trompe les enquêtes). La plupart des joueurs appartiennent au village ou aux loups ; certains scénarios peuvent ajouter un rôle solitaire avec sa propre condition de victoire. Les rôles sont inspirés de *Blood on the Clocktower* et des extensions du Loup-Garou.
 
 ### Les éléments principaux
 
@@ -79,7 +79,7 @@ Le nombre de joueurs indiqué exclut le maître du jeu.
 | 11 à 15 | 3 |
 | 16 à 20 | 4 |
 
-Tous les autres joueurs reçoivent un rôle du village avec un pouvoir ou une confusion. Les combinaisons prêtes à jouer sont dans `scenarios.md`.
+Tous les autres joueurs reçoivent un rôle du village, sauf si un scénario précise la présence d'un rôle solitaire. Les combinaisons prêtes à jouer sont dans `scenarios.md`.
 
 **Règle de rythme :** chaque rôle a au maximum une action par manche. Ne pas mettre trop de rôles qui demandent des visites constantes au maître du jeu.
 
@@ -144,6 +144,10 @@ Ces rôles sont du village, mais ils embrouillent tout le monde, eux compris.
 **Enfant sauvage.** Au départ, il choisit un modèle. Si son modèle perd sa dernière vie, il devient loup, reçoit le symbole de meute et 2 cartes Attaque.
 
 **Chien-loup.** Au départ, il choisit son camp : village ou loups. Il reçoit alors le symbole si besoin.
+
+### Rôle solitaire
+
+**Joueur de flûte.** Il ne fait partie ni du village ni des loups. Une fois par manche, il nomme jusqu'à deux autres joueurs actifs qui ne sont pas encore charmés. Le maître du jeu leur remet discrètement un signe de charme. Le charme persiste tant que le joueur reste actif. Le Joueur de flûte gagne seul si, après une résolution, tous les autres joueurs actifs sont charmés. Les charmés ne connaissent pas l'identité du Joueur de flûte. Les fantômes ne peuvent pas être charmés.
 
 ### Rôles de loups
 
@@ -239,6 +243,8 @@ Lorsqu'un joueur perd une vie, le maître du jeu peut lui remettre une petite ca
 **Victoire des loups :** il reste autant de loups actifs que de non-loups actifs, ou davantage. Les loups convertis comptent comme loups.
 
 **Loup blanc :** s'il est le dernier loup actif à la fin de la partie, il gagne seul. Sinon, il gagne avec les loups.
+
+**Joueur de flûte :** il gagne seul dès que tous les autres joueurs actifs sont charmés. Le maître du jeu vérifie cette condition après les effets en chaîne de chaque résolution, avant les victoires du village ou des loups. Si le Joueur de flûte est éliminé avant, il ne peut plus gagner.
 
 **Si la partie arrive au bout des 3 manches et du conseil final sans gagnant :** le maître du jeu compte les vies perdues par les loups. Si les loups ont perdu plus de la moitié de leurs vies de départ, le village gagne. Sinon, les loups gagnent.
 
@@ -835,6 +841,7 @@ Cela permet à tout le monde de participer à la conclusion, même aux personnes
 Pour une première partie avec **6 joueurs** (le groupe prévu) :
 
 - Scénario **Huis clos** (voir `scenarios.md`), ou un des autres scénarios à 6 joueurs.
+- Pour une partie avec un joueur qui peut gagner seul, choisir **Le village sous le charme** : il met en jeu le Joueur de flûte.
 - **2 loups-garous** qui se cherchent avec le symbole de meute.
 - Voyante, Salvateur, Chasseur et Ivrogne (pour Huis clos).
 - **2 vies par joueur.**
