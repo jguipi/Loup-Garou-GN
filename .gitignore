@@ -5,3 +5,5 @@ dist/
 # vidéos des invités (ancienne version avec serveur), ne jamais committer
 confessionnal/recordings/
 coverage/
+test-results/
+playwright-report/
