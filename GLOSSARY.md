@@ -56,6 +56,10 @@ Un message anonyme. L'auteur n'est jamais enregistré.
 Une vue en lecture seule (`#/ecran`) pour un grand écran. Elle montre ce que les villageois peuvent savoir : vies, manche, temps, annonces publiées.
 _Avoid_: dashboard, spectateur
 
+**Partie sans MJ** (bêta):
+Une partie où l'hôte sonne les cloches et résout les manches tout seul (`config.auto`, `src/game/auto.js`). Pas de tableau du MJ, pas de mot de passe. Tout le monde joue.
+_Avoid_: mode automatique, solo
+
 **Vif d'or**:
 Quête permanente. Un objet caché dans la maison. Le premier qui le trouve gagne un bonus du village à usage unique, en secret ou en public.
 _Avoid_: quête de manche

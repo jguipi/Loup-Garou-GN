@@ -120,6 +120,33 @@ describe("lancer la partie : refus", () => {
   });
 });
 
+describe("partie sans MJ (bêta)", () => {
+  const toggle = () => screen.getByRole("checkbox", { name: /Jouer sans maître du jeu/ });
+
+  test("affiche l'avertissement bêta et cache le mot de passe", async () => {
+    const { user } = await mount();
+    await user.click(toggle());
+    expect(screen.getByText(/Bêta, à tester/)).toBeTruthy();
+    expect(screen.queryByLabelText("Mot de passe")).toBeNull();
+  });
+
+  test("avertit pour un rôle qui a besoin d'un MJ", async () => {
+    const { user } = await mount();
+    await user.click(toggle());
+    await fillPlayers(user, NAMES_6, ["Loup simple", "Loup simple", "Voyante", "Salvateur", "Gitane", "Maire"]);
+    expect(screen.getByText(/ces rôles n'ont aucun effet : Gitane, Maire/)).toBeTruthy();
+  });
+
+  test("lance la partie sans mot de passe : config.auto, pas de hachage MJ", async () => {
+    const { user, session } = await mount();
+    await user.click(toggle());
+    await fillPlayers(user, NAMES_6, ["Loup simple", "Loup simple", ...VILLAGE_6]);
+    await user.click(screen.getByRole("button", { name: "Lancer la partie" }));
+    await waitFor(() => expect(session().host).toBeTruthy());
+    expect(session().host.getState().config).toMatchObject({ auto: true, gm: null });
+  });
+});
+
 test("Setup passe la vérification d'accessibilité", async () => {
   const { container } = await mount();
   await screen.findByRole("combobox", { name: /Charger un scénario/ });

@@ -7,6 +7,6 @@ export const run = (s, cmd, e = env) => apply(s, cmd, e);
 // Le joueur qui a ce rôle (le premier), ou son id avec byRole.
 export const who = (s, role) => s.players.find((p) => p.role === role);
 export const byRole = (s, role) => who(s, role).id;
-export const mkGame = (roles, { bells = [], code = "ABCD", gm = {}, env: e = env } = {}) =>
-  newState({ code, gm, bells, players: roles.map((role, i) => ({ name: "J" + i, role })) }, e);
+export const mkGame = (roles, { bells = [], code = "ABCD", gm = {}, auto = false, env: e = env } = {}) =>
+  newState({ code, gm, bells, auto, players: roles.map((role, i) => ({ name: "J" + i, role })) }, e);
 export const toManche = (s, phase) => run(run(s, { type: "ring" }), { type: "openManche", phase });

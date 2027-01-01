@@ -3,6 +3,7 @@ import { go, useSession } from "../session.jsx";
 import { newState, GameError } from "../game/engine.js";
 import { hashSecret } from "../game/crypto.js";
 import { DEFAULT_TIMES, SOLO_ROLES, defaultCamp, wolfCount } from "../game/rules.js";
+import { NEEDS_GM } from "../game/auto.js";
 
 const LABELS = [
   "Intervention 1 : le jeu commence",
@@ -23,6 +24,7 @@ function todayAt(time) {
 export default function Setup() {
   const { host, roles, scenarios, startNewGame } = useSession();
   const roleNames = useMemo(() => Object.keys(roles).map((r) => (r === "Maçons" ? "Maçon" : r)), [roles]);
+  const [auto, setAuto] = useState(false);
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
   const [players, setPlayers] = useState([{ name: "", role: "" }, { name: "", role: "" }, { name: "", role: "" }, { name: "", role: "" }, { name: "", role: "" }, { name: "", role: "" }]);
@@ -36,6 +38,9 @@ export default function Setup() {
   const warnings = [];
   if (filled.length && wolves !== wolfCount(filled.length) && !(wolves === 0 && filled.some((p) => SOLO_ROLES.includes(p.role)))) warnings.push(`Pour ${filled.length} joueurs, les règles prévoient ${wolfCount(filled.length)} loups (tu en as ${wolves}). Sans loup, il faut au moins un rôle solitaire.`);
   if (filled.length <= 6 && filled.some((p) => ["Maçon", "Chien-loup", "Infect Père des Loups"].includes(p.role))) warnings.push("À 6 joueurs, pas de Maçons, de Chien-loup ni d'Infect Père des Loups.");
+
+  const gmRoles = auto ? [...new Set(filled.map((p) => p.role).filter((r) => NEEDS_GM.includes(r)))] : [];
+  if (gmRoles.length) warnings.push(`Sans MJ, ces rôles n'ont aucun effet : ${gmRoles.join(", ")}. Choisis-en d'autres.`);
 
   const set = (i, patch) => setPlayers((list) => list.map((p, j) => (j === i ? { ...p, ...patch } : p)));
   const shuffled = (list) => {
@@ -62,15 +67,15 @@ export default function Setup() {
     event.preventDefault();
     try {
       setBusy(true);
-      if (password.length < 4) throw new GameError("Le mot de passe du MJ doit avoir au moins 4 caractères.");
-      if (password !== again) throw new GameError("Les deux mots de passe sont différents.");
+      if (!auto && password.length < 4) throw new GameError("Le mot de passe du MJ doit avoir au moins 4 caractères.");
+      if (!auto && password !== again) throw new GameError("Les deux mots de passe sont différents.");
       if (filled.length < 6 || filled.length > 20) throw new GameError("Il faut de 6 à 20 joueurs.");
       if (filled.some((p) => !p.role)) throw new GameError("Chaque joueur a besoin d'un rôle.");
       const names = filled.map((p) => p.name.trim().toLocaleLowerCase("fr"));
       if (new Set(names).size !== names.length) throw new GameError("Deux joueurs ont le même nom.");
       if (host && !window.confirm("Une partie existe déjà dans ce navigateur. La remplacer ? Sauvegarde-la d'abord si besoin.")) return;
       const state = newState({
-        code: newCode(), gm: await hashSecret(password), symbol,
+        code: newCode(), gm: auto ? null : await hashSecret(password), auto, symbol,
         bells: times.map((t, i) => ({ id: "b" + (i + 1), label: LABELS[i], at: todayAt(t) })),
         players: filled.map((p) => ({ name: p.name.trim(), role: p.role })),
       });
@@ -84,12 +89,19 @@ export default function Setup() {
       <header className="bar"><h1>Démarrer une partie</h1><a href="#/">Retour</a></header>
       <form onSubmit={launch}>
         <section className="panel">
-          <h2>1. Mot de passe du MJ</h2>
-          <p className="muted">Il protège le tableau du MJ pendant toute la partie. Ce n'est pas une sécurité forte : garde cet écran loin des joueurs.</p>
-          <div className="fields">
-            <label>Mot de passe<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></label>
-            <label>Encore une fois<input type="password" value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" /></label>
-          </div>
+          <h2>1. {auto ? "Partie sans MJ" : "Mot de passe du MJ"}</h2>
+          <label className="inline"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Jouer sans maître du jeu (bêta)</label>
+          {auto ? (
+            <p className="warn">Bêta, à tester. L'ordinateur sonne les cloches et résout les manches tout seul, avec des choix par défaut. Il n'y a ni quêtes, ni Vif d'or, ni corrections possibles, et pas de tableau du MJ. Tous les joueurs jouent : les rôles sont cachés derrière les PIN, mais la partie ne peut pas être réparée en cas d'erreur.</p>
+          ) : (
+            <>
+              <p className="muted">Il protège le tableau du MJ pendant toute la partie. Ce n'est pas une sécurité forte : garde cet écran loin des joueurs.</p>
+              <div className="fields">
+                <label>Mot de passe<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></label>
+                <label>Encore une fois<input type="password" value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" /></label>
+              </div>
+            </>
+          )}
         </section>
         <section className="panel">
           <h2>2. Joueurs et rôles</h2>
@@ -124,7 +136,7 @@ export default function Setup() {
             ))}
             <label className="wide">Symbole de meute (visible des loups, et des rôles de confusion à qui tu le donnes)<input value={symbol} onChange={(e) => setSymbol(e.target.value)} placeholder="Ex. : phrase de code « la lune est belle ce soir »" /></label>
           </div>
-          <p className="muted">Moins de 7 joueurs : une seule quête, à l'intervention 3. Tu peux décaler les cloches pendant la partie.</p>
+          <p className="muted">{auto ? "Sans MJ, les cloches ne lancent pas de quête : chaque cloche résout la manche." : "Moins de 7 joueurs : une seule quête, à l'intervention 3. Tu peux décaler les cloches pendant la partie."}</p>
         </section>
         {error && <p className="error" role="alert">{error}</p>}
         <button disabled={busy}>{busy ? "Préparation…" : "Lancer la partie"}</button>

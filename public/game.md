@@ -907,3 +907,27 @@ Il doit être présenté comme une partie déjà en cours :
 > **« Ce soir, le jeu est déjà commencé. »**
 
 Le maître du jeu doit préparer les rôles, les missions, les actions, les quêtes et les événements avant la soirée. Il utilise ensuite ses annonces pour faire progresser l'histoire sans interrompre trop longtemps les conversations.
+
+---
+
+## 20. Partie sans maître du jeu (bêta)
+
+Cette option est en test. Elle permet de jouer sans personne à la place du maître du jeu : tout le monde est joueur.
+
+Elle se choisit au lancement de la partie dans l'application (case « Jouer sans maître du jeu »). Aucun mot de passe, aucun tableau du maître du jeu.
+
+À chaque cloche, l'ordinateur partagé résout la manche seul, dans l'ordre de la section 6, avec des choix par défaut :
+
+- **Attaques :** chaque cible perd 1 vie, sauf si elle est protégée (Salvateur) ou si c'est la première attaque contre le Soldat.
+- **Vote :** le plus voté perd 1 vie. En cas d'égalité, personne ne perd de vie. L'Idiot garde ses vies et perd son droit de vote.
+- **Pouvoirs :** soin, poison, tir du Chasseur, Corbeau, charme, conversion de l'Infect et effets en chaîne sont appliqués. Les réponses (Voyante, Renard, Espion, Petite fille, Fossoyeur, amoureux) arrivent dans l'onglet Messages.
+- **Annonces :** un bilan public (blessés, éliminés, jamais un rôle) et une rumeur lue au hasard.
+- **Fin :** dès qu'un camp a gagné, sinon après le conseil final. L'application annonce le résultat et révèle les rôles.
+
+Ce qui n'existe pas dans cette version :
+
+- Les quêtes, leurs bonus et leurs avantages, et le Vif d'or.
+- Les corrections : une erreur ne peut pas être réparée.
+- Les rôles qui dépendent d'un humain, sans effet : Lavandière, Détective, Empathe, Montreur d'ours, Gitane, Maire, Saint, Loup dormant.
+- Un converti (Infect, Enfant sauvage) devient un Loup simple : 3 cartes Attaque au lieu de 2.
+

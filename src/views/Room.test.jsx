@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Salle de jeu : choix du nom, PIN (première connexion, erreurs, blocage). On teste ce qui s'affiche.
 import { test, describe, expect, vi, afterEach } from "vitest";
-import { screen, cleanup, fireEvent, act } from "@testing-library/react";
+import { screen, cleanup, fireEvent, act, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { mountView, assertAccessible } from "../testing/views.jsx";
 import { hashSecret } from "../game/crypto.js";
@@ -17,6 +17,36 @@ const withPin = (name, pin) => async (host) => {
 async function tap(user, digits) { for (const d of digits) await user.click(screen.getByRole("button", { name: d })); }
 // Tape un PIN puis attend la fin de la vérification (les points se vident).
 async function attempt(user, digits) { await tap(user, digits); await screen.findByRole("img", { name: "0 chiffres saisis" }); }
+
+describe("partie sans MJ (bêta)", () => {
+  test("montre l'avertissement bêta, sans statut du MJ", async () => {
+    await room({ config: { auto: true } });
+    expect(screen.getByText(/Partie sans MJ \(bêta\)/)).toBeTruthy();
+    expect(screen.queryByText(/MJ : /)).toBeNull();
+  });
+
+  test("l'ordinateur sonne et résout la cloche passée sans MJ", async () => {
+    const bells = ["b1", "b2"].map((id, i) => ({ id, label: `Intervention ${i + 1}`, at: new Date(Date.now() - 60000).toISOString() }));
+    const { host } = await room({ config: { auto: true, bells } });
+    await waitFor(() => expect(host.getState().phase).toBe("2"), { timeout: 3000 });
+    expect(host.getState().control.voteOpen).toBe(true);
+    expect(await screen.findByText(/Manche 1 résolue/)).toBeTruthy();
+  });
+
+  test("à la fin, annonce le résultat et révèle les rôles", async () => {
+    const { host } = await room({ config: { auto: true } });
+    expect(screen.queryByText("Qui était qui")).toBeNull();
+    await host.dispatch({ type: "conclude", winner: "wolf", notes: "Les loups gagnent.", solos: [] });
+    expect(await screen.findByRole("heading", { name: /Victoire des loups/ })).toBeTruthy();
+    expect(screen.getByText("Alice : Voyante")).toBeTruthy();
+  });
+
+  test("avec un MJ, la fin ne révèle rien toute seule", async () => {
+    const { host } = await room();
+    await host.dispatch({ type: "conclude", winner: "wolf", notes: "", solos: [] });
+    expect(screen.queryByText("Qui était qui")).toBeNull();
+  });
+});
 
 describe("choix du nom", () => {
   test("liste les joueurs, l'état de la partie et les annonces du village", async () => {

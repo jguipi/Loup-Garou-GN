@@ -3,6 +3,8 @@ import { loadSavedGame, createHostStore } from "./game/store.js";
 import { startHost } from "./game/sync.js";
 import { requestPersistence } from "./game/db.js";
 import { parseRoles, parseScenarios } from "./game/rules.js";
+import { nextBell } from "./game/engine.js";
+import { autoDue, autoResolve } from "./game/auto.js";
 
 // Un appareil « hôte » garde la partie dans son navigateur et accepte le MJ à distance.
 const SessionContext = createContext(null);
@@ -26,6 +28,18 @@ export function SessionProvider({ children }) {
     const link = startHost(host);
     setSync(link);
     return () => link.stop();
+  }, [host]);
+
+  // Partie sans MJ (bêta) : l'ordinateur partagé sonne et résout les cloches, même si la salle n'est pas ouverte.
+  useEffect(() => {
+    if (!host) return undefined;
+    let failed = null; // une cloche qui plante n'est pas retentée chaque seconde
+    const timer = setInterval(() => {
+      const state = host.getState();
+      if (!autoDue(state) || failed === nextBell(state).id) return;
+      try { host.replace(autoResolve(state)); } catch (e) { failed = nextBell(state).id; console.error("Résolution automatique impossible", e); }
+    }, 1000);
+    return () => clearInterval(timer);
   }, [host]);
 
   const value = useMemo(() => ({

@@ -6,12 +6,13 @@ import { clock, minutesSince, narrate } from "./narrate.js";
 export class GameError extends Error {}
 const fail = (message) => { throw new GameError(message); };
 
-const defaultEnv = { now: () => new Date().toISOString(), id: () => crypto.randomUUID(), rng: Math.random };
+export const defaultEnv = { now: () => new Date().toISOString(), id: () => crypto.randomUUID(), rng: Math.random };
 
-export function newState({ code, gm, bells, ballots = 2, confessionLimit = 2, confessionSeconds = 15, symbol = "", players }, env = defaultEnv) {
+// auto : partie sans MJ (bêta). L'app résout les manches à la cloche, voir auto.js.
+export function newState({ code, gm, bells, ballots = 2, confessionLimit = 2, confessionSeconds = 15, symbol = "", auto = false, players }, env = defaultEnv) {
   return {
     version: 2,
-    config: { code, gm, bells, ballots, confessionLimit, confessionSeconds, symbol, started: env.now() },
+    config: { code, gm, bells, ballots, confessionLimit, confessionSeconds, symbol, auto, started: env.now() },
     phase: "1",
     control: { voteOpen: true, actionsOpen: true, confessionalOpen: true, resolving: false, pausedAt: null, brouillard: 0 },
     rung: bells.slice(0, 1).map((b) => b.id), // l'intervention 1 (le jeu commence) a lieu au lancement
@@ -123,48 +124,53 @@ const lastLoss = (state, id) => liveEvents(state).filter((e) => e.kind === "loss
 const eliminatedBy = (state, cause) => state.players.filter((p) => !isActive(state, p.id) && lastLoss(state, p.id)?.data?.cause === cause);
 
 // Partie sans loup : le village gagne quand les menaces solitaires sont éliminées, ou en limitant les innocents tués par le vote.
-function noWolfHint(state) {
+function noWolfCheck(state) {
   const threats = state.players.filter((p) => HOSTILE_ROLES.includes(p.role));
-  if (threats.length) return threats.every((p) => !isActive(state, p.id)) ? "Toutes les menaces solitaires sont éliminées : victoire du village." : "";
+  if (threats.length) return threats.every((p) => !isActive(state, p.id)) ? { winner: "village", text: "Toutes les menaces solitaires sont éliminées : victoire du village." } : NO_WIN;
   const innocents = eliminatedBy(state, "vote").filter((p) => p.role !== "Bouffon").length;
-  return innocents > 2 ? `${innocents} innocents éliminés par le vote : le village a perdu (il n'y a aucun loup).` : "";
+  return innocents > 2 ? { winner: "unknown", text: `${innocents} innocents éliminés par le vote : le village a perdu (il n'y a aucun loup).` } : NO_WIN;
 }
+const NO_WIN = { winner: "", text: "" };
 
 export const soloNames = (state) => (state.conclusion.solos || []).map((id) => player(state, id)?.name).filter(Boolean);
 
 // Objectifs des rôles solitaires déjà atteints. Le MJ confirme, et coche les gagnants dans l'onglet Fin.
-export function soloHints(state) {
+// needsActive : le joueur doit encore être actif au conseil final.
+export function soloWins(state) {
   const out = [];
   const by = (cause) => eliminatedBy(state, cause).map((p) => p.id);
   const fire = by("fire");
   for (const p of state.players) {
-    if (p.role === "Bouffon" && by("vote").includes(p.id)) out.push(`${p.name} (Bouffon) a été éliminé(e) par le vote : il gagne.`);
-    if (p.role === "Pyromane" && fire.length >= 3) out.push(`L'Embrasement a éliminé ${fire.length} joueurs : ${p.name} (Pyromane) gagne.`);
+    if (p.role === "Bouffon" && by("vote").includes(p.id)) out.push({ id: p.id, text: `${p.name} (Bouffon) a été éliminé(e) par le vote : il gagne.` });
+    if (p.role === "Pyromane" && fire.length >= 3) out.push({ id: p.id, text: `L'Embrasement a éliminé ${fire.length} joueurs : ${p.name} (Pyromane) gagne.` });
     if (p.role === "Tueur masqué") {
       const hits = liveEvents(state).filter((e) => e.kind === "loss" && e.data?.by === p.id).length;
-      if (hits >= 3) out.push(`${p.name} (Tueur masqué) a fait perdre ${hits} vies : il gagne s'il est encore actif au conseil final.`);
+      if (hits >= 3) out.push({ id: p.id, needsActive: true, text: `${p.name} (Tueur masqué) a fait perdre ${hits} vies : il gagne s'il est encore actif au conseil final.` });
     }
     if (p.role === "Prophète") {
       const right = liveEvents(state).filter((e) => e.actor === p.id && e.data?.power === "prophetie"
         && liveEvents(state).some((l) => l.kind === "loss" && l.data?.cause === "vote" && l.phase === e.phase && l.target === e.target)).length;
-      if (right >= 2) out.push(`${p.name} (Prophète) a prédit ${right} votes : il gagne.`);
+      if (right >= 2) out.push({ id: p.id, text: `${p.name} (Prophète) a prédit ${right} votes : il gagne.` });
     }
   }
   return out;
 }
+export const soloHints = (state) => soloWins(state).map((w) => w.text);
 
-export function winHint(state) {
+// Victoire atteinte : { winner (clé de RESULTS, "" si aucune), text }.
+export function winCheck(state) {
   const active = state.players.filter((p) => isActive(state, p.id));
   const wolves = active.filter((p) => p.camp === "wolf");
   const flute = state.players.find((p) => p.role === "Joueur de flûte" && isActive(state, p.id));
   const others = active.filter((p) => p !== flute);
-  if (flute && others.length && others.every((p) => p.charmed)) return "Le Joueur de flûte a charmé tous les autres joueurs actifs.";
-  if (!state.players.some((p) => p.camp === "wolf")) return noWolfHint(state);
-  if (!wolves.length) return "Plus aucun loup actif : victoire du village.";
-  if (wolves.length >= active.length - wolves.length) return "Autant de loups que de non-loups actifs : victoire des loups.";
-  if (wolves.length === 1 && wolves[0].role === "Loup blanc") return "Le Loup blanc est le dernier loup actif : il gagne seul.";
-  return "";
+  if (flute && others.length && others.every((p) => p.charmed)) return { winner: "flute", text: "Le Joueur de flûte a charmé tous les autres joueurs actifs." };
+  if (!state.players.some((p) => p.camp === "wolf")) return noWolfCheck(state);
+  if (!wolves.length) return { winner: "village", text: "Plus aucun loup actif : victoire du village." };
+  if (wolves.length >= active.length - wolves.length) return { winner: "wolf", text: "Autant de loups que de non-loups actifs : victoire des loups." };
+  if (wolves.length === 1 && wolves[0].role === "Loup blanc") return { winner: "white", text: "Le Loup blanc est le dernier loup actif : il gagne seul." };
+  return NO_WIN;
 }
+export const winHint = (state) => winCheck(state).text;
 
 // Réponse conseillée à une enquête de Voyante ou d'Ivrogne. Le MJ peut toujours la changer.
 export function suggestInvestigation(state, askerId, targetId, env = defaultEnv) {

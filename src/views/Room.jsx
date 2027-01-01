@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { go, useNow, useSession, useStatus } from "../session.jsx";
 import { useGame } from "../game/store.js";
-import { announcements, confessionsOf, lives, liveEvents, nextBell } from "../game/engine.js";
-import { PHASES } from "../game/rules.js";
+import { announcements, confessionsOf, isActive, lives, liveEvents, nextBell, soloNames } from "../game/engine.js";
+import { PHASES, RESULTS } from "../game/rules.js";
 import { verifySecret, hashSecret } from "../game/crypto.js";
 import { Hearts, beep, formatClock } from "./shared.jsx";
 import PlayerScreen from "./Player.jsx";
@@ -21,7 +21,8 @@ function Countdown({ state, now }) {
   useEffect(() => {
     if (bell && !state.control.pausedAt && at <= now && alerted.current !== bell.id) { alerted.current = bell.id; beep(); }
   }, [now, bell?.id]);
-  if (state.control.resolving) return <span className="chip hot">🔔 Le MJ résout la manche</span>;
+  if (state.conclusion.winner && state.config.auto) return <span className="chip">🏁 Partie terminée</span>;
+  if (state.control.resolving) return <span className="chip hot">🔔 {state.config.auto ? "Résolution de la manche" : "Le MJ résout la manche"}</span>;
   if (!bell) return <span className="chip">Plus de cloche prévue</span>;
   const left = at - ref;
   return <span className={`chip ${left < 120000 ? "hot" : ""}`}>⏳ {state.control.pausedAt ? "Pause · " : ""}{left > 0 ? formatClock(left) : "cloche imminente"} · {bell.label.split(":")[0]}</span>;
@@ -33,7 +34,7 @@ function RoomInner({ host, sync }) {
   const status = useStatus(sync);
   const [who, setWho] = useState(null);      // joueur connecté
   const [asking, setAsking] = useState(null); // joueur qui saisit son PIN
-  const c = state.control;
+  const c = { ...state.control, auto: state.config.auto };
   const total = liveEvents(state).filter((e) => e.kind === "confession").length;
 
   return (
@@ -48,9 +49,11 @@ function RoomInner({ host, sync }) {
             <span className={`chip ${c.confessionalOpen ? "on" : ""}`}>{c.confessionalOpen ? "Confessionnal ouvert" : "Confessionnal fermé"}</span>
           </div>
         </div>
-        <div className="row"><span className="muted">MJ : {status} · code {state.config.code} · 🎥 {total}</span><a href="#/">Accueil</a></div>
+        <div className="row"><span className="muted">{c.auto ? "Sans MJ (bêta)" : `MJ : ${status}`} · code {state.config.code} · 🎥 {total}</span><a href="#/">Accueil</a></div>
       </header>
 
+      {c.auto && <p className="warn">Partie sans MJ (bêta) : cette fonction est en test. Si quelque chose ne va pas, note-le et dis-le à l'organisateur.</p>}
+      {c.auto && state.conclusion.winner && <Ending state={state} />}
       {who ? (
         <PlayerScreen store={host} state={state} id={who} onExit={() => setWho(null)} />
       ) : asking ? (
@@ -75,6 +78,21 @@ function RoomInner({ host, sync }) {
         </>
       )}
     </main>
+  );
+}
+
+// Fin d'une partie sans MJ : l'app annonce le résultat et révèle les rôles.
+function Ending({ state }) {
+  const { winner, notes } = state.conclusion;
+  const solos = soloNames(state);
+  return (
+    <section className="panel">
+      <h2>🏁 {RESULTS[winner]}</h2>
+      <p>{notes}</p>
+      {solos.length > 0 && <p>Victoire solitaire : {solos.join(", ")}.</p>}
+      <h3>Qui était qui</h3>
+      <ul className="feed">{state.players.map((p) => <li key={p.id}>{p.name} : {p.role}{isActive(state, p.id) ? "" : " (éliminé)"}</li>)}</ul>
+    </section>
   );
 }
 

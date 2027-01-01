@@ -42,6 +42,7 @@ function Gate({ host, sync, onLogin }) {
 
   async function submit(event) {
     event.preventDefault();
+    if (host?.getState().config.auto) { setError("Cette partie se joue sans MJ (bêta). Il n'y a pas de tableau."); return; }
     if (host) {
       if (!(await verifySecret(password, host.getState().config.gm))) { setError("Mot de passe incorrect."); return; }
       sessionStorage.setItem("gm-login", JSON.stringify({ code: host.getState().config.code, password }));

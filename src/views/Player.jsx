@@ -72,7 +72,7 @@ export default function PlayerScreen({ store, state, id, onExit }) {
         }} />
       )}
       {tab === "pouvoir" && <Powers state={state} me={me} run={run} />}
-      {tab === "rumeur" && <Rumor run={run} />}
+      {tab === "rumeur" && <Rumor run={run} auto={state.config.auto} />}
       {tab === "messages" && <Inbox state={state} id={id} />}
       {tab === "confession" && <Confession store={store} state={state} me={me} context={context} />}
       <Msg message={message} />
@@ -94,6 +94,7 @@ function Card({ state, me, roles }) {
       <p>{info?.text || "Demande les détails au MJ."}</p>
       <p>Ton camp : <strong>{wolf ? "Loups 🐺" : SOLO_ROLES.includes(me.role) ? "Solitaire" : "Village"}</strong></p>
       {(wolf || me.fakeSymbol) && state.config.symbol && <p className="symbol">Symbole de meute : <strong>{state.config.symbol}</strong></p>}
+      {state.config.auto && me.role === "Maçon" && <p>L'autre Maçon : <strong>{state.players.filter((p) => p.role === "Maçon" && p.id !== me.id).map((p) => p.name).join(", ")}</strong></p>}
       {me.mission && <p>Ta mission secrète : {me.mission}</p>}
       {vif(state).holder === me.id && <p className="symbol">🏅 Tu as trouvé le Vif d'or. {vif(state).used ? "Tu l'as déjà utilisé." : "Utilise-le quand tu veux, dans l'onglet Mon pouvoir."}</p>}
       {me.noVote && <p className="warn">Tu as perdu ton droit de vote.</p>}
@@ -125,7 +126,7 @@ function Powers({ state, me, run }) {
   const list = availablePowers(state, me.id);
   const wolf = isWolf(state, me.id);
   const hasVif = vif(state).holder === me.id;
-  if (!list.length && !wolf && !hasVif) return <p>Ton rôle n'a pas d'action à jouer ici. Le MJ te donne ses réponses dans l'onglet Messages.</p>;
+  if (!list.length && !wolf && !hasVif) return <p>Ton rôle n'a pas d'action à jouer ici. {state.config.auto ? "Les réponses arrivent" : "Le MJ te donne ses réponses"} dans l'onglet Messages.</p>;
   return (
     <div>
       {hasVif && <VifForm state={state} me={me} run={run} />}
@@ -158,8 +159,8 @@ function PowerForm({ power, state, me, run }) {
       )}
       {power.text && <input value={text} maxLength={300} placeholder="Ta question oui/non" onChange={(e) => setText(e.target.value)} />}
       <button type="button" disabled={picked.length < min}
-        onClick={async () => { if (await run({ type: "action", actor: me.id, power: power.key, targets: picked, choice, text }, "Envoyé au MJ.")) { setPicked([]); setText(""); } }}>
-        Envoyer au MJ
+        onClick={async () => { if (await run({ type: "action", actor: me.id, power: power.key, targets: picked, choice, text }, state.config.auto ? "Enregistré. Résultat à la prochaine cloche." : "Envoyé au MJ.")) { setPicked([]); setText(""); } }}>
+        {state.config.auto ? "Valider" : "Envoyer au MJ"}
       </button>
     </fieldset>
   );
@@ -203,11 +204,11 @@ function PackPaper({ state, me, run }) {
   );
 }
 
-function Rumor({ run }) {
+function Rumor({ run, auto }) {
   const [text, setText] = useState("");
   return (
     <form onSubmit={async (e) => { e.preventDefault(); if (await run({ type: "rumor", text }, "Rumeur déposée. Personne ne sait qui l'a écrite.")) setText(""); }}>
-      <p>Écris une rumeur anonyme. Elle peut être vraie ou fausse. Le MJ en lit une de temps en temps.</p>
+      <p>Écris une rumeur anonyme. Elle peut être vraie ou fausse. {auto ? "Une rumeur est lue à chaque cloche." : "Le MJ en lit une de temps en temps."}</p>
       <textarea rows={4} maxLength={280} value={text} onChange={(e) => setText(e.target.value)} placeholder="Je pense que ___ est un loup." />
       <button disabled={!text.trim()}>Déposer dans la boîte</button>
     </form>
@@ -216,7 +217,7 @@ function Rumor({ run }) {
 
 function Inbox({ state, id }) {
   const list = inbox(state, id).slice().reverse();
-  if (!list.length) return <p className="muted">Aucun message du MJ.</p>;
+  if (!list.length) return <p className="muted">Aucun message.</p>;
   return <ul className="feed">{list.map((e) => <li key={e.id}><time>{PHASES[e.phase]}</time> {e.detail}</li>)}</ul>;
 }
 
