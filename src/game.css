@@ -1,4 +1,5 @@
 /* Interface du jeu (thème sombre). Le confessionnal garde son thème clair dans confessional/styles.css. */
+html:has(.game) { background: #080b1a; } /* le confessionnal pose un fond clair sur html : sans ça il déborde autour du jeu */
 body:has(.game) { background: radial-gradient(ellipse at top, #24234b, #080b1a) fixed; }
 .game { --bg: #080b1a; --panel: #141a3a; --line: #323955; --text: #e7e9f5; --muted: #a3a9c8; --gold: #f0c978; --blood: #e0525a; --teal: #59d3c3;
   max-width: 1300px; margin: 0 auto; padding: 20px; color: var(--text); font: 16px/1.5 system-ui, sans-serif; min-height: 100vh; }
@@ -63,7 +64,7 @@ body:has(.game) { background: radial-gradient(ellipse at top, #24234b, #080b1a) 
 .player-admin { background: var(--bg); border: 1px solid var(--line); border-top: 4px solid var(--teal); border-radius: 14px; padding: 14px; display: grid; gap: 8px; }
 .player-admin.wolf { border-top-color: var(--blood); }
 .player-admin.ghost { border-style: dashed; opacity: .8; }
-.game.gate { max-width: 560px; margin-top: 8vh; }
+.game.gate { max-width: 560px; padding-top: calc(20px + 8vh); } /* padding, pas margin : une marge sortirait du body et laisserait voir le fond clair de la page */
 .game .record-panel { color: #24201f; }
 .game .record-panel .message { color: #b3261e; }
 @media (max-width: 600px) { .fields { grid-template-columns: 1fr; } }
