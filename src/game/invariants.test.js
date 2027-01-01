@@ -105,4 +105,4 @@ function play(seed) {
 
 test("une partie au hasard garde des vies entre 0 et 2, aucun secret public, tout s'annule", () => {
   for (const seed of SEEDS) play(seed);
-});
+}, 60_000); // 300 parties : plus de 5 s sur le runner GitHub, plus lent qu'en local
