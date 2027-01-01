@@ -9,11 +9,12 @@ Guides supplémentaires : `docs/regles/CLAUDE.md` (contenu des règles, couplage
 ```
 npm install
 npm run dev       # Vite sur :5173. Les règles sont sur / et le jeu sur /jeu/
-npm test          # node --test src/game (moteur de règles)
+npm test          # vitest + couverture (tests à côté du code, src/**/*.test.js)
 npm run build     # dist/ (base './', marche sous /Loup-Garou-GN/)
+npm run verify    # test + build + e2e, à lancer avant de dire « fini »
 ```
 
-Pas de lint. Un push sur `main` déploie via `.github/workflows/pages.yml`.
+Pas de lint. La CI (`.github/workflows/ci.yml`) lance les tests, le build et l'e2e, et poste un rapport de tests et de couverture en commentaire de PR (`scripts/ci-report.mjs`). Un push sur `main` déploie via `.github/workflows/pages.yml`.
 
 ## Architecture
 
@@ -26,6 +27,7 @@ Pas de lint. Un push sur `main` déploie via `.github/workflows/pages.yml`.
 - `src/game/db.js`: IndexedDB (`kv` pour l'état, `clips` pour les vidéos). `crypto.js`: PBKDF2 pour le mot de passe MJ et les PIN.
 - Les confessions portent leur contexte : la commande `confession` fige rôle, camp, vies, votes et derniers événements dans `event.data.meta`. `montage.js` fabrique le manifeste du ZIP, `recap.js` les `highlights` et portraits pour l'IA, `narrate.js` les phrases. Si tu ajoutes un type d'événement, ajoute sa phrase dans `narrate.js`.
 - `publicView(state)` (dans `engine.js`) est la seule chose que l'écran de la maison reçoit. Tout champ ajouté doit être public par nature. Le test « aucun secret » doit rester vert.
+- `src/testing/`: aides de test partagées (`engine.js` env, run, mkGame, toManche; `fakeDb.js`; `fakePeer.js`; `views.jsx`; `gm.jsx`). Réutilise, ne copie pas. Normes de test : `CODING_STANDARDS.md`.
 - `src/views/`: `Screen` (écran de la maison), `Room` (salle de jeu, PIN), `Player` (écran du joueur), `Gm` + `Resolve` (tableau MJ), `Setup`, `Home`.
 - `src/confessional/`: `Recorder.jsx` (caméra, bandeau du nom, relecture) est partagé entre la page libre `Confessional.jsx` et l'onglet Confession du jeu. `lib/recordingsApi.js` garde les noms de fonction de l'ancienne API mais écrit dans IndexedDB. `lib/zip.js` fabrique le paquet ZIP (sans compression).
 - `public/`: site statique des règles (markdown + `index.html`), **page d'accueil du site**. Copié tel quel. L'app est une 2e page Vite : `jeu/index.html` (entrée Vite dans `vite.config.js`). En dev, un petit plugin sert `public/index.html` sur `/`. `public/sw.js`: réseau d'abord, cache en secours.

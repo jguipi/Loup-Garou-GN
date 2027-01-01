@@ -27,3 +27,6 @@ Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
 - **Frontier**: scan `.scratch/<effort>/issues/` for files that are open, unblocked, and unclaimed; first by number wins.
 - **Claim**: set `Status: claimed` and save before any work.
 - **Resolve**: append the answer under an `## Answer` heading, set `Status: resolved`, then add a context pointer (gist + link) under the `## Decisions so far` heading in `map.md`.
+
+- **Worktrees**: ils ne contiennent pas `.scratch/` (ignoré par git). Donne aux sous-agents les chemins absolus.
+- **Graphe des tickets**: `grep -H "Blocked by\|Status" .scratch/<feature>/issues/*` suffit, inutile de lire chaque ticket.

@@ -19,7 +19,7 @@ Un site publié sur GitHub Pages, sans serveur. Il s'ouvre sur **les règles**. 
 ```sh
 npm install
 npm run dev        # http://localhost:5173
-npm test           # vérifie le moteur de règles
+npm test           # lance toute la suite de tests (Vitest) avec la couverture
 npm run build      # dist/
 ```
 

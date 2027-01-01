@@ -1,6 +1,6 @@
 // Moteur de la partie. Fonctions pures : (état, commande) -> nouvel état, ou GameError.
 // L'état est un journal d'événements. Vies, votes et quotas se recalculent, rien n'est stocké en double.
-import { HOSTILE_ROLES, PHASES, VIF_BONUSES, defaultCamp, powersOf, roleKey } from "./rules.js";
+import { HOSTILE_ROLES, MAX_LIVES, PHASES, VIF_BONUSES, defaultCamp, powersOf, roleKey } from "./rules.js";
 import { clock, minutesSince, narrate } from "./narrate.js";
 
 export class GameError extends Error {}
@@ -37,7 +37,7 @@ export function liveEvents(state) {
   return cached;
 }
 export const player = (state, id) => state.players.find((p) => p.id === id);
-export const lives = (state, id) => 2 + liveEvents(state).filter((e) => e.target === id).reduce((n, e) => n + e.delta, 0);
+export const lives = (state, id) => MAX_LIVES + liveEvents(state).filter((e) => e.target === id).reduce((n, e) => n + e.delta, 0);
 export const isActive = (state, id) => lives(state, id) > 0;
 export const isWolf = (state, id) => player(state, id)?.camp === "wolf";
 
@@ -213,9 +213,13 @@ export function resolveView(state, phase = state.phase) {
     const shot = liveEvents(state).some((e) => e.data?.power === "tir" && e.actor === hunter.id);
     if (!shot) chain.push({ text: `${hunter.name} (Chasseur) est éliminé(e). Il ou elle doit tirer sur quelqu'un.` });
   }
+  // Vue MJ seulement : qui est bloqué cette manche, et par qui. Le moteur n'empêche rien, pour ne pas prévenir le joueur.
+  const blockedBy = {};
+  for (const e of powers(["bloque"])) for (const t of e.data.targets) blockedBy[t] = e.actorName;
   return {
     protections: ev.filter((e) => e.kind === "protection"),
     blocks: powers(["bloque"]),
+    blockedBy,
     attacks: ev.filter((e) => e.kind === "attack"),
     actions: powers(["soin", "poison", "corbeau", "tir", "infect", "charme", "trouble", "modele", "cupidon", "camp", "vif", "marque", "embrasement", "prophetie"]),
     votes: tally(state, phase),
@@ -270,7 +274,7 @@ const COMMANDS = {
       if (targets[0] === actor && mine.some((e) => e.data.targets[0] === actor)) fail("Tu ne peux te protéger qu'une seule fois.");
     } else if (targets.includes(actor) && key !== "cupidon") fail("Tu ne peux pas te viser.");
     const data = { power: key, targets, ...(choice ? { choice } : {}), ...(text ? { text: String(text).trim().slice(0, 300) } : {}) };
-    const event = rec(state, env, power.kind || "power", { actor, target: targets[0], detail: power.label, data });
+    const event = rec(state, env, power.kind || "power", { actor, target: targets[0], detail: power.label, data, ...(key === "camp" ? { before: p.camp, after: choice } : {}) });
     let next = push(state, event);
     if (key === "camp") next = mapPlayer(next, actor, { camp: choice });
     return next;
@@ -354,7 +358,7 @@ const COMMANDS = {
     }
     if (kind === "heal") {
       if (!isActive(state, target)) fail("Un soin ne ressuscite pas un fantôme.");
-      if (lives(state, target) >= 2) fail("Ce joueur a déjà ses 2 vies.");
+      if (lives(state, target) >= MAX_LIVES) fail(`Ce joueur a déjà ses ${MAX_LIVES} vies.`);
       delta = 1;
     }
     const data = kind === "loss" && cause !== "normal" ? { cause, ...(by ? { by } : {}) } : undefined;
@@ -381,8 +385,11 @@ const COMMANDS = {
     const target = liveEvents(state).find((e) => e.id === ref) || fail("Événement introuvable ou déjà annulé.");
     let next = push(state, rec(state, env, "void", { ref, detail: `${target.kind} ${target.actorName}${target.targetName ? " → " + target.targetName : ""}` }));
     const t = player(next, target.target);
+    const after = t && target.delta ? lives(next, t.id) : 0;
+    if (after > MAX_LIVES || after < 0) fail(`Annuler cet événement donnerait à ${t.name} un nombre de vies impossible. Annule d'abord ses événements plus récents.`);
     if (target.kind === "role" && t?.role === target.after) next = mapPlayer(next, t.id, { role: target.before });
     if (target.kind === "camp" && t?.camp === target.after) next = mapPlayer(next, t.id, { camp: target.before });
+    if (target.data?.power === "camp" && player(next, target.actor)?.camp === target.after) next = mapPlayer(next, target.actor, { camp: target.before });
     return next;
   },
 

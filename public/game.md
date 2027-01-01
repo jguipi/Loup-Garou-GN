@@ -147,7 +147,7 @@ Ces rôles sont du village, mais ils embrouillent tout le monde, eux compris.
 
 ### Rôle solitaire
 
-**Joueur de flûte.** Il ne fait partie ni du village ni des loups. Une fois par manche, il nomme jusqu'à deux autres joueurs actifs qui ne sont pas encore charmés. Le maître du jeu leur remet discrètement un signe de charme. Le charme persiste tant que le joueur reste actif. Le Joueur de flûte gagne seul si, après une résolution, tous les autres joueurs actifs sont charmés. Les charmés ne connaissent pas l'identité du Joueur de flûte. Les fantômes ne peuvent pas être charmés.
+**Joueur de flûte.** Il ne fait partie ni du village ni des loups. Une fois par manche, il nomme jusqu'à deux autres joueurs actifs qui ne sont pas encore charmés. Le maître du jeu les marque comme charmés dans l'app : leur écran affiche alors une grande note de musique (DO, RÉ, MI...). Sans l'app, il leur remet discrètement un signe de charme. Le charme persiste tant que le joueur reste actif. Le Joueur de flûte gagne seul si, après une résolution, tous les autres joueurs actifs sont charmés. Les charmés ne connaissent pas l'identité du Joueur de flûte. Les fantômes ne peuvent pas être charmés.
 
 **Bouffon.** Il ne fait partie ni du village ni des loups. Il veut que le village l'élimine. La Voyante le voit LOUP, comme le Reclus. Il gagne seul si sa dernière vie est perdue à cause du vote du village. Il continue ensuite comme fantôme.
 
