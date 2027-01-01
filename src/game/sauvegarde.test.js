@@ -1,11 +1,10 @@
 // Ticket 07 : sauvegarde, base locale, chargement d'anciennes sauvegardes, cryptographie, nettoyage.
 import { test, assert, beforeEach } from "vitest";
 import { freshApp, settled, stubBrowserStorage } from "../testing/fakeDb.js";
+import { mkGame } from "../testing/engine.js";
 
-let n = 0;
-const env = { now: () => new Date(Date.UTC(2026, 11, 31, 20, 30, n++)).toISOString(), id: () => `id${n++}`, rng: () => 0.9 };
 const roles = ["Voyante", "Salvateur", "Reclus", "Cupidon", "Loup simple", "Loup simple"];
-const newGame = (engine) => engine.newState({ code: "ABCD", gm: {}, bells: [], players: roles.map((r, i) => ({ name: "J" + i, role: r })) }, env);
+const newGame = () => mkGame(roles);
 const file = (contents) => ({ text: async () => (typeof contents === "string" ? contents : JSON.stringify(contents)) });
 
 // Sauvegardes d'exemple écrites à la main (version 2). Ne pas les régénérer avec newState :

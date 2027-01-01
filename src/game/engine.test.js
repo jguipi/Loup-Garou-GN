@@ -4,16 +4,10 @@ import { montageManifest } from "./montage.js";
 import { recapFile } from "./recap.js";
 import { ROLE_POWERS, SOLO_ROLES, parseRoles, parseScenarios, roleKey, wolfCount, defaultCamp } from "./rules.js";
 import { readFileSync } from "node:fs";
+import { env, run, byRole, mkGame } from "../testing/engine.js";
 
-let n = 0;
-const env = { now: () => new Date(Date.UTC(2026, 11, 31, 20, 30, n++)).toISOString(), id: () => `id${n++}`, rng: () => 0.9 };
-const run = (s, cmd) => apply(s, cmd, env);
-const byRole = (s, role) => s.players.find((p) => p.role === role).id;
 
-function game() {
-  const roles = ["Voyante", "Salvateur", "Reclus", "Cupidon", "Loup simple", "Loup simple"];
-  return newState({ code: "ABCD", gm: {}, bells: [], players: roles.map((r, i) => ({ name: "J" + i, role: r })) }, env);
-}
+const game = () => mkGame(["Voyante", "Salvateur", "Reclus", "Cupidon", "Loup simple", "Loup simple"]);
 
 test("chaque rôle du catalogue a une entrée, sinon il n'a volontairement aucune action", () => {
   const md = readFileSync(new URL("../../public/game.md", import.meta.url), "utf8");

@@ -1,27 +1,19 @@
 import { test, assert } from "vitest";
-import { apply, newState } from "./engine.js";
 import { KINDS } from "./rules.js";
 import { recapFile } from "./recap.js";
+import { run, who, mkGame } from "../testing/engine.js";
 
-let n = 0;
-const env = { now: () => new Date(Date.UTC(2026, 11, 31, 20, 30, n++)).toISOString(), id: () => `id${n++}`, rng: () => 0.9 };
-const run = (s, cmd) => apply(s, cmd, env);
 
-function game() {
-  const roles = ["Voyante", "Salvateur", "Reclus", "Bouffon", "Loup simple", "Loup simple"];
-  return newState({
-    code: "ABCD", gm: {}, bells: [{ id: "b1", label: "Intervention 1", at: "20:30" }, { id: "b2", label: "Intervention 2", at: "20:45" }],
-    players: roles.map((r, i) => ({ name: "J" + i, role: r })),
-  }, env);
-}
-const byRole = (s, role) => s.players.find((p) => p.role === role);
+const game = () => mkGame(["Voyante", "Salvateur", "Reclus", "Bouffon", "Loup simple", "Loup simple"], {
+  bells: [{ id: "b1", label: "Intervention 1", at: "20:30" }, { id: "b2", label: "Intervention 2", at: "20:45" }],
+});
 // Le JSON du récap est dans le bloc clôturé après « Données de la partie ».
 const data = (md) => JSON.parse(md.split("## Données de la partie")[1].replace(/^\s*`{3,}json\n/, "").replace(/\n`{3,}\s*$/, ""));
 
 // Une partie où le moteur produit un événement de chaque type, sauf l'annulation (un événement annulé n'est pas dans le récap).
 function fullGame() {
   let s = game();
-  const [a, b] = s.players, voy = byRole(s, "Voyante"), sal = byRole(s, "Salvateur"), wolf = byRole(s, "Loup simple");
+  const [a, b] = s.players, voy = who(s, "Voyante"), sal = who(s, "Salvateur"), wolf = who(s, "Loup simple");
   s = run(s, { type: "vote", actor: a.id, target: b.id });
   s = run(s, { type: "action", actor: wolf.id, power: "attaque", targets: [sal.id] });
   s = run(s, { type: "action", actor: sal.id, power: "salvateur", targets: [a.id] });
@@ -59,7 +51,7 @@ test("chaque type d'événement du moteur a une phrase dédiée dans la chronolo
 
 test("le récap contient le résultat, les victoires solitaires et aucun PIN", () => {
   let s = fullGame();
-  const bouffon = byRole(s, "Bouffon");
+  const bouffon = who(s, "Bouffon");
   s = run(s, { type: "setPin", id: bouffon.id, pin: "SELSECRET" });
   s = run(s, { type: "conclude", winner: "wolf", notes: "Fin tendue", solos: [bouffon.id] });
   const md = recapFile(s);

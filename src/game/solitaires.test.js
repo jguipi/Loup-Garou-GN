@@ -1,16 +1,12 @@
 // Rôles solitaires, Loup dormant, partie sans loup, victoires qui s'ajoutent, charme.
 import { test, assert } from "vitest";
-import { apply, newState, soloHints, winHint, resolveView, availablePowers, lives, isActive, isWolf } from "./engine.js";
+import { soloHints, winHint, resolveView, availablePowers, lives, isActive, isWolf } from "./engine.js";
 import { shownRole } from "./rules.js";
+import { run, who, mkGame, toManche } from "../testing/engine.js";
 
-let n = 0;
-const env = { now: () => new Date(Date.UTC(2026, 11, 31, 20, 30, n++)).toISOString(), id: () => `id${n++}`, rng: () => 0.9 };
-const run = (s, cmd) => apply(s, cmd, env);
 
 // Partie de test : un nom J0, J1... par rôle. Les rôles se retrouvent avec who(s, "Rôle") ou dans l'ordre.
-const game = (roles) => newState({ code: "ABCD", gm: {}, bells: [], players: roles.map((role, i) => ({ name: "J" + i, role })) }, env);
-const who = (s, role) => s.players.find((p) => p.role === role);
-const toManche = (s, phase) => run(run(s, { type: "ring" }), { type: "openManche", phase });
+const game = mkGame;
 const lose = (s, target, cause = "normal", by) => run(s, { type: "record", kind: "loss", target, cause, by });
 // Élimine un joueur intact : une perte dans la manche courante, la seconde dans une autre manche (1 perte max par manche).
 const eliminate = (s, id, cause = "normal", by) => {

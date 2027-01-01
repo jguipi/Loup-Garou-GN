@@ -1,15 +1,9 @@
 import { test, assert } from "vitest";
-import { apply, newState } from "./engine.js";
 import { montageManifest, montageReadme } from "./montage.js";
+import { run, mkGame } from "../testing/engine.js";
 
-let n = 0;
-const env = { now: () => new Date(Date.UTC(2026, 11, 31, 20, 30, n++)).toISOString(), id: () => `id${n++}`, rng: () => 0.9 };
-const run = (s, cmd) => apply(s, cmd, env);
 
-function game() {
-  const roles = ["Voyante", "Bouffon", "Reclus", "Loup simple", "Loup simple"];
-  return newState({ code: "ABCD", gm: {}, bells: [], players: roles.map((r, i) => ({ name: "J" + i, role: r })) }, env);
-}
+const game = () => mkGame(["Voyante", "Bouffon", "Reclus", "Loup simple", "Loup simple"]);
 
 test("le manifeste contient le résultat, les victoires solitaires et les notes de fin", () => {
   let s = game();
