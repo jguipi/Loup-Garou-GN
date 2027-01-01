@@ -170,3 +170,13 @@ test("rôles solitaires : Bouffon voté, Embrasement, partie sans loup", () => {
   for (const p of [tueur, pyro]) for (let i = 0; i < 2; i++) s = run({ ...s, phase: String(3 + i) }, { type: "record", kind: "loss", target: p.id });
   assert.match(winHint(s), /victoire du village/);
 });
+
+test("blocage : la vue MJ nomme le joueur bloqué, le moteur ne refuse rien", () => {
+  let s = mkGame(["Loup empoisonneur", "Voyante", "Salvateur"]);
+  const [wolf, seer, sal] = s.players;
+  s = run(s, { type: "action", actor: wolf.id, power: "bloque", targets: [seer.id] });
+  s = run(s, { type: "action", actor: seer.id, power: "voyante", targets: [sal.id] });
+  const v = resolveView(s);
+  assert.deepEqual(v.blockedBy, { [seer.id]: wolf.name });
+  assert.strictEqual(v.infos.length, 1);
+});

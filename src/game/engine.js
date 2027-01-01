@@ -213,9 +213,13 @@ export function resolveView(state, phase = state.phase) {
     const shot = liveEvents(state).some((e) => e.data?.power === "tir" && e.actor === hunter.id);
     if (!shot) chain.push({ text: `${hunter.name} (Chasseur) est éliminé(e). Il ou elle doit tirer sur quelqu'un.` });
   }
+  // Vue MJ seulement : qui est bloqué cette manche, et par qui. Le moteur n'empêche rien, pour ne pas prévenir le joueur.
+  const blockedBy = {};
+  for (const e of powers(["bloque"])) for (const t of e.data.targets) blockedBy[t] = e.actorName;
   return {
     protections: ev.filter((e) => e.kind === "protection"),
     blocks: powers(["bloque"]),
+    blockedBy,
     attacks: ev.filter((e) => e.kind === "attack"),
     actions: powers(["soin", "poison", "corbeau", "tir", "infect", "charme", "trouble", "modele", "cupidon", "camp", "vif", "marque", "embrasement", "prophetie"]),
     votes: tally(state, phase),
