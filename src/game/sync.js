@@ -82,7 +82,7 @@ export function connectGm({ code, password }) {
         else if (msg.type === "result") store.result(msg);
         else if (msg.type === "denied") { status.set("mot de passe refusé"); stopped = true; peer.destroy(); }
       });
-      conn.on("close", () => { status.set("connexion"); setTimeout(join, 3000); });
+      conn.on("close", () => { if (stopped) return; status.set("connexion"); setTimeout(join, 3000); });
     });
     peer.on("error", (error) => { status.set(error.type === "peer-unavailable" ? "partie introuvable" : "hors ligne"); setTimeout(join, 4000); });
   };
