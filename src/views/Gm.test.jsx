@@ -1,21 +1,19 @@
 // @vitest-environment jsdom
 // Tableau du MJ : les Corrections et les commandes du quotidien, vues depuis l'écran.
-import { describe, test, expect, afterEach } from "vitest";
+import { describe, test, expect, afterEach, vi } from "vitest";
 import { screen, within, cleanup, waitFor } from "@testing-library/react";
-import { hashSecret } from "../game/crypto.js";
-import { mountView, openGm, a11yViolations, GM_PASSWORD } from "../testing/mjHarness.jsx";
+import userEvent from "@testing-library/user-event";
+import { mountView, assertAccessible } from "../testing/views.jsx";
+import { gmConfig, openGm, HEADING_ORDER } from "../testing/gm.jsx";
 
+vi.mock("peerjs", () => ({ default: class { on() {} destroy() {} reconnect() {} } }));
 afterEach(cleanup);
 
 const ROLES = ["Loup simple", "Loup simple", "Voyante", "Salvateur", "Chasseur", "Ivrogne"];
-const NAMES = ["Ana", "Bob", "Cléo", "Dan", "Eve", "Fay"];
-const game = (setup = (s) => s) => async (engine) => {
-  const base = engine.newState({ code: "ABCD", gm: await hashSecret(GM_PASSWORD), bells: [], players: NAMES.map((name, i) => ({ name, role: ROLES[i] })) });
-  return setup(base, engine);
-};
-const mount = (setup) => mountView(() => import("./Gm.jsx"), { state: game(setup) });
+const TEAM = ["Ana", "Bob", "Cléo", "Dan", "Eve", "Fay"].map((name, i) => ({ name, role: ROLES[i] }));
+const mount = async (prepare) => ({ user: userEvent.setup(), ...(await mountView(() => import("./Gm.jsx"), { players: TEAM, config: await gmConfig(), prepare })) });
+const idOf = (seed, name) => seed.getState().players.find((p) => p.name === name).id;
 const card = (name) => screen.getByRole("heading", { name: new RegExp(`^${name}`) }).closest("article");
-const saved = (app) => app.store.loadSavedGame();
 
 describe("entrée du MJ", () => {
   test("un mauvais mot de passe est refusé, le bon ouvre le tableau", async () => {
@@ -52,12 +50,12 @@ describe("Corrections, onglet Joueurs", () => {
   });
 
   test("changer le rôle et le camp", async () => {
-    const { user, app } = await mount();
+    const { user, host } = await mount();
     await openGm(user, "Joueurs");
     await user.selectOptions(within(card("Eve")).getByRole("combobox", { name: "Rôle" }), "Soldat");
     await user.selectOptions(within(card("Eve")).getByRole("combobox", { name: "Camp réel" }), "wolf");
-    await waitFor(async () => {
-      const eve = (await saved(app)).players.find((p) => p.name === "Eve");
+    await waitFor(() => {
+      const eve = host.getState().players.find((p) => p.name === "Eve");
       expect([eve.role, eve.camp]).toEqual(["Soldat", "wolf"]);
     });
     expect(within(card("Eve")).getByRole("combobox", { name: "Rôle" }).value).toBe("Soldat");
@@ -65,7 +63,7 @@ describe("Corrections, onglet Joueurs", () => {
   });
 
   test("réinitialiser le PIN d'un joueur", async () => {
-    const { user } = await mount((s, engine) => engine.apply(s, { type: "setPin", id: s.players[0].id, pin: { salt: "x", hash: "y" } }));
+    const { user } = await mount((seed) => seed.dispatch({ type: "setPin", id: idOf(seed, "Ana"), pin: { salt: "x", hash: "y" } }));
     await openGm(user, "Joueurs");
     await user.click(within(card("Ana")).getByRole("button", { name: "Réinitialiser le PIN" }));
     await within(card("Ana")).findByRole("button", { name: "PIN non choisi" });
@@ -92,7 +90,7 @@ describe("Corrections, onglet Joueurs", () => {
 
 describe("Corrections, onglets Tableau et Journal", () => {
   test("annuler un vote dans le tableau rend le bulletin", async () => {
-    const { user } = await mount((s, engine) => engine.apply(s, { type: "vote", actor: s.players[0].id, target: s.players[1].id }));
+    const { user } = await mount((seed) => seed.dispatch({ type: "vote", actor: idOf(seed, "Ana"), target: idOf(seed, "Bob") }));
     await openGm(user);
     expect(screen.getByText(/1 \/ 6 ont voté/)).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Annuler" }));
@@ -100,23 +98,23 @@ describe("Corrections, onglets Tableau et Journal", () => {
   });
 
   test("annuler un événement dans le journal le barre", async () => {
-    const { user } = await mount((s, engine) => engine.apply(s, { type: "record", kind: "loss", target: s.players[2].id, cause: "vote" }));
+    const { user } = await mount((seed) => seed.dispatch({ type: "record", kind: "loss", target: idOf(seed, "Cléo"), cause: "vote" }));
     await openGm(user, "Journal");
-    const entry = screen.getByText(/Perte de vie|Vie perdue|−1|-1/, { selector: "li" });
+    const entry = screen.getAllByRole("listitem").find((li) => li.textContent.includes("(-1 vie)"));
     await user.click(within(entry).getByRole("button", { name: "Annuler" }));
     await waitFor(() => expect(entry.className).toMatch(/voided/));
   });
 });
 
 describe("commandes du quotidien", () => {
-  test("le bouton de vote ferme puis rouvre le vote", async () => {
+  test("le bouton de vote ferme le vote", async () => {
     const { user } = await mount();
     await openGm(user);
     await user.click(screen.getByRole("button", { name: "Vote : ouvert" }));
     await screen.findByRole("button", { name: "Vote : fermé" });
   });
 
-  test("publier une annonce vide les champs et garde le bouton désactivé sans texte", async () => {
+  test("publier une annonce vide le champ, et le bouton reste désactivé sans texte", async () => {
     const { user } = await mount();
     await openGm(user);
     const publish = screen.getByRole("button", { name: "Publier" });
@@ -131,12 +129,12 @@ describe("accessibilité", () => {
   test("la porte d'entrée", async () => {
     const { container } = await mount();
     await screen.findByLabelText("Mot de passe");
-    expect(await a11yViolations(container)).toEqual([]);
+    await assertAccessible(container, HEADING_ORDER);
   });
 
   test.each(["Tableau", "Joueurs", "Résolution", "Journal", "Fin de partie"])("l'onglet %s", async (tab) => {
     const { user, container } = await mount();
     await openGm(user, tab);
-    expect(await a11yViolations(container)).toEqual([]);
+    await assertAccessible(container, HEADING_ORDER);
   });
 });

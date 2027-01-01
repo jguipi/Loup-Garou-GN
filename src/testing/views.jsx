@@ -17,24 +17,29 @@ export const PLAYERS = [
   { name: "Dana", role: "Cupidon" }, { name: "Eve", role: "Loup simple" }, { name: "Félix", role: "Loup simple" },
 ];
 
+// `players: null` : aucune partie sauvegardée (Setup, écran de la maison sans code).
 export async function mountView(loadView, { players = PLAYERS, config = {}, prepare } = {}) {
   stubBrowserStorage();
   vi.stubGlobal("fetch", async (url) => ({ text: async () => readFileSync(resolve("public", String(url).split("/").pop()), "utf8") }));
   const app = await freshApp();
-  const seed = app.store.createHostStore(app.engine.newState({ code: "ABCD", gm: {}, bells: [], players, ...config }));
-  if (prepare) await prepare(seed, app);
-  await settled(seed);
+  if (players) {
+    const seed = app.store.createHostStore(app.engine.newState({ code: "ABCD", gm: {}, bells: [], players, ...config }));
+    if (prepare) await prepare(seed, app);
+    await settled(seed);
+  }
   const { SessionProvider, useSession } = await import("../session.jsx");
   const View = (await loadView()).default;
   let session;
   const Probe = () => { session = useSession(); return null; };
   const result = render(<SessionProvider><Probe /><View /></SessionProvider>);
-  await waitFor(() => assert.ok(session?.host && Object.keys(session.roles).length));
-  return { ...result, app, session: () => session, host: session.host };
+  await waitFor(() => assert.ok((session?.host || !players) && Object.keys(session.roles).length && session.scenarios.length));
+  return { ...result, app, session: () => session, host: session.host || null };
 }
 
 // Vérification d'accessibilité automatique (axe). Le contraste est ignoré : jsdom ne calcule pas les styles.
-export async function assertAccessible(container) {
-  const { violations } = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+// `disable` : autres règles à ignorer (ex. "heading-order", bonne pratique liée au CSS des titres du tableau du MJ).
+export async function assertAccessible(container, { disable = [] } = {}) {
+  const rules = Object.fromEntries(["color-contrast", ...disable].map((id) => [id, { enabled: false }]));
+  const { violations } = await axe.run(container, { rules });
   assert.deepStrictEqual(violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target).join(" ")})`), []);
 }

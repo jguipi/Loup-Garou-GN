@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 // Setup : ce que le MJ voit en préparant la partie.
-import { describe, test, expect, beforeEach, afterEach } from "vitest";
+import { describe, test, expect, afterEach, vi } from "vitest";
 import { screen, within, cleanup, waitFor } from "@testing-library/react";
-import { mountView, a11yViolations } from "../testing/mjHarness.jsx";
+import userEvent from "@testing-library/user-event";
+import { mountView, assertAccessible } from "../testing/views.jsx";
+
+vi.mock("peerjs", () => ({ default: class { on() {} destroy() {} reconnect() {} } }));
 
 afterEach(cleanup);
 
-const mount = () => mountView(() => import("./Setup.jsx"));
+const mount = async () => ({ user: userEvent.setup(), ...(await mountView(() => import("./Setup.jsx"), { players: null })) });
 const nameBox = (i) => screen.getByRole("textbox", { name: `Nom du joueur ${i}` });
 const roleBox = (i) => screen.getByRole("combobox", { name: `Rôle du joueur ${i}` });
 const rolesShown = () => [1, 2, 3, 4, 5, 6].map((i) => roleBox(i).value);
@@ -23,8 +26,7 @@ const NAMES_6 = ["Ana", "Bob", "Cléo", "Dan", "Eve", "Fay"];
 
 describe("charger un scénario", () => {
   test("remplit les rôles du scénario, mélangés, et garde les noms déjà tapés", async () => {
-    const { user, findByRole } = await mount();
-    await findByRole("combobox", { name: /Charger un scénario/ });
+    const { user } = await mount();
     await user.type(nameBox(1), "Ana");
     await user.type(nameBox(2), "Bob");
     await user.selectOptions(screen.getByRole("combobox", { name: /Charger un scénario/ }), "7. Huis clos (6 joueurs)");
@@ -121,5 +123,5 @@ describe("lancer la partie : refus", () => {
 test("Setup passe la vérification d'accessibilité", async () => {
   const { container } = await mount();
   await screen.findByRole("combobox", { name: /Charger un scénario/ });
-  expect(await a11yViolations(container)).toEqual([]);
+  await assertAccessible(container);
 });
