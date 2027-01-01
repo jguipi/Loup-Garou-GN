@@ -11,6 +11,11 @@ export default defineConfig({
   ],
   // Le site s'ouvre sur les règles (public/index.html). L'app de jeu est une 2e page : /jeu/.
   build: { rollupOptions: { input: { jeu: "jeu/index.html" } } },
+  // Tests à côté du code (src/**/*.test.js). Couverture sans seuil pour l'instant.
+  test: {
+    include: ["src/**/*.test.{js,jsx}"],
+    coverage: { provider: "v8", include: ["src/**/*.{js,jsx}"], exclude: ["src/**/*.test.{js,jsx}"], reporter: ["text"] },
+  },
   server: { host: "0.0.0.0", port: 5173 },
   preview: { host: "0.0.0.0", port: 4173 },
 });
