@@ -1,12 +1,10 @@
 // Une partie simulée par scénario de scenarios.md, jouée du départ au conseil final avec les commandes du moteur.
 import { test, assert } from "vitest";
 import { readFileSync } from "node:fs";
-import { apply, newState, winHint, soloHints, resolveView, availablePowers, publicView, isActive, tally, lives, GameError } from "./engine.js";
-import { parseRoles, parseScenarios, roleKey, wolfCount, defaultCamp, SOLO_ROLES } from "./rules.js";
+import { newState, winHint, soloHints, resolveView, availablePowers, publicView, isActive, tally, lives, GameError } from "./engine.js";
+import { parseRoles, parseScenarios, roleKey, wolfCount, defaultCamp, SOLO_ROLES, HOSTILE_ROLES } from "./rules.js";
+import { env, run } from "../testing/engine.js";
 
-let n = 0;
-const env = { now: () => new Date(Date.UTC(2026, 11, 31, 20, 30, n++)).toISOString(), id: () => `id${n++}`, rng: () => 0.9 };
-const run = (s, cmd) => apply(s, cmd, env);
 const read = (f) => readFileSync(new URL("../../public/" + f, import.meta.url), "utf8");
 
 const catalog = parseRoles(read("game.md"));
@@ -44,8 +42,9 @@ function playManche(s, wolfPapers) {
   s = run(s, { type: "rumor", text: "On dit que quelqu'un ment." });
   s = run(s, { type: "ring" });
   s = run(s, { type: "record", kind: "loss", target: victimId, cause: "vote" });
-  // conséquences proposées par le moteur (amoureux, modèle, Embrasement), appliquées si elles sont permises
-  for (const step of resolveView(s).chain) if (step.cmd) try { s = run(s, step.cmd); } catch (e) { if (!(e instanceof GameError)) throw e; }
+  // conséquences proposées par le moteur (amoureux, modèle, Embrasement), appliquées si elles sont permises.
+  // Seul refus toléré : la victime a déjà perdu une vie dans cette manche. Tout autre refus fait échouer le test.
+  for (const step of resolveView(s).chain) if (step.cmd) try { s = run(s, step.cmd); } catch (e) { if (!(e instanceof GameError) || !/^Une seule vie perdue par manche\./.test(e.message)) throw e; }
   return { s, victimId };
 }
 
@@ -84,11 +83,14 @@ for (const scenario of scenarios) {
     const active = s.players.filter((p) => isActive(s, p.id));
     const wolves = active.filter((p) => p.camp === "wolf").length;
     const hadWolves = s.players.some((p) => p.camp === "wolf");
-    const hint = winHint(s);
-    if (hadWolves && wolves === 0) assert.match(hint, /victoire du village/);
-    else if (hadWolves && wolves >= active.length - wolves) assert.match(hint, /loups/);
-    else if (hadWolves && !hint) assert.ok(wolves < active.length - wolves);
-    else if (!hadWolves) assert.ok(hint === "" || /village/.test(hint));
+    const threats = s.players.filter((p) => HOSTILE_ROLES.includes(p.role));
+    const expected = !hadWolves
+      ? (threats.length && threats.every((p) => !isActive(s, p.id)) ? "Toutes les menaces solitaires sont éliminées : victoire du village." : "")
+      : wolves === 0 ? "Plus aucun loup actif : victoire du village."
+      : wolves >= active.length - wolves ? "Autant de loups que de non-loups actifs : victoire des loups."
+      : wolves === 1 && active.find((p) => p.camp === "wolf").role === "Loup blanc" ? "Le Loup blanc est le dernier loup actif : il gagne seul."
+      : "";
+    assert.strictEqual(winHint(s), expected);
     assert.ok(Array.isArray(soloHints(s)));
     // l'écran de la maison ne reçoit aucun secret
     assert.notMatch(JSON.stringify(publicView(s)), /"(role|camp|pin)"/);

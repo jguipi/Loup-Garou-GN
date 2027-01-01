@@ -17,6 +17,7 @@ test("phrases clés : vote pondéré, perte de vie avec cause, confession après
   assert.strictEqual(narrate({ ...base, kind: "vote" }), "Anna vote contre Bob");
   assert.strictEqual(narrate({ ...base, kind: "loss", detail: "Vote du village" }), "Bob perd une vie (Vote du village)");
   assert.strictEqual(narrate({ ...base, kind: "confession", data: { context: "vote" } }), "Anna enregistre une confession (après son vote)");
+  assert.strictEqual(narrate({ ...base, kind: "grant" }), "Bob reçoit une action en plus : Protéger un joueur");
   assert.strictEqual(narrate({ ...base, kind: "rumor" }), "Rumeur anonyme : « détail »");
 });
 

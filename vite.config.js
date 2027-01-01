@@ -15,7 +15,7 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.{js,jsx}"],
     coverage: { provider: "v8", include: ["src/**/*.{js,jsx}"], exclude: ["src/**/*.test.{js,jsx}"], reporter: ["text"],
-      // Ne baisse jamais : on peut monter un seuil, jamais le baisser. Seul endroit où ils sont réglés.
+      // Ne baisse jamais (on peut seulement monter un seuil). Seul endroit où ils sont réglés.
       thresholds: {
         "src/game/**": { lines: 90, branches: 80 },
         "src/views/**": { lines: 70 },

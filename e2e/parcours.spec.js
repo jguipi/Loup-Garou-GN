@@ -55,7 +55,10 @@ test("confession avec la fausse caméra", async ({ page }) => {
   await page.getByRole("button", { name: "Confession", exact: true }).click();
   await page.getByRole("button", { name: "Commencer" }).click();
   await expect(page.getByText("EN DIRECT")).toBeVisible();
-  await page.waitForTimeout(1200);
+  // le compte à rebours bouge : la caméra enregistre vraiment
+  const timer = page.locator(".timer");
+  const start = await timer.textContent();
+  await expect(timer).not.toHaveText(start);
   await page.getByRole("button", { name: "Terminer" }).click();
   await page.getByRole("button", { name: "Garder pour J1" }).click();
   await expect(page.getByText("Confession gardée. Merci !")).toBeVisible();

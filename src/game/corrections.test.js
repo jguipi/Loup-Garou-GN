@@ -1,20 +1,14 @@
 // Corrections du MJ : chaque Correction est jouée, puis l'état est relu (vies, bulletins, charges, rôle, camp, cloches, PIN).
 import { describe, test, assert } from "vitest";
-import { apply, newState, lives, ballotsLeft, availablePowers, nextBell, GameError } from "./engine.js";
+import { newState, lives, ballotsLeft, availablePowers, nextBell, GameError } from "./engine.js";
+import { env, run, byRole, mkGame } from "../testing/engine.js";
 
-let n = 0;
-const env = { now: () => new Date(Date.UTC(2026, 11, 31, 20, 30, n++)).toISOString(), id: () => `id${n++}`, rng: () => 0.9 };
-const run = (s, cmd, e = env) => apply(s, cmd, e);
-const byRole = (s, role) => s.players.find((p) => p.role === role).id;
 const last = (s, kind) => s.events.filter((e) => e.kind === kind).at(-1);
 const undo = (s, ev) => run(s, { type: "void", ref: ev.id });
 const left = (s, id, key) => availablePowers(s, id).find((p) => p.key === key).left;
 const tenBells = (at) => at.map((t, i) => ({ id: "b" + i, label: "Cloche " + i, at: t }));
 
-function game(bells = []) {
-  const roles = ["Voyante", "Salvateur", "Reclus", "Cupidon", "Loup simple", "Loup simple"];
-  return newState({ code: "ABCD", gm: {}, bells, players: roles.map((r, i) => ({ name: "J" + i, role: r })) }, env);
-}
+const game = (bells = []) => mkGame(["Voyante", "Salvateur", "Reclus", "Cupidon", "Loup simple", "Loup simple"], { bells });
 
 describe("annuler rend l'état d'avant", () => {
   test("un vote annulé rend le bulletin", () => {
