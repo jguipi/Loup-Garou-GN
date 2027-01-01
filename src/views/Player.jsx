@@ -8,12 +8,16 @@ import { Hearts, Msg, useAction } from "./shared.jsx";
 import Recorder from "../confessional/Recorder.jsx";
 import { saveClip } from "../confessional/lib/recordingsApi.js";
 
+const NOTES = ["DO", "RÉ", "MI", "FA", "SOL", "LA", "SI"];
 const TABS = [["carte", "Ma carte"], ["voter", "Voter"], ["pouvoir", "Mon pouvoir"], ["rumeur", "Rumeur"], ["messages", "Messages"], ["confession", "Confession"]];
 
 export default function PlayerScreen({ store, state, id, onExit }) {
   const { roles } = useSession();
   const me = player(state, id);
   const [tab, setTab] = useState("carte");
+  const [charmSeen, setCharmSeen] = useState(false);
+  const charmed = me.charmed && isActive(state, id); // le charme tombe avec l'élimination
+  const note = NOTES[state.players.findIndex((p) => p.id === id) % NOTES.length];
   const [context, setContext] = useState("libre");
   const [run, message, setMessage] = useAction(store);
   const idleLimit = tab === "confession" ? 120000 : 30000;
@@ -36,10 +40,20 @@ export default function PlayerScreen({ store, state, id, onExit }) {
   const unread = inbox(state, id).length;
   return (
     <section className="panel player">
+      {charmed && !charmSeen && (
+        <div className="charm-overlay" role="alertdialog" aria-label="Tu es charmé(e)">
+          <div className="charm-icon" aria-hidden="true">🎵</div>
+          <div className="charm-note">{note}</div>
+          <p>Tu entends une flûte. Tu es sous le charme.</p>
+          <p className="muted">Tu ne sais pas qui joue.</p>
+          <button onClick={() => setCharmSeen(true)}>Compris</button>
+        </div>
+      )}
       <header className="bar">
         <h2>{me.name} <Hearts state={state} id={id} /></h2>
         <button className="secondary" onClick={onExit}>Quitter (cache ton écran)</button>
       </header>
+      {charmed && <div className="charm-banner">🎵 {note} · sous le charme de la flûte</div>}
       <nav className="tabs" aria-label="Menu du joueur">
         {TABS.map(([key, label]) => (
           <button key={key} className={tab === key ? "active" : "secondary"}

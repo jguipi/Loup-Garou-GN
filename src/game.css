@@ -84,3 +84,13 @@ body:has(.game) { background: radial-gradient(ellipse at top, #24234b, #080b1a) 
 .screen-feed h2 { font-size: 28px; }
 .screen-feed li { font-size: 26px; }
 .screen-foot { margin-top: 18px; font-size: 16px; }
+
+/* Joueur charmé : grande note de musique sur l'écran du joueur. */
+.charm-overlay { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; text-align: center; background: radial-gradient(ellipse at center, #4b2a8f, #120a2a); color: #fff; }
+.charm-icon { font-size: clamp(90px, 28vw, 180px); line-height: 1; animation: charm-pulse 1.6s ease-in-out infinite; }
+.charm-note { font: 900 clamp(60px, 22vw, 140px)/1 Georgia, serif; letter-spacing: .06em; color: var(--gold); text-shadow: 0 0 30px #a78bfa; }
+.charm-overlay p { margin: 4px 0; font-size: 20px; }
+.charm-overlay button { margin-top: 18px; padding: 14px 40px; font-size: 20px; }
+.charm-banner { margin: 10px 0; padding: 10px 14px; border-radius: 12px; background: #3b2380; border: 2px solid #a78bfa; color: #fff; font: 700 20px Georgia, serif; text-align: center; animation: charm-pulse 2.4s ease-in-out infinite; }
+@keyframes charm-pulse { 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .charm-icon, .charm-banner { animation: none; } }

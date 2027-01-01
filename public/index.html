@@ -99,6 +99,7 @@ td[align=right],th[align=right]{text-align:right}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:7px;padding:6px 13px 6px 10px;border-radius:999px;font-size:14px;font-weight:500;background:rgba(89,211,195,.12);border:1px solid rgba(89,211,195,.35);color:#d8fff9}
 .chip.wolf{background:rgba(224,82,90,.16);border-color:rgba(224,82,90,.5);color:#ffd9dc}
+.chip.solo{background:rgba(167,139,250,.16);border-color:rgba(167,139,250,.5);color:#e6dcff}
 .chip.q{background:rgba(240,201,120,.12);border-color:rgba(240,201,120,.4);color:#ffeec7}
 .chip .e,.tab .e{font-size:1.15em;line-height:1}
 .tab{display:inline-flex;align-items:center;gap:8px}
@@ -389,13 +390,13 @@ function factRow(p,scen){
   if(/^twist/i.test(label))row.classList.add('twist');
   const k=document.createElement('div');k.className='k';k.textContent=label;
   const v=document.createElement('div');
-  const rolesRow=/^(loups|village)\b/i.test(label), questRow=/^quetes?$/i.test(norm(label));
   const rest=p.textContent.slice(st.textContent.length).trim();
+  const rolesRow=/^(loups|village|r[ôo]les? solitaires?)\b/i.test(label)&&!/^aucun/i.test(rest), questRow=/^quetes?$/i.test(norm(label));
   if(rolesRow||questRow){
     v.className='chips';
     rest.replace(/\.$/,'').split(/,\s*/).forEach(t=>{
       if(!t)return;const c=document.createElement('span');
-      c.className='chip '+(questRow?'q':/^loups/i.test(label)?'wolf':'');
+      c.className='chip '+(questRow?'q':/^loups/i.test(label)?'wolf':/^r[ôo]les?/i.test(label)?'solo':'');
       const e=document.createElement('span');e.className='e';e.textContent=questRow?pick(QUEST_EMOJI,t,'🎲'):pick(ROLE_EMOJI,t,'✨');
       c.append(e,t);v.append(c)});
   }else{const q=p.cloneNode(true);q.firstChild.remove();v.innerHTML=q.innerHTML.trim()}

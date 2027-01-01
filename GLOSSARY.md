@@ -31,6 +31,14 @@ La période entre deux résolutions. Il y en a 3, puis le conseil final.
 **Cloche**:
 Le moment où le MJ ferme la manche. Votes et actions se ferment, le MJ résout.
 
+**Intervention**:
+Un des 5 moments de la partie où le MJ parle aux joueurs, marqué par une cloche (le jeu commence, fin de chaque manche, conseil final).
+_Avoid_: pour une réparation d'erreur (voir Correction)
+
+**Correction**:
+Une action du MJ qui répare une erreur : annuler un événement, changer le rôle ou le camp d'un joueur, ajuster une vie, accorder une action en plus, ajouter un joueur en retard.
+_Avoid_: intervention, triche
+
 **Résolution**:
 Les 7 étapes dans l'ordre des règles. L'app rassemble les actions, le MJ confirme chaque perte de vie.
 
