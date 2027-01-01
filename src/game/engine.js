@@ -1,6 +1,6 @@
 // Moteur de la partie. Fonctions pures : (état, commande) -> nouvel état, ou GameError.
 // L'état est un journal d'événements. Vies, votes et quotas se recalculent, rien n'est stocké en double.
-import { HOSTILE_ROLES, PHASES, VIF_BONUSES, defaultCamp, powersOf, roleKey } from "./rules.js";
+import { HOSTILE_ROLES, MAX_LIVES, PHASES, VIF_BONUSES, defaultCamp, powersOf, roleKey } from "./rules.js";
 import { clock, minutesSince, narrate } from "./narrate.js";
 
 export class GameError extends Error {}
@@ -37,7 +37,7 @@ export function liveEvents(state) {
   return cached;
 }
 export const player = (state, id) => state.players.find((p) => p.id === id);
-export const lives = (state, id) => 2 + liveEvents(state).filter((e) => e.target === id).reduce((n, e) => n + e.delta, 0);
+export const lives = (state, id) => MAX_LIVES + liveEvents(state).filter((e) => e.target === id).reduce((n, e) => n + e.delta, 0);
 export const isActive = (state, id) => lives(state, id) > 0;
 export const isWolf = (state, id) => player(state, id)?.camp === "wolf";
 
@@ -354,7 +354,7 @@ const COMMANDS = {
     }
     if (kind === "heal") {
       if (!isActive(state, target)) fail("Un soin ne ressuscite pas un fantôme.");
-      if (lives(state, target) >= 2) fail("Ce joueur a déjà ses 2 vies.");
+      if (lives(state, target) >= MAX_LIVES) fail(`Ce joueur a déjà ses ${MAX_LIVES} vies.`);
       delta = 1;
     }
     const data = kind === "loss" && cause !== "normal" ? { cause, ...(by ? { by } : {}) } : undefined;
@@ -381,7 +381,8 @@ const COMMANDS = {
     const target = liveEvents(state).find((e) => e.id === ref) || fail("Événement introuvable ou déjà annulé.");
     let next = push(state, rec(state, env, "void", { ref, detail: `${target.kind} ${target.actorName}${target.targetName ? " → " + target.targetName : ""}` }));
     const t = player(next, target.target);
-    if (t && target.delta && (lives(next, t.id) > 2 || lives(next, t.id) < 0)) fail(`Annuler cet événement donnerait à ${t.name} un nombre de vies impossible. Annule d'abord ses événements plus récents.`);
+    const after = t && target.delta ? lives(next, t.id) : 0;
+    if (after > MAX_LIVES || after < 0) fail(`Annuler cet événement donnerait à ${t.name} un nombre de vies impossible. Annule d'abord ses événements plus récents.`);
     if (target.kind === "role" && t?.role === target.after) next = mapPlayer(next, t.id, { role: target.before });
     if (target.kind === "camp" && t?.camp === target.after) next = mapPlayer(next, t.id, { camp: target.before });
     if (target.data?.power === "camp" && player(next, target.actor)?.camp === target.after) next = mapPlayer(next, target.actor, { camp: target.before });

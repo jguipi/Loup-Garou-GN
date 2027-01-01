@@ -2,6 +2,7 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
 import { freshApp } from "../testing/fakeDb.js";
 import { resetFakePeers } from "../testing/fakePeer.js";
+import { mkGame } from "../testing/engine.js";
 
 vi.mock("peerjs", async () => ({ default: (await import("../testing/fakePeer.js")).FakePeer }));
 
@@ -15,7 +16,7 @@ async function start({ code = "ABCD", password = "secret" } = {}) {
   app = await freshApp();
   sync = await import("./sync.js");
   const gm = await (await import("./crypto.js")).hashSecret(password);
-  const state = app.engine.newState({ code, gm, bells: [], players: ROLES.map((role, i) => ({ name: "J" + i, role })) }, env);
+  const state = mkGame(ROLES, { code, gm, env });
   hostStore = app.store.createHostStore(state);
   host = sync.startHost(hostStore);
   await until(() => expect(host.status.get()).toBe("en ligne"));
@@ -71,7 +72,7 @@ describe("commandes du MJ distant", () => {
 
   test.each([
     ["vote", (s) => ({ type: "vote", actor: s.players[0].id, target: s.players[1].id })],
-    ["action", (s) => ({ type: "action", actor: s.players[0].id, target: s.players[1].id, power: "x" })],
+    ["action", (s) => ({ type: "action", actor: s.players[0].id, power: "voyante", targets: [s.players[1].id] })],
   ])("un(e) %s de joueur envoyé par le MJ est refusé", async (_n, make) => {
     await start();
     const gm = track(sync.connectGm({ code: "ABCD", password: "secret" }));
@@ -98,8 +99,11 @@ describe("commandes du MJ distant", () => {
     const conn = peer.connect("lgn-abcd", { reliable: true });
     await new Promise((r) => conn.on("open", r));
     const before = hostStore.getState();
+    // Les messages d'une connexion sont traités dans l'ordre : quand l'état répond à l'auth, la commande précédente est déjà passée.
+    const answered = new Promise((r) => conn.on("data", (msg) => msg.type === "state" && r()));
     conn.send({ type: "cmd", id: "1", cmd: { type: "record", kind: "loss", target: before.players[0].id } });
-    await new Promise((r) => setTimeout(r, 30));
+    conn.send({ type: "auth", password: "secret" });
+    await answered;
     expect(hostStore.getState()).toBe(before);
     peer.destroy();
   });

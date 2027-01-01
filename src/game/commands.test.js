@@ -1,11 +1,9 @@
 // Chaque commande du moteur, jouée par `apply`. Les refus vérifient le message en français.
 import { test, assert, describe } from "vitest";
-import { apply, newState, lives, tally, ballotsLeft, powerLeft, availablePowers, announcements, rumors, inbox, nextBell, vif, publicView, player, GameError } from "./engine.js";
+import { apply, lives, tally, ballotsLeft, powerLeft, availablePowers, announcements, rumors, inbox, nextBell, vif, publicView, player, GameError } from "./engine.js";
 import { powersOf } from "./rules.js";
+import { env, run, byRole, mkGame, toManche } from "../testing/engine.js";
 
-let n = 0;
-const env = { now: () => new Date(Date.UTC(2026, 11, 31, 20, 30, n++)).toISOString(), id: () => `id${n++}`, rng: () => 0.9 };
-const run = (s, cmd) => apply(s, cmd, env);
 const refused = (s, cmd, message) => {
   try { run(s, cmd); } catch (e) {
     assert.ok(e instanceof GameError, `GameError attendue, reçu ${e}`);
@@ -14,10 +12,8 @@ const refused = (s, cmd, message) => {
   }
   assert.fail(`refus attendu : ${message}`);
 };
-const mk = (roles, bells = []) => newState({ code: "ABCD", gm: {}, bells, players: roles.map((r, i) => ({ name: "J" + i, role: r })) }, env);
-const byRole = (s, role) => s.players.find((p) => p.role === role).id;
+const mk = (roles, bells = []) => mkGame(roles, { bells });
 const loss = (s, target, extra = {}) => run(s, { type: "record", kind: "loss", target, ...extra });
-const nextManche = (s, phase) => run(run(s, { type: "ring" }), { type: "openManche", phase });
 const base = () => mk(["Voyante", "Salvateur", "Reclus", "Cupidon", "Loup simple", "Loup simple"]);
 
 describe("vote", () => {
@@ -97,12 +93,12 @@ describe("action", () => {
     let s = base();
     const sal = byRole(s, "Salvateur"), a = s.players[0], b = s.players[2];
     s = run(s, { type: "action", actor: sal, power: "salvateur", targets: [a.id] });
-    s = nextManche(s, "2");
+    s = toManche(s, "2");
     refused(s, { type: "action", actor: sal, power: "salvateur", targets: [a.id] }, /Pas deux manches de suite sur la même personne\./);
     s = run(s, { type: "action", actor: sal, power: "salvateur", targets: [sal] });
-    s = nextManche(s, "3");
+    s = toManche(s, "3");
     s = run(s, { type: "action", actor: sal, power: "salvateur", targets: [b.id] });
-    s = nextManche(s, "4");
+    s = toManche(s, "4");
     refused(s, { type: "action", actor: sal, power: "salvateur", targets: [sal] }, /Tu ne peux te protéger qu'une seule fois\./);
   });
 
