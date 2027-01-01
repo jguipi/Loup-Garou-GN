@@ -21,7 +21,7 @@ function todayAt(time) {
 }
 
 export default function Setup() {
-  const { host, roles, startNewGame } = useSession();
+  const { host, roles, scenarios, startNewGame } = useSession();
   const roleNames = useMemo(() => Object.keys(roles).map((r) => (r === "Maçons" ? "Maçon" : r)), [roles]);
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
@@ -38,11 +38,23 @@ export default function Setup() {
   if (filled.length <= 6 && filled.some((p) => ["Maçon", "Chien-loup", "Infect Père des Loups"].includes(p.role))) warnings.push("À 6 joueurs, pas de Maçons, de Chien-loup ni d'Infect Père des Loups.");
 
   const set = (i, patch) => setPlayers((list) => list.map((p, j) => (j === i ? { ...p, ...patch } : p)));
+  const shuffled = (list) => {
+    const a = [...list];
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  };
   const shuffle = () => {
-    const assigned = players.map((p) => p.role).filter(Boolean);
-    for (let i = assigned.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [assigned[i], assigned[j]] = [assigned[j], assigned[i]]; }
+    const assigned = shuffled(players.map((p) => p.role).filter(Boolean));
     let k = 0;
     setPlayers((list) => list.map((p) => (p.role ? { ...p, role: assigned[k++] } : p)));
+  };
+  // Charge les rôles d'un scénario, mélangés. Les noms déjà tapés restent.
+  const loadScenario = (index) => {
+    if (index === "") return;
+    const { roles: picked } = scenarios[index];
+    const mixed = shuffled(picked);
+    setPlayers(mixed.map((role, i) => ({ name: players[i]?.name || "", role })));
+    changeCount(mixed.length);
   };
   const changeCount = (n) => setTimes(n >= 7 ? DEFAULT_TIMES.normal : DEFAULT_TIMES.small);
 
@@ -81,6 +93,13 @@ export default function Setup() {
         </section>
         <section className="panel">
           <h2>2. Joueurs et rôles</h2>
+          <label>Charger un scénario
+            <select value="" onChange={(e) => loadScenario(e.target.value)}>
+              <option value="">Choisir un scénario…</option>
+              {scenarios.map((sc, i) => <option key={sc.label} value={i}>{sc.label}</option>)}
+            </select>
+          </label>
+          <p className="muted">Remplit les rôles et les mélange. Tape ensuite les noms, ou change un rôle à la main.</p>
           {players.map((p, i) => (
             <div className="row player-row" key={i}>
               <input placeholder={`Joueur ${i + 1}`} value={p.name} maxLength={40} onChange={(e) => set(i, { name: e.target.value })} aria-label={`Nom du joueur ${i + 1}`} />

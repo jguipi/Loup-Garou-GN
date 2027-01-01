@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { apply, newState, lives, tally, ballotsLeft, availablePowers, suggestInvestigation, resolveView, winHint, vif, publicView, GameError } from "./engine.js";
 import { montageManifest } from "./montage.js";
 import { recapFile } from "./recap.js";
-import { ROLE_POWERS, parseRoles } from "./rules.js";
+import { ROLE_POWERS, parseRoles, parseScenarios, roleKey, wolfCount, defaultCamp } from "./rules.js";
 import { readFileSync } from "node:fs";
 
 let n = 0;
@@ -142,4 +142,15 @@ test("effacement : détecte les vidéos jamais exportées", async () => {
   assert.equal(unexportedClips(clips, null).length, 2);
   assert.deepEqual(unexportedClips(clips, { ids: ["A/1.webm"] }).map((c) => c.folderName), ["B"]);
   assert.equal(unexportedClips(clips, { ids: ["A/1.webm", "B/2.webm"] }).length, 0);
+});
+
+test("scénarios : chaque rôle existe au catalogue, les loups suivent le tableau de game.md", () => {
+  const read = (f) => readFileSync(new URL("../../public/" + f, import.meta.url), "utf8");
+  const catalog = parseRoles(read("game.md"));
+  const list = parseScenarios(read("scenarios.md"));
+  assert.equal(list.length, 18);
+  for (const { label, roles } of list) {
+    for (const r of roles) assert.ok(catalog[roleKey(r)], `${label} : ${r}`);
+    assert.equal(roles.filter((r) => defaultCamp(r) === "wolf").length, wolfCount(roles.length), label);
+  }
 });

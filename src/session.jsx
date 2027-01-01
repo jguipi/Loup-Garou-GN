@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState, useSync
 import { loadSavedGame, createHostStore } from "./game/store.js";
 import { startHost } from "./game/sync.js";
 import { requestPersistence } from "./game/db.js";
-import { parseRoles } from "./game/rules.js";
+import { parseRoles, parseScenarios } from "./game/rules.js";
 
 // Un appareil « hôte » garde la partie dans son navigateur et accepte le MJ à distance.
 const SessionContext = createContext(null);
@@ -11,11 +11,13 @@ export const useSession = () => useContext(SessionContext);
 export function SessionProvider({ children }) {
   const [host, setHost] = useState(undefined); // undefined = chargement, null = pas de partie
   const [roles, setRoles] = useState({});
+  const [scenarios, setScenarios] = useState([]);
   const [sync, setSync] = useState(null);
 
   useEffect(() => {
     loadSavedGame().then((saved) => setHost(saved ? createHostStore(saved) : null));
     fetch("../game.md").then((r) => r.text()).then((text) => setRoles(parseRoles(text))).catch(() => {});
+    fetch("../scenarios.md").then((r) => r.text()).then((text) => setScenarios(parseScenarios(text))).catch(() => {});
   }, []);
 
   // Écoute le MJ à distance tant que la partie existe.
@@ -27,10 +29,10 @@ export function SessionProvider({ children }) {
   }, [host]);
 
   const value = useMemo(() => ({
-    host, roles, sync,
+    host, roles, scenarios, sync,
     startNewGame(state) { const store = createHostStore(state); requestPersistence(); setHost(store); return store; },
     replaceGame(state) { setHost(createHostStore(state)); },
-  }), [host, roles, sync]);
+  }), [host, roles, scenarios, sync]);
 
   if (host === undefined) return <p className="game-loading">Chargement…</p>;
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
