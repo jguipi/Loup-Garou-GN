@@ -26,6 +26,11 @@ function observable(initial) {
 export function createHostStore(initial) {
   const base = observable(initial);
   let writing = Promise.resolve();
+  // Plusieurs onglets du même navigateur (salle + tableau du MJ) partagent la partie : chaque changement est diffusé aux autres.
+  const tabs = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("lgn-game");
+  tabs?.unref?.();
+  if (tabs) tabs.onmessage = ({ data }) => { if (data?.config?.code === initial.config.code) base.set(data); };
+  const share = (state) => tabs?.postMessage(state);
   const persist = (state) => { writing = writing.then(() => kvPut(STATE_KEY, state)).catch((e) => console.error("Sauvegarde impossible", e)); return writing; };
   persist(initial);
   return {
@@ -35,10 +40,11 @@ export function createHostStore(initial) {
     async dispatch(cmd) {
       const next = apply(base.getState(), cmd);
       base.set(next);
+      share(next);
       await persist(next);
       return next;
     },
-    replace(next) { base.set(next); return persist(next); },
+    replace(next) { base.set(next); share(next); return persist(next); },
   };
 }
 

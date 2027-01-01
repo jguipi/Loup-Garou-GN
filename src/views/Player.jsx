@@ -20,7 +20,7 @@ export default function PlayerScreen({ store, state, id, onExit }) {
   const note = NOTES[state.players.findIndex((p) => p.id === id) % NOTES.length];
   const [context, setContext] = useState("libre");
   const [run, message, setMessage] = useAction(store);
-  const idleLimit = tab === "confession" ? 120000 : 30000;
+  const idleLimit = tab === "confession" ? 120000 : 15000;
   const timer = useRef();
 
   // Retour à la liste après un moment sans toucher l'écran, ou si l'onglet est caché.

@@ -110,6 +110,20 @@ describe("PIN", () => {
     expect(screen.getByRole("heading", { name: /Bob/ })).toBeTruthy();
   });
 
+  test("le PIN se tape aussi au clavier : chiffres, Retour arrière, Échap", async () => {
+    const user = userEvent.setup();
+    await room({ prepare: withPin("Bob", "2468") });
+    await user.click(screen.getByRole("button", { name: /Bob/ }));
+    await user.keyboard("24");
+    expect(screen.getByRole("img", { name: "2 chiffres saisis" })).toBeTruthy();
+    await user.keyboard("{Backspace}{Backspace}2468");
+    expect(await screen.findByRole("button", { name: "Ma carte" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Quitter (cache ton écran)" }));
+    await user.click(screen.getByRole("button", { name: /Bob/ }));
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("heading", { name: "C'est qui ? Touche ton nom." })).toBeTruthy();
+  });
+
   test("mauvais PIN : message d'erreur, on reste sur le clavier", async () => {
     const user = userEvent.setup();
     await room({ prepare: withPin("Bob", "2468") });

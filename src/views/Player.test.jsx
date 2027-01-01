@@ -182,13 +182,13 @@ describe("refus des règles", () => {
 });
 
 describe("inactivité", () => {
-  test("l'écran se referme après 30 secondes sans toucher, mais un geste relance le délai", async () => {
+  test("l'écran se referme après 15 secondes sans toucher, mais un geste relance le délai", async () => {
     await player("Alice");
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     fireEvent.pointerDown(window); // les délais repartent avec l'horloge simulée
-    await act(() => vi.advanceTimersByTimeAsync(29000));
+    await act(() => vi.advanceTimersByTimeAsync(14000));
     fireEvent.pointerDown(window);
-    await act(() => vi.advanceTimersByTimeAsync(29000));
+    await act(() => vi.advanceTimersByTimeAsync(14000));
     expect(screen.queryByText("Écran fermé")).toBeNull();
     await act(() => vi.advanceTimersByTimeAsync(2000));
     expect(screen.getByText("Écran fermé")).toBeTruthy();

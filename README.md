@@ -14,6 +14,29 @@ Un site publié sur GitHub Pages, sans serveur. Il s'ouvre sur **les règles**. 
 | `#/confessionnal` | Confessionnal libre (clips de 30 s, paquet ZIP pour un montage IA). |
 | `/` (page d'accueil du site) | **Les règles** : scénarios, fiches et cartes à imprimer. C'est la page par défaut. Le bouton « Démarrer ou reprendre une partie » ouvre l'app. |
 
+## URL pendant une partie
+
+Adresse de base : `https://jguipi.github.io/Loup-Garou-GN/`. En local : `http://localhost:5173/`.
+
+| URL | Appareil | Usage |
+| --- | --- | --- |
+| `https://jguipi.github.io/Loup-Garou-GN/jeu/#/nouvelle` | Ordinateur partagé | Créer la partie, avant la soirée. |
+| `https://jguipi.github.io/Loup-Garou-GN/jeu/#/salle` | Ordinateur partagé | Salle de jeu. À garder ouverte toute la soirée. |
+| `https://jguipi.github.io/Loup-Garou-GN/jeu/#/mj` | Appareil du MJ | Tableau du MJ. Code de la partie et mot de passe. |
+| `https://jguipi.github.io/Loup-Garou-GN/jeu/#/ecran` | Grand écran (facultatif) | Écran de la maison. Code de la partie, sans mot de passe. |
+| `https://jguipi.github.io/Loup-Garou-GN/jeu/#/` | N'importe lequel | Accueil : reprendre une partie, restaurer une sauvegarde. |
+| `https://jguipi.github.io/Loup-Garou-GN/jeu/#/confessionnal` | Tablette (facultatif) | Confessionnal libre, hors partie. |
+| `https://jguipi.github.io/Loup-Garou-GN/` | N'importe lequel | Règles, fiches et cartes à imprimer. |
+
+- **L'hôte :** l'onglet `#/salle` de l'ordinateur partagé garde la partie. S'il se ferme ou se met en veille, le MJ à distance et l'écran de la maison perdent la liaison.
+- **Le code de la partie :** 4 lettres, affiché en haut de la salle. Le tableau du MJ à distance et l'écran de la maison le demandent.
+- **Le réseau :** le MJ à distance et l'écran de la maison passent par PeerJS. Il faut Internet au moment de se connecter.
+- **Partie sans MJ (bêta) :** seuls `#/salle` et `#/ecran` servent. `#/mj` refuse l'accès.
+
+## Partie sans MJ (bêta)
+
+Case « Jouer sans maître du jeu » au lancement. Pas de mot de passe ni de tableau du MJ. À chaque cloche, l'ordinateur partagé résout la manche seul (`src/game/auto.js`), annonce le bilan et une rumeur, puis révèle les rôles à la fin. Pas de quêtes, de Vif d'or ni de corrections. Certains rôles n'ont aucun effet sans MJ : la liste est dans `game.md`, section 20. Fonction en test.
+
 ## Lancer
 
 ```sh
@@ -27,7 +50,7 @@ La caméra et le PIN demandent HTTPS ou `localhost`. Pour tester sur un autre ap
 
 ## Déployer
 
-Le site est à `https://<compte>.github.io/Loup-Garou-GN/` (règles) et `.../jeu/` (jeu). Un push sur `main` lance `.github/workflows/pages.yml` (test, build, publication). Dans GitHub : Settings, Pages, Source : **GitHub Actions**.
+Le site est à `https://jguipi.github.io/Loup-Garou-GN/` (règles) et `https://jguipi.github.io/Loup-Garou-GN/jeu/` (jeu). Un push sur `main` lance `.github/workflows/pages.yml` (test, build, publication). Dans GitHub : Settings, Pages, Source : **GitHub Actions**.
 
 ## Comment une partie fonctionne
 

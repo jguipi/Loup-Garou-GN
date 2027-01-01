@@ -123,6 +123,18 @@ function PinPad({ state, store, id, onDone }) {
   }
   const press = (d) => { const next = (pin + d).slice(0, 4); setPin(next); if (next.length === 4) submit(next); };
 
+  // Le clavier marche comme les touches : chiffres, Retour arrière (⌫), Échap (Retour).
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (/^\d$/.test(e.key)) press(e.key);
+      else if (e.key === "Backspace") setPin((cur) => cur.slice(0, -1));
+      else if (e.key === "Escape") onDone(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   return (
     <section className="panel pinpad">
       <h2>{p.name}</h2>
