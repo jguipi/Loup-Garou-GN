@@ -77,3 +77,5 @@ Quête permanente : le MJ cache un objet dans la maison. Quand un joueur le rapp
 - Les vidéos restent sur l'ordinateur partagé. Le MJ à distance voit seulement le nombre de confessions.
 - Les PDF de `public/pdf/` sont des exports anciens. Réexporte-les depuis le site des règles.
 - Les anciennes vidéos de la version avec serveur sont dans `confessionnal/recordings/` (ignoré par Git). Elles ne sont pas lues par l'app.
+
+:)

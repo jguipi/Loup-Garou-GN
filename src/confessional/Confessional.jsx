@@ -8,6 +8,8 @@ const DEFAULT_NAME = "Confessional";
 const MAX_DURATION = 30;
 const DELETE_WINDOW = 15_000;
 const IDLE_TIMEOUT = 20_000;
+const THEMES = { loup: "🐺 Loup-garou", halloween: "🎃 Halloween", sombre: "🌑 Sombre", clair: "☀️ Clair" };
+const THEME_KEY = "confessional-theme";
 
 // Page libre du confessionnal : on choisit un prénom, on filme, on télécharge le paquet IA.
 export default function Confessional() {
@@ -22,7 +24,15 @@ export default function Confessional() {
   const [montageUrl, setMontageUrl] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [theme, setTheme] = useState(() => (localStorage.getItem(THEME_KEY) in THEMES ? localStorage.getItem(THEME_KEY) : "loup"));
   const currentName = selectedName.trim() || DEFAULT_NAME;
+
+  // Le thème est posé sur <html> et gardé dans ce navigateur. Retiré en quittant la page.
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem(THEME_KEY, theme);
+    return () => { delete document.documentElement.dataset.theme; };
+  }, [theme]);
 
   useEffect(() => { listNames().then(setNames); listClips().then(setClips); }, []);
 
@@ -92,12 +102,21 @@ export default function Confessional() {
     setClips([]); setLastSaved(null); setMessage("Les vidéos ont été supprimées.");
   }
 
+  const topActions = (
+    <div className="topbar-actions">
+      <select className="theme-select" value={theme} onChange={(e) => setTheme(e.target.value)} aria-label="Thème">
+        {Object.entries(THEMES).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+      </select>
+      <span className="local-badge"><span className="status-dot" /> local</span>
+    </div>
+  );
+
   if (picking) {
     return (
       <main className="picker-shell">
         <header className="topbar">
           <a className="wordmark" href="#/" aria-label="Accueil">confession<span>nal</span></a>
-          <span className="local-badge"><span className="status-dot" /> local</span>
+          {topActions}
         </header>
         <section className="identity-picker" role="dialog" aria-modal="true" aria-labelledby="picker-title">
           <p className="eyebrow">AVANT DE COMMENCER</p>
@@ -126,7 +145,7 @@ export default function Confessional() {
     <main className="app-shell">
       <header className="topbar">
         <a className="wordmark" href="#/" aria-label="Accueil">confession<span>nal</span></a>
-        <span className="local-badge"><span className="status-dot" /> local</span>
+        {topActions}
       </header>
       <section className="main-panel">
         <div className="current-user-bar">
