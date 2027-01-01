@@ -98,7 +98,7 @@ describe("avec une partie", () => {
 
   test("ne propose pas une copie identique à la partie en cours", async () => {
     await home({ prepare: (seed, app) => app.db.kvPut("replica", seed.getState()) });
-    await new Promise((r) => setTimeout(r, 50));
+    await new Promise((r) => setTimeout(r, 50)); // attente-negative: on prouve une absence, rien à attendre
     expect(screen.queryByRole("heading", { name: "Copie de secours sur cet appareil" })).toBeNull();
   });
 });

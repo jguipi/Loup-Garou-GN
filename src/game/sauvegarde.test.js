@@ -1,5 +1,5 @@
 // Ticket 07 : sauvegarde, base locale, chargement d'anciennes sauvegardes, cryptographie, nettoyage.
-import { test, assert, beforeEach } from "vitest";
+import { test, assert, beforeEach, vi } from "vitest";
 import { freshApp, settled, stubBrowserStorage } from "../testing/fakeDb.js";
 import { mkGame } from "../testing/engine.js";
 
@@ -87,9 +87,12 @@ test("la copie du MJ distant se sauvegarde et se relit", async () => {
   const app = await freshApp();
   const remote = app.store.createRemoteStore(() => true);
   remote.receive(newGame(app.engine));
-  await new Promise((r) => setTimeout(r, 20));
   const second = await freshApp({ keep: true });
-  const replica = await second.store.loadReplica();
+  let replica;
+  await vi.waitFor(async () => {
+    replica = await second.store.loadReplica();
+    assert.ok(replica);
+  });
   assert.strictEqual(replica.state.config.code, "ABCD");
   assert.ok(replica.savedAt);
 });

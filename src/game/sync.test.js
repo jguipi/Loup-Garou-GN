@@ -132,7 +132,7 @@ describe("écran de la maison", () => {
     const before = hostStore.getState();
     conn.send({ type: "auth", password: "secret" });
     conn.send({ type: "cmd", id: "1", cmd: { type: "record", kind: "loss", target: before.players[0].id } });
-    await new Promise((r) => setTimeout(r, 30));
+    await new Promise((r) => setTimeout(r, 30)); // attente-negative: l'hôte ne répond rien, on laisse passer la livraison
     expect(hostStore.getState()).toBe(before);
     peer.destroy();
   });

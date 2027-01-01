@@ -7,3 +7,6 @@ confessionnal/recordings/
 coverage/
 test-results/
 playwright-report/
+# local, jamais committer (tickets, worktrees des agents)
+.scratch/
+.claude/
