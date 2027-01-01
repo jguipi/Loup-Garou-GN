@@ -262,17 +262,24 @@ li input[type=checkbox]{margin-right:8px;accent-color:var(--gold)}
   body[data-tab=print-all] .print-doc[data-kind=cartes] .print-card-pages{display:block}
   body[data-tab=print-all] .print-doc[data-kind=cartes] .print-card-pages .cpage:last-child{break-after:auto}
 }
+.play-btn{display:inline-block;margin-top:18px;padding:14px 28px;border-radius:999px;background:#f0c978;color:#1a1200;font:700 18px system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 24px #0008}
+.play-btn:hover,.play-btn:focus-visible{background:#ffdf9a;outline:3px solid #59d3c3;outline-offset:3px}
+.mj-link{position:absolute;top:16px;right:20px;z-index:3;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(8,11,26,.7);backdrop-filter:blur(8px);color:var(--text,#fff);font:600 14px var(--sans);text-decoration:none}
+.mj-link:hover,.mj-link:focus-visible{border-color:#59d3c3;outline:none}
+@media print{.play-btn{display:none!important}}
 </style>
 </head>
 <body>
 
 <header class="hero">
   <svg id="scene" viewBox="0 0 1600 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <a class="mj-link" href="jeu/#/mj">🔒 Tableau MJ</a>
   <div class="hero-text">
     <div class="kicker">Soirée du Nouvel An</div>
     <h1 id="h-title">Loup-Garou</h1>
     <h2 id="h-sub">La nuit des secrets</h2>
     <p class="tagline" id="h-tag"></p>
+    <a class="play-btn" href="jeu/">🎮 Démarrer ou reprendre une partie</a>
   </div>
 </header>
 
@@ -281,7 +288,6 @@ li input[type=checkbox]{margin-right:8px;accent-color:var(--gold)}
   <a class="tab" href="#scenarios" data-tab="scenarios"><span class="e">🎭</span>Scénarios &amp; quêtes</a>
   <a class="tab" href="#fiche" data-tab="fiche"><span class="e">📄</span>Fiche joueur</a>
   <a class="tab" href="#mj" data-tab="mj"><span class="e">🎬</span>Fiche MJ</a>
-  <a class="tab" href="mj-board.html"><span class="e">🔒</span>Tableau MJ</a>
   <a class="tab" href="#personnages" data-tab="personnages"><span class="e">📖</span>Personnages</a>
   <a class="tab" href="#cartes" data-tab="cartes"><span class="e">🃏</span>Cartes</a>
   <label id="nwrap">👥 <select id="nsel" aria-label="Nombre de joueurs"></select></label>
@@ -358,7 +364,7 @@ function markRoleAvailability(el,name){
 }
 
 const ROLE_EMOJI=[['joueur de flûte','🎶'],['loup blanc','🤍'],['empoisonneur','☠️'],['infect','🧟'],['chien-loup','🐕'],['loup','🐺'],['voyante','🔮'],['lavandiere','🧺'],['detective','🕵️'],['empathe','💞'],['fossoyeur','⚰️'],['renard','🦊'],['ours','🐻'],['gitane','🪬'],['salvateur','🛡️'],['soldat','⚔️'],['maire','🏛️'],['sorciere','🧪'],['chasseur','🏹'],['corbeau','🐦‍⬛'],['cupidon','💘'],['idiot','🤪'],['petite fille','👧'],['macon','🧱'],['ivrogne','🍺'],['reclus','🕯️'],['saint','😇'],['espion','🕶️'],['trouble','🎭'],['enfant sauvage','🌿']];
-const QUEST_EMOJI=[['dessin','✍️'],['telephone','📞'],['ordre','🗓️'],['compte','🔢'],['mime','🎭'],['beer','🍺'],['gobelets','🥤'],['pierre','✊']];
+const QUEST_EMOJI=[['dessin','✍️'],['telephone','📞'],['ordre','🗓️'],['compte','🔢'],['mime','🎭'],['beer','🍺'],['gobelets','🥤'],['pierre','✊'],['vif','🏅']];
 const SEC_EMOJI=[['concept','🌙'],['format','⏳'],['roles','🎭'],['symbole','🐺'],['vies','❤️'],['actions','🗝️'],['vote','🗳️'],['quete generale','🏆'],['maitre','🔔'],['confessionnal','🎥'],['missions secondaires','🎯'],['fantome','👻'],['rumeurs','📜'],['evenements','🎬'],['communiquer','✉️'],['deroulement','🕘'],['accessoires','🎒'],['prix','🏅'],['version','🏁'],['choisir','🧭'],['quetes','🎲'],['notes','📝'],['bref','⚡'],['recois','📩'],['peux faire','🎮'],['regles d','📜'],['loups','🐺'],['avant la','🧰'],['expliquer','🗣️'],['interventions','🔔'],['resoudre','⚖️'],['reponses','🔍'],['quete','🏆'],['fin de partie','🏁'],['pieges','⚠️']];
 const CAT=[['information','cat-info'],['protection','cat-prot'],['action','cat-act'],['confusion','cat-conf'],['loups','cat-wolf']];
 

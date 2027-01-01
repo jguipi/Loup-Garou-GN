@@ -1,66 +1,79 @@
 # Loup-Garou : la nuit des secrets
 
-Un jeu de Loup-Garou qui se déroule en arrière-plan d'une soirée. Le site rassemble les règles, les scénarios, les fiches à imprimer et les cartes. Le contenu est en français.
+Un Loup-Garou qui se joue en arrière-plan d'une soirée. Le contenu est en français.
 
-## Lancer le site
+Un site publié sur GitHub Pages, sans serveur. Il s'ouvre sur **les règles**. L'app de jeu (React + Vite) est sous `/jeu/`, avec un gros bouton en haut de la page des règles.
 
-Depuis le dossier du projet, démarre un serveur local :
+| Route (après `/jeu/`) | Quoi |
+| --- | --- |
+| `#/` | Accueil : démarrer, reprendre, sauvegarder. |
+| `#/nouvelle` | Assistant de lancement : mot de passe MJ, joueurs, rôles, horaires des cloches. |
+| `#/salle` | **Salle de jeu**, sur l'ordinateur ou la tablette partagé. Les joueurs choisissent leur nom, tapent leur PIN, puis votent, jouent leur pouvoir, déposent une rumeur, lisent leurs messages et enregistrent une confession. L'écran public montre les vies, la manche et le temps avant la cloche. |
+| `#/mj` | **Tableau du MJ** (mot de passe). Sur l'ordinateur partagé, ou sur un deuxième appareil avec le code de la partie. |
+| `#/ecran` | **Écran de la maison** : vue en lecture seule pour un grand écran (vies, manche, temps avant la cloche, annonces du MJ, nombre de confessions). Entre le code de la partie, sans mot de passe. Jamais de rôle, de vote ni d'action. Sur l'ordinateur partagé, s'ouvre sans code. |
+| `#/confessionnal` | Confessionnal libre (clips de 30 s, paquet ZIP pour un montage IA). |
+| `/` (page d'accueil du site) | **Les règles** : scénarios, fiches et cartes à imprimer. C'est la page par défaut. Le bouton « Démarrer ou reprendre une partie » ouvre l'app. |
+
+## Lancer
 
 ```sh
-python3 -m http.server 8000
+npm install
+npm run dev        # http://localhost:5173
+npm test           # vérifie le moteur de règles
+npm run build      # dist/
 ```
 
-Ouvre ensuite [http://localhost:8000/index.html](http://localhost:8000/index.html).
+La caméra et le PIN demandent HTTPS ou `localhost`. Pour tester sur un autre appareil, utilise le site publié.
 
-N'ouvre pas `index.html` directement avec `file://`. Le site charge les fichiers Markdown avec `fetch` et a besoin d'un serveur HTTP.
+## Déployer
 
-Le projet ne nécessite ni installation de dépendances, ni étape de compilation. Le parseur Markdown est fourni dans `vendor/marked.min.js`.
+Le site est à `https://<compte>.github.io/Loup-Garou-GN/` (règles) et `.../jeu/` (jeu). Un push sur `main` lance `.github/workflows/pages.yml` (test, build, publication). Dans GitHub : Settings, Pages, Source : **GitHub Actions**.
 
-## Utiliser le site
+## Comment une partie fonctionne
 
-- Navigue avec les onglets : règles, scénarios et quêtes, fiches, personnages et cartes.
-- Le sélecteur en haut à droite permet de choisir **Tous** ou un groupe de **6 à 20 joueurs**. Le site affiche aussi le nombre de loups correspondant. Les scénarios sont filtrés selon le nombre choisi. Si aucun scénario ne correspond exactement, les plus proches sont affichés.
-- Le site relit les fichiers Markdown toutes les deux secondes. Après une modification, l'affichage se met à jour sans rechargement manuel.
-- Les onglets **Fiche joueur**, **Fiche MJ**, **Personnages** et **Cartes** proposent une version imprimable. Les cartes sont au format compact de 47 x 65 mm, avec 16 cartes par page A4. Utilise le bouton **Imprimer**, puis choisis l'imprimante ou l'option d'enregistrement en PDF du navigateur.
-- **Tout imprimer** génère un seul paquet : fiche joueur, guide des personnages et cartes compatibles avec le nombre sélectionné. Les scénarios, la fiche MJ et les règles complètes sont exclus. Imprime-les depuis leurs onglets si nécessaire.
+1. Sur l'ordinateur partagé, **Démarrer une partie** : mot de passe MJ, noms, rôles, horaires. L'app affiche un code à 4 lettres.
+2. Chaque joueur choisit son PIN à sa première visite. Le MJ peut le réinitialiser.
+3. Le MJ suit la partie sur le même ordinateur, ou sur son propre appareil : **Tableau du MJ**, code + mot de passe. La liaison passe en direct d'un appareil à l'autre (PeerJS). Le serveur public de PeerJS sert seulement à les mettre en relation : il faut Internet au moment de se connecter.
+4. **Écran de la maison :** ouvre `#/ecran` sur une télé ou un autre appareil, avec le code. Seules les annonces publiées par le MJ (annonce, rumeur publiée, Vif d'or en public) y apparaissent.
+5. À chaque cloche, le MJ ferme la manche et la résout dans l'ordre des règles (onglet **Résolution**). L'app propose, le MJ confirme. Rien ne retire une vie sans clic du MJ.
+6. **Corriger une erreur :** chaque événement a un bouton **Annuler**. Les actions et les votes annulés sont rendus au joueur.
 
-### Tableau secret du MJ
+## Confessions, montage et récap IA
 
-Ouvre **Tableau MJ** depuis les onglets, ou [http://localhost:8000/mj-board.html](http://localhost:8000/mj-board.html). Utilise cette page seulement sur l'ordinateur du MJ. Le masque d'entrée et le bouton **Masquer le tableau** cachent l'écran, mais ne sont pas une authentification. Ne partage pas le navigateur avec les joueurs.
+Chaque confession garde, au moment de l'enregistrement : le joueur, son **rôle et son camp**, ses vies, la manche, l'heure, la durée, s'il vient de voter (et pour qui, combien de votes contre lui), les 5 derniers événements marquants, et son **accord pour le montage** (case à cocher avant de filmer). Le MJ peut noter dans son tableau ce qui se dit dans chaque clip.
 
-- Ajoute les joueurs et leurs rôles secrets. Chacun commence avec 2 vies. Note le camp réel, les amoureux, le modèle et les pouvoirs utilisés.
-- Choisis la manche, puis enregistre qui vote pour qui, les attaques, les protections, les pertes de vie et les morts évitées avec leur raison. Pour les bulletins anonymes, laisse l'auteur inconnu. Le tableau ne peut pas retrouver un auteur absent du bulletin.
-- Les votes sont comptés par manche. Une attaque ou un vote ne retire pas de vie automatiquement : résous les effets selon les règles, puis note le résultat. La limite d'une vie perdue par manche est vérifiée, avec l'exception du Chasseur.
-- Le journal conserve l'ordre et l'heure des événements. Les changements de rôle et de camp y figurent aussi. Les notes des joueurs restent un aide-mémoire modifiable. **Annuler le dernier événement** corrige la dernière saisie et recalcule les vies et les votes.
-- La sauvegarde est locale au navigateur et à l'adresse du site. Utilise un seul onglet de suivi. **Exporter l'histoire (JSON)** conserve une copie privée, avec les rôles secrets. Il n'y a pas d'import ni de synchronisation entre appareils. Exporte avant **Nouvelle partie**, avant d'effacer les données du navigateur ou de changer d'adresse.
-- À la fin, indique le résultat annoncé et les derniers faits marquants dans **Fin de partie : le récap pour l'IA**. Clique sur **Créer le fichier récap pour l'IA (.md)**. Le fichier contient les rôles initiaux et finaux, les vies restantes, les votes par manche, le journal complet et une consigne pour un récit excitant avec jusqu'à 5 faits saillants, sans inventer de faits. Le résultat n'est jamais déduit automatiquement.
-- Après la révélation des rôles, joins ce fichier à ton IA et demande-lui de suivre la consigne incluse. Relis le récit avant de le partager. Le site ne contacte aucune IA : tu décides où transmettre ce fichier privé. Les événements non saisis et les auteurs de bulletins anonymes restent inconnus.
+- **Fin de partie, Télécharger les confessions (ZIP)** : les vidéos, `manifest.json` (tout ce qui précède, plus les rôles finaux et le résultat) et `LISEZMOI-montage.md` (consigne pour l'IA ou le monteur : respecter le consentement, garder les rôles pour la fin, utiliser les notes du MJ).
+- **Créer le fichier récap pour l'IA (.md)** : consigne + données de la partie, avec des `highlights` détectés (blessures, éliminations, morts évitées, retournements, Vif d'or, votes marquants), un portrait par joueur (`playerStories`) et la `timeline` en phrases.
 
-Le tableau est exclu des impressions. Aucun changement aux règles du jeu.
+Les deux fichiers contiennent les rôles : à donner à l'IA après la révélation. Rien n'est envoyé automatiquement.
 
-## Contenu du projet
+## Récupérer les vidéos après la partie
 
-| Fichier | Contenu |
-| --- | --- |
-| `game.md` | Règles principales et catalogue des rôles. |
-| `scenarios.md` | Scénarios prêts à jouer et pool de quêtes. |
-| `fiche-joueur.md` | Règles condensées pour les joueurs et résumé des rôles. |
-| `fiche-mj.md` | Checklist, résolution des manches et aide-mémoire du maître du jeu. |
-| `cartes.md` | Données des cartes imprimables et du guide des personnages. |
-| `index.html` | Site statique qui transforme les fichiers Markdown en pages interactives et imprimables. |
-| `mj-board.html` | Tableau local et journal secret du maître du jeu. |
-| `vendor/marked.min.js` | Parseur Markdown local utilisé par le site. |
+Les vidéos sont dans le navigateur de l'ordinateur partagé. Ne vide pas ses données avant de les avoir sorties.
 
-Les fichiers `fiche-joueur.pdf`, `fiche-mj.pdf`, `cartes.pdf` et `guide-personnages.pdf` sont des exports. Ils ne se mettent pas à jour avec les fichiers Markdown. Réexporte-les après toute modification destinée à l'impression.
+Dans **Tableau du MJ, Fin de partie** (sur l'ordinateur partagé), **Télécharger les confessions (ZIP)** donne un seul fichier avec : les vidéos (`<prénom>/clip-….webm`), `manifest.json`, `LISEZMOI-montage.md` et `recap-ia.md`. Rien n'est envoyé nulle part : tu décides où le ranger. Ne le mets pas dans un dépôt public (vidéos d'invités, rôles secrets).
 
-## Modifier le contenu
+**Effacer après l'export.** Rien ne s'efface tout seul (un téléchargement peut échouer sans prévenir). Dans le même onglet, **Effacer de cet ordinateur** montre le dernier export et le nombre de vidéos jamais exportées :
+- **Effacer les vidéos seulement** garde la partie (récap, journal) mais supprime les visages.
+- **Effacer toute la partie** supprime aussi l'état, la copie de secours et les réglages locaux. Il faut taper `EFFACER`.
+- S'il reste des vidéos jamais exportées, il faut taper `EFFACER` même pour le premier bouton.
 
-- Écris le contenu en français, avec des phrases courtes.
-- Mets à jour les fiches joueur et MJ lorsque les règles correspondantes changent.
-- Pour adapter un passage à une plage de joueurs, encadre-le avec `<!--n:MIN-MAX-->` et `<!--/n-->`, par exemple `<!--n:1-6-->`.
-- Pour qu'un scénario soit filtré par le site, indique son nombre de joueurs dans son titre, par exemple `## Scénario 1 : Exemple (12 joueurs)`. Utilise une plage pour un scénario valable pour plusieurs tailles de groupe, par exemple `(14 à 15 joueurs)`.
-- Dans `cartes.md`, chaque carte commence par un titre `### Nom`. Les lignes `**Label :** texte` décrivent ses champs.
+Avant d'effacer : ouvre le ZIP pour vérifier qu'il contient tes clips, déplace-le hors du dossier Téléchargements (vidéos et rôles secrets, non chiffrés), et supprime les vieux fichiers `nuit-des-secrets-…json`. L'effacement ne touche pas l'appareil du MJ : sa copie de secours (sans vidéos, mais avec les rôles) reste là. Efface-la aussi avec **Effacer toute la partie** sur cet appareil.
 
-Avant d'ajouter ou de modifier un scénario, vérifie que le nombre de rôles correspond au nombre de joueurs et que chaque rôle existe dans le catalogue de `game.md`. Le nombre de loups est de 2 pour 6 à 10 joueurs, 3 pour 11 à 15 joueurs et 4 pour 16 à 20 joueurs. À 6 joueurs, n'utilise pas les Maçons, le Chien-loup ni l'Infect Père des Loups.
+## Le Vif d'or
 
-Le site repose sur la structure Markdown, pas seulement sur le texte. Conserve les titres et les formats existants pour que les sections, cartes et filtres continuent de fonctionner.
+Quête permanente : le MJ cache un objet dans la maison. Quand un joueur le rapporte, le MJ clique **🏅 Vif d'or trouvé** sur sa fiche (onglet Joueurs). Le joueur voit l'onglet Mon pouvoir s'enrichir : il choisit un bonus du village (Immunité, Soin, Œil du village, Double voix, Voile levé), une seule fois, **en secret** (le MJ seul le voit) ou **devant tout le monde** (annonce sur l'écran de la maison). Le MJ applique le bonus à la résolution.
+
+## Sauvegarde et reprise
+
+- La partie est enregistrée dans le navigateur de l'ordinateur partagé (IndexedDB) après chaque action. Recharger la page, ou redémarrer, reprend la partie.
+- Un fichier de sauvegarde (JSON) est téléchargé à chaque cloche. **Accueil, Reprendre depuis un fichier** restaure la partie. Les vidéos ne sont pas dans ce fichier : télécharge-les avec **Fin de partie, Télécharger les confessions (ZIP)**.
+- L'appareil du MJ garde aussi une copie de l'état (sans les vidéos), mise à jour à chaque changement tant qu'il est connecté. Si l'ordinateur partagé tombe : sur l'appareil du MJ, **Accueil, Copie de secours, Reprendre ici** fait de cet appareil le nouvel ordinateur partagé (les joueurs gardent leur PIN), ou **Télécharger la copie (JSON)** pour la restaurer ailleurs.
+- Ne vide pas les données du navigateur pendant la soirée. Évite le mode privé.
+
+## Limites connues
+
+- Le mot de passe MJ et les PIN sont une porte d'entrée, pas une sécurité forte : les données sont lisibles dans le navigateur de l'ordinateur partagé.
+- Les vidéos restent sur l'ordinateur partagé. Le MJ à distance voit seulement le nombre de confessions.
+- Les PDF de `public/pdf/` sont des exports anciens. Réexporte-les depuis le site des règles.
+- Les anciennes vidéos de la version avec serveur sont dans `confessionnal/recordings/` (ignoré par Git). Elles ne sont pas lues par l'app.

@@ -5,8 +5,8 @@
 - [ ] Choisir le scénario et compter les joueurs. Le total des rôles doit égaler le nombre de joueurs.
 - [ ] Une enveloppe par joueur : carte de rôle, mission secrète, 2 jetons de vie.
 - [ ] Loups : 3 cartes Attaque chacun et le **symbole de meute** (autocollant, geste ou phrase). Faux symbole si le scénario le demande.
-- [ ] Installer : urne VOTE DU VILLAGE, boîte LOUP, boîte à rumeurs, confessionnal, cloche, minuteur.
-- [ ] Préparer : cartes Bonus et Avantage, jetons de couleur, matériel des 3 quêtes, cartes de mots.
+- [ ] Installer : écran partagé (salle de jeu, dans une pièce à part), caméra et micro autorisés, cloche. Lancer la partie dans l'application (mot de passe MJ, joueurs, rôles, horaires).
+- [ ] Préparer : cartes Bonus et Avantage, jetons de couleur, matériel des 3 quêtes, cartes de mots. Cacher l'objet du **Vif d'or** dans la maison.
 - [ ] Tableau de suivi : joueur, rôle, vies, notes (protégé, empoisonné, amoureux, modèle).
 - [ ] Fixer l'horaire des 5 interventions et imprimer les fiches joueur.
 - [ ] **Moins de 7 joueurs :** une seule quête, à l'intervention 3. Horaire : 20 h 30, 20 h 45, 21 h 00 (quête), 21 h 15, 21 h 30 (conseil final).
@@ -16,7 +16,7 @@
 1. **Le jeu est déjà commencé.** La soirée continue. La cloche annonce les moments importants.
 2. **Deux équipes.** Les loups (secrets) et le village. Tout le monde a un pouvoir ou un piège.
 3. **2 vies.** Maximum 1 perdue par manche. À 0 : fantôme, on reste à la soirée mais on ne vote plus.
-4. **Où participer.** Urne pour voter, boîte à rumeurs, confessionnal (15 secondes, 2 maximum).
+4. **Où participer.** Écran de la salle de jeu : vote, pouvoir, rumeurs, confessionnal (15 secondes, 2 maximum). Chacun choisit un PIN.
 5. **Actions secrètes.** Une par manche, discrètement au MJ ou sur un papier.
 6. **Quêtes.** À chaque cloche, tout le monde joue 5 à 10 minutes.
 7. **Téléphones rangés.** Remettre la fiche joueur.
@@ -106,6 +106,6 @@ Cloche, annonce, 5 à 10 minutes maximum (au-delà : coupe, compte un échec). *
 
 ## Pièges à éviter
 
-- Confessionnal fermé pendant les votes, les quêtes et les annonces.
+- Confessionnal fermé pendant les quêtes et les annonces (bouton du tableau MJ). Il reste ouvert pendant les votes.
 - Les actions arrivent n'importe quand, mais ne comptent qu'à la résolution.
 - Les fantômes ne votent plus. Seule la Gitane garde son pouvoir.

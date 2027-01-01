@@ -10,7 +10,7 @@ La soirée continue normalement. Mange, discute, circule. Le jeu se passe autour
 - **Les loups gagnent** s'ils sont aussi nombreux que les autres, ou plus.
 - Un rôle solitaire peut avoir une condition de victoire différente et gagner seul.
 - **3 manches.** À chaque cloche : résultats, puis une quête pour tout le monde. À moins de 7 joueurs : une seule quête dans la partie.
-- **Téléphones rangés.** Seul le confessionnal a un téléphone.
+- **Téléphones rangés.** Tout se fait sur l'écran de la salle de jeu.
 
 ## Ce que tu reçois
 
@@ -27,10 +27,10 @@ La soirée continue normalement. Mange, discute, circule. Le jeu se passe autour
 
 ## Ce que tu peux faire
 
-- **Ton pouvoir :** au maximum 1 action par manche. Demande discrètement au MJ, ou donne-lui un papier.
-- **Voter :** écris un nom, dépose ton bulletin dans l'urne **VOTE DU VILLAGE**. À la cloche, la personne la plus votée perd 1 vie.
-- **Rumeur :** écris un papier anonyme dans la boîte. Le MJ en lit une à chaque cloche. Elle peut être fausse.
-- **Confessionnal :** vidéo de 15 secondes, 2 maximum. Fermé pendant les votes et les quêtes.
+- **Ton pouvoir :** au maximum 1 action par manche. Sur l'écran de la salle de jeu, onglet « Mon pouvoir ».
+- **Voter :** sur l'écran, onglet « Voter ». À la cloche, la personne la plus votée perd 1 vie.
+- **Rumeur :** écris un message anonyme sur l'écran. Le MJ en lit une à chaque cloche. Elle peut être fausse.
+- **Confessionnal :** vidéo de 15 secondes, 2 maximum. Tu peux aussi expliquer ton vote juste après l'avoir fait. Fermé pendant les quêtes.
 - **Mission secrète :** elle ne change pas la victoire, mais elle donne des prix à la fin.
 
 ## Les quêtes
@@ -39,6 +39,7 @@ La soirée continue normalement. Mange, discute, circule. Le jeu se passe autour
 
 - **Quête coopérative :** si le groupe réussit, le village gagne un **bonus**. Sinon, les loups gagnent un **avantage**. Un loup peut saboter, discrètement.
 - **Duel d'équipes :** l'équipe gagnante choisit **en secret** qui reçoit un bonus. Un duel ne dévoile jamais un loup.
+- **Le Vif d'or :** un objet caché dans la maison pendant toute la partie. Si tu le trouves, rapporte-le discrètement au MJ : tu gagnes un bonus à utiliser une fois, en secret ou devant tout le monde.
 
 ## Les loups
 
@@ -47,7 +48,7 @@ Ils ne se connaissent pas au départ. Ils se cherchent avec un **signe secret** 
 ## Règles d'or
 
 - Ne montre pas ta carte. Ne photographie rien.
-- Pas de téléphone pendant le jeu.
+- Choisis ton PIN à 4 chiffres et ne le dis à personne. Quitte l'écran quand tu as fini.
 - Personne n'est obligé de boire, de toucher quelqu'un ou de dire un secret réel.
 - Les vidéos du confessionnal restent à la soirée, sauf accord.
 

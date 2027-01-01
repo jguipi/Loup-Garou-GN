@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+dist/
+.playwright-mcp/
+# vidéos des invités (ancienne version avec serveur), ne jamais committer
+confessionnal/recordings/

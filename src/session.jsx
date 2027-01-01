@@ -1,0 +1,56 @@
+import React, { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { loadSavedGame, createHostStore } from "./game/store.js";
+import { startHost } from "./game/sync.js";
+import { requestPersistence } from "./game/db.js";
+import { parseRoles } from "./game/rules.js";
+
+// Un appareil « hôte » garde la partie dans son navigateur et accepte le MJ à distance.
+const SessionContext = createContext(null);
+export const useSession = () => useContext(SessionContext);
+
+export function SessionProvider({ children }) {
+  const [host, setHost] = useState(undefined); // undefined = chargement, null = pas de partie
+  const [roles, setRoles] = useState({});
+  const [sync, setSync] = useState(null);
+
+  useEffect(() => {
+    loadSavedGame().then((saved) => setHost(saved ? createHostStore(saved) : null));
+    fetch("../game.md").then((r) => r.text()).then((text) => setRoles(parseRoles(text))).catch(() => {});
+  }, []);
+
+  // Écoute le MJ à distance tant que la partie existe.
+  useEffect(() => {
+    if (!host) return undefined;
+    const link = startHost(host);
+    setSync(link);
+    return () => link.stop();
+  }, [host]);
+
+  const value = useMemo(() => ({
+    host, roles, sync,
+    startNewGame(state) { const store = createHostStore(state); requestPersistence(); setHost(store); return store; },
+    replaceGame(state) { setHost(createHostStore(state)); },
+  }), [host, roles, sync]);
+
+  if (host === undefined) return <p className="game-loading">Chargement…</p>;
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+}
+
+export function useStatus(sync) {
+  return useSyncExternalStore(sync?.status.subscribe || (() => () => {}), sync?.status.get || (() => "hors ligne"));
+}
+
+// Horloge qui se met à jour chaque seconde.
+export function useNow(ms = 1000) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), ms); return () => clearInterval(id); }, [ms]);
+  return now;
+}
+
+export function go(hash) { window.location.hash = hash; }
+
+export function useHash() {
+  const [hash, setHash] = useState(window.location.hash || "#/");
+  useEffect(() => { const on = () => setHash(window.location.hash || "#/"); window.addEventListener("hashchange", on); return () => window.removeEventListener("hashchange", on); }, []);
+  return hash;
+}
