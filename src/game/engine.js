@@ -270,7 +270,7 @@ const COMMANDS = {
       if (targets[0] === actor && mine.some((e) => e.data.targets[0] === actor)) fail("Tu ne peux te protéger qu'une seule fois.");
     } else if (targets.includes(actor) && key !== "cupidon") fail("Tu ne peux pas te viser.");
     const data = { power: key, targets, ...(choice ? { choice } : {}), ...(text ? { text: String(text).trim().slice(0, 300) } : {}) };
-    const event = rec(state, env, power.kind || "power", { actor, target: targets[0], detail: power.label, data });
+    const event = rec(state, env, power.kind || "power", { actor, target: targets[0], detail: power.label, data, ...(key === "camp" ? { before: p.camp, after: choice } : {}) });
     let next = push(state, event);
     if (key === "camp") next = mapPlayer(next, actor, { camp: choice });
     return next;
@@ -383,6 +383,7 @@ const COMMANDS = {
     const t = player(next, target.target);
     if (target.kind === "role" && t?.role === target.after) next = mapPlayer(next, t.id, { role: target.before });
     if (target.kind === "camp" && t?.camp === target.after) next = mapPlayer(next, t.id, { camp: target.before });
+    if (target.data?.power === "camp" && player(next, target.actor)?.camp === target.after) next = mapPlayer(next, target.actor, { camp: target.before });
     return next;
   },
 
