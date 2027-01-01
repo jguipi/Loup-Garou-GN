@@ -13,7 +13,7 @@ npm test          # vitest + couverture (tests à côté du code, src/**/*.test.
 npm run build     # dist/ (base './', marche sous /Loup-Garou-GN/)
 ```
 
-Pas de lint. Un push sur `main` déploie via `.github/workflows/pages.yml`.
+Pas de lint. La CI (`.github/workflows/ci.yml`) lance les tests, le build et l'e2e, et poste un rapport de tests et de couverture en commentaire de PR (`scripts/ci-report.mjs`). Un push sur `main` déploie via `.github/workflows/pages.yml`.
 
 ## Architecture
 
