@@ -47,6 +47,7 @@ export default function Resolve({ store, state }) {
           const t = e.data.targets[0];
           return (
             <li key={e.id}>{pow(state, e)}{" "}
+              <Blocked by={view.blockedBy[e.actor]} />
               {e.data.power === "poison" && <Life target={t} label="Perd 1 vie" />}
               {e.data.power === "vif" && e.data.bonus === "Soin" && <button className="tiny" onClick={() => run({ type: "record", kind: "heal", target: e.actor, detail: "Vif d'or : Soin" })}>Soin +1</button>}
               {e.data.power === "soin" && <button className="tiny" onClick={() => run({ type: "record", kind: "heal", target: t, detail: "Potion de soin" })}>Soin +1</button>}
@@ -71,7 +72,7 @@ export default function Resolve({ store, state }) {
       </Step>
       <Step n="7" title="Informations à envoyer">
         {view.infos.length === 0 && <li className="muted">Aucune demande.</li>}
-        {view.infos.map(({ event, done }) => <InfoRow key={event.id} state={state} event={event} done={done} run={run} />)}
+        {view.infos.map(({ event, done }) => <InfoRow key={event.id} state={state} event={event} done={done} run={run} blockedBy={view.blockedBy[event.actor]} />)}
         <li className="muted">Fossoyeur : dis-lui le rôle du dernier éliminé. Empathe, Montreur d'ours : réponses à la cloche (onglet Joueurs, message privé).</li>
       </Step>
       <h3>Résultat de la manche</h3>
@@ -81,8 +82,9 @@ export default function Resolve({ store, state }) {
 }
 
 const Step = ({ n, title, children }) => <section className="step"><h3>{n}. {title}</h3><ul className="feed">{children}</ul></section>;
+const Blocked = ({ by }) => by ? <strong className="warn">Bloqué par {by} : annule ce pouvoir. </strong> : null;
 
-function InfoRow({ state, event, done, run }) {
+function InfoRow({ state, event, done, run, blockedBy }) {
   const p = event.data.power;
   let suggestion = "";
   if (p === "voyante") { const s = suggestInvestigation(state, event.actor, event.data.targets[0]); suggestion = s.answer; }
@@ -93,7 +95,7 @@ function InfoRow({ state, event, done, run }) {
   const [text, setText] = useState(suggestion);
   return (
     <li className={done ? "done" : ""}>
-      {pow(state, event)} {done && <strong>· répondu</strong>}
+      {pow(state, event)} {done && <strong>· répondu</strong>} <Blocked by={blockedBy} />
       {why && <small className="muted"> {why}</small>}
       <div className="row"><input value={text} onChange={(e) => setText(e.target.value)} aria-label="Réponse" />
         <button className="tiny" onClick={() => run({ type: "answer", target: event.actor, re: event.id, text: (p === "voyante" ? `Enquête sur ${name(state, event.data.targets[0])} : ` : "") + text })}>Envoyer</button></div>

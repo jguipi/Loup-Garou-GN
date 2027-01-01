@@ -1,5 +1,6 @@
 // Données de règles lues par le code. Le texte vient de game.md, ici on garde ce que le code doit savoir.
 
+export const MAX_LIVES = 2;
 export const PHASES = { 1: "Manche 1", 2: "Manche 2", 3: "Manche 3", 4: "Conseil final" };
 export const KINDS = {
   vote: "Vote", attack: "Attaque", protection: "Protection", avoided: "Mort / perte de vie évitée",

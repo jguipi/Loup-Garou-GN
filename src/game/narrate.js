@@ -1,4 +1,6 @@
-import { KINDS } from "./rules.js";
+import { KINDS, ROLE_POWERS } from "./rules.js";
+
+const powerLabel = (key) => Object.values(ROLE_POWERS).flat().find((p) => p.key === key)?.label || key;
 
 // Une phrase française par événement. Sert au récap IA et aux métadonnées des confessions.
 export function narrate(e) {
@@ -19,6 +21,8 @@ export function narrate(e) {
     case "vif": return e.detail;
     case "bell": return e.detail;
     case "answer": return `Le MJ répond à ${t} : ${e.detail}`;
+    case "grant": return `${t} reçoit une action en plus : ${powerLabel(e.data?.power)}`;
+    case "void": return `Le MJ annule : ${e.detail}`;
     case "note": return `Note du MJ : ${e.detail}`;
     default: return `${KINDS[e.kind] || e.kind} : ${e.detail}`;
   }

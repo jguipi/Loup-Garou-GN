@@ -67,7 +67,7 @@ Maximum 1 vie perdue par joueur et par manche (sauf le tir du Chasseur). Une urn
 - **Pyromane :** note ses marqués. À l'Embrasement, chaque marqué actif perd 1 vie (le Salvateur peut l'éviter).
 - **Tueur masqué :** 4 cartes Attaque, sans symbole. La Voyante le voit PAS LOUP. **Bouffon :** la Voyante le voit LOUP.
 - **Prophète :** note sa prédiction de chaque manche. Il gagne s'il a eu raison 2 fois.
-- **Joueur de flûte :** note ses joueurs charmés. Il peut en charmer jusqu'à 2 actifs par manche ; les charmés ne savent pas qui les a charmés.
+- **Joueur de flûte :** note ses joueurs charmés (bouton « Charmer » : une note de musique apparaît sur leur écran). Il peut en charmer jusqu'à 2 actifs par manche ; les charmés ne savent pas qui les a charmés.
 - **Deadline (20 h 45) :** chaque loup dépose un papier avec les loups trouvés.
 - **Meute complète :** 1 carte Attaque en plus, à un loup tiré au sort.
 - **Meute incomplète :** un loup peut viser un loup présumé. Le ciblé perd 1 vie, même innocent.
