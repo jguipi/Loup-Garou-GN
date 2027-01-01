@@ -92,6 +92,20 @@ describe("Corrections, onglet Joueurs", () => {
     vi.unstubAllGlobals();
   });
 
+  test("publier une rumeur : message, rumeur marquée publiée, annonce créée ; annuler l'annonce la rend publiable", async () => {
+    const { user, host } = await mount(async (seed) => { await seed.dispatch({ type: "rumor", text: "Quelqu'un ment." }); });
+    await openGm(user);
+    const panel = screen.getByRole("heading", { name: /Rumeurs à lire \(1\)/ }).closest("section");
+    await user.click(within(panel).getByRole("button", { name: "Publier" }));
+    expect((await within(panel).findByRole("status")).textContent).toMatch(/Rumeur publiée/);
+    expect(within(panel).getByText(/^\s*· publiée/)).toBeTruthy();
+    expect(within(panel).getByRole("button", { name: /Publiée/ }).disabled).toBe(true);
+    const announce = host.getState().events.find((e) => e.kind === "announce");
+    expect(announce.detail).toBe("Rumeur : Quelqu'un ment.");
+    await host.dispatch({ type: "void", ref: announce.id });
+    await waitFor(() => expect(within(panel).getByRole("button", { name: "Publier" }).disabled).toBe(false));
+  });
+
   test("rendre une action à un joueur, sans message d'erreur", async () => {
     const { user } = await mount();
     await openGm(user, "Joueurs");

@@ -4,7 +4,7 @@ import { useGame } from "../game/store.js";
 import { connectGm } from "../game/sync.js";
 import { verifySecret } from "../game/crypto.js";
 import {
-  confessionsOf, isActive, liveEvents, lives, nextBell, rumors, vif, voters,
+  announcements, confessionsOf, isActive, liveEvents, lives, nextBell, rumors, vif, voters,
 } from "../game/engine.js";
 import { KINDS, PHASES, RESULTS, SOLO_ROLES, powersOf } from "../game/rules.js";
 import { recapFile } from "../game/recap.js";
@@ -100,6 +100,8 @@ function Dashboard({ store, state, remote }) {
   const now = useNow();
   const [run, message] = useAction(store);
   const [announce, setAnnounce] = useState("");
+  const [runRumor, rumorMessage] = useAction(store);
+  const told = new Set(announcements(state).map((e) => e.detail)); // rumeurs déjà publiées dans la salle
   const c = state.control;
   const bell = nextBell(state);
   const events = liveEvents(state);
@@ -168,7 +170,18 @@ function Dashboard({ store, state, remote }) {
         </section>
         <section className="panel">
           <h2>Rumeurs à lire ({rumors(state).length})</h2>
-          <ul className="feed">{rumors(state).map((e) => <li key={e.id}>{e.detail}<div className="row"><button className="tiny" onClick={() => run({ type: "announce", text: "Rumeur : " + e.detail })}>Publier</button><button className="tiny secondary" onClick={() => run({ type: "void", ref: e.id })}>Supprimer</button></div></li>)}</ul>
+          <Msg message={rumorMessage} />
+          <ul className="feed">{rumors(state).map((e) => {
+            const sent = told.has("Rumeur : " + e.detail);
+            return (
+              <li key={e.id}>{e.detail}{sent && <strong className="ok"> · publiée</strong>}
+                <div className="row">
+                  <button className="tiny" disabled={sent} onClick={() => runRumor({ type: "announce", text: "Rumeur : " + e.detail }, "Rumeur publiée dans la salle de jeu et sur l'écran de la maison.")}>{sent ? "Publiée ✓" : "Publier"}</button>
+                  <button className="tiny secondary" onClick={() => runRumor({ type: "void", ref: e.id })}>Supprimer</button>
+                </div>
+              </li>
+            );
+          })}</ul>
         </section>
         <section className="panel">
           <h2>Actions reçues ({PHASES[state.phase]})</h2>
