@@ -109,7 +109,7 @@ function PinPad({ state, store, id, onDone }) {
     <section className="panel pinpad">
       <h2>{p.name}</h2>
       <p>{first ? (firstPin ? "Confirme ton PIN à 4 chiffres." : "Première connexion : choisis un PIN à 4 chiffres. Ne le dis à personne.") : "Tape ton PIN."}</p>
-      <div className="dots" aria-label={`${pin.length} chiffres saisis`}>{[0, 1, 2, 3].map((i) => <span key={i} className={i < pin.length ? "full" : ""} />)}</div>
+      <div className="dots" role="img" aria-label={`${pin.length} chiffres saisis`}>{[0, 1, 2, 3].map((i) => <span key={i} className={i < pin.length ? "full" : ""} />)}</div>
       <div className="keys">
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => <button key={d} className="secondary" onClick={() => press(String(d))}>{d}</button>)}
         <button className="secondary" onClick={() => onDone(null)}>Retour</button>

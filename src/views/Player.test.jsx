@@ -1,0 +1,255 @@
+// @vitest-environment jsdom
+// Écran du joueur : rôle caché, charme, refus des règles en français, fermeture après inactivité.
+import React, { useState } from "react";
+import { test, describe, expect, vi, afterEach } from "vitest";
+import { screen, cleanup, fireEvent, act, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { mountView, assertAccessible, PLAYERS } from "../testing/views.jsx";
+
+vi.mock("peerjs", () => ({ default: class { on() {} destroy() {} reconnect() {} } }));
+afterEach(() => { cleanup(); vi.useRealTimers(); });
+
+// L'écran du joueur `name`, posé sur le vrai store. Quand il se referme, on affiche "Écran fermé".
+const player = (name, opts) => mountView(async () => {
+  const { useSession } = await import("../session.jsx");
+  const { useGame } = await import("../game/store.js");
+  const Player = (await import("./Player.jsx")).default;
+  return {
+    default() {
+      const { host } = useSession();
+      const state = useGame(host);
+      const [closed, setClosed] = useState(false);
+      if (closed) return <p>Écran fermé</p>;
+      return <Player store={host} state={state} id={state.players.find((p) => p.name === name).id} onExit={() => setClosed(true)} />;
+    },
+  };
+}, opts);
+const idOf = (host, name) => host.getState().players.find((p) => p.name === name).id;
+const loseBothLives = async (host, id) => { for (let i = 0; i < 2; i++) await host.dispatch({ type: "record", kind: "loss", target: id, cause: "hunter" }); };
+const tab = (user, name) => user.click(screen.getByRole("button", { name }));
+
+describe("rôle caché", () => {
+  test("le rôle reste caché jusqu'au clic, puis se recache en changeant d'onglet", async () => {
+    const user = userEvent.setup();
+    await player("Alice");
+    expect(screen.getByText("Personne ne doit regarder ton écran.")).toBeTruthy();
+    expect(screen.queryByText("Voyante")).toBeNull();
+    expect(screen.queryByText("TON RÔLE SECRET")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: /Découvrir mon rôle/ }));
+    expect(screen.getByRole("heading", { name: "Voyante" })).toBeTruthy();
+    expect(screen.getByText(/Ton camp :/).textContent).toContain("Village");
+
+    await tab(user, "Voter");
+    await tab(user, "Ma carte");
+    expect(screen.queryByRole("heading", { name: "Voyante" })).toBeNull();
+    expect(screen.getByRole("button", { name: /Découvrir mon rôle/ })).toBeTruthy();
+  });
+
+  test("un loup voit son camp et le symbole de meute", async () => {
+    const user = userEvent.setup();
+    await player("Eve", { config: { symbol: "🌙" } });
+    await user.click(screen.getByRole("button", { name: /Découvrir mon rôle/ }));
+    expect(screen.getByText(/Ton camp :/).textContent).toContain("Loups");
+    expect(screen.getByText(/Symbole de meute/).textContent).toContain("🌙");
+  });
+
+  test("le Loup dormant voit une carte de Voyante, sans camp de loups ni symbole", async () => {
+    const user = userEvent.setup();
+    await player("Eve", { config: { symbol: "🌙" }, players: PLAYERS.map((p) => (p.name === "Eve" ? { ...p, role: "Loup dormant" } : p)) });
+    await user.click(screen.getByRole("button", { name: /Découvrir mon rôle/ }));
+    expect(screen.getByRole("heading", { name: "Voyante" })).toBeTruthy();
+    expect(screen.queryByText(/Loup dormant/)).toBeNull();
+    expect(screen.getByText(/Ton camp :/).textContent).not.toContain("Loups");
+    expect(screen.queryByText(/Symbole de meute/)).toBeNull();
+  });
+
+  test("un rôle solitaire est annoncé comme solitaire", async () => {
+    const user = userEvent.setup();
+    await player("Alice", { players: PLAYERS.map((p) => (p.name === "Alice" ? { ...p, role: "Pyromane" } : p)) });
+    await user.click(screen.getByRole("button", { name: /Découvrir mon rôle/ }));
+    expect(screen.getByText(/Ton camp :/).textContent).toContain("Solitaire");
+  });
+});
+
+describe("charme", () => {
+  test("un joueur charmé et actif voit la note et la bannière, puis peut fermer l'avis", async () => {
+    const user = userEvent.setup();
+    const { host } = await player("Alice");
+    expect(screen.queryByText(/sous le charme/)).toBeNull();
+    await host.dispatch({ type: "setFlag", id: idOf(host, "Alice"), flag: "charmed", value: true });
+
+    const overlay = await screen.findByRole("alertdialog", { name: "Tu es charmé(e)" });
+    expect(within(overlay).getByText("DO")).toBeTruthy(); // la 1re note, pour le 1er joueur
+    expect(screen.getByText(/sous le charme de la flûte/)).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "Compris" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.getByText(/sous le charme de la flûte/)).toBeTruthy(); // la bannière reste
+  });
+
+  test("charmé puis éliminé : ni note ni bannière, et le joueur est un fantôme", async () => {
+    const user = userEvent.setup();
+    const { host } = await player("Alice");
+    const id = idOf(host, "Alice");
+    await host.dispatch({ type: "setFlag", id, flag: "charmed", value: true });
+    expect(await screen.findByRole("alertdialog")).toBeTruthy();
+
+    await loseBothLives(host, id);
+    await act(async () => {});
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.queryByText(/sous le charme/)).toBeNull();
+    await user.click(screen.getByRole("button", { name: /Découvrir mon rôle/ }));
+    expect(screen.getByText(/Tu es un fantôme/)).toBeTruthy();
+  });
+
+  test("un joueur déjà éliminé puis charmé ne voit rien", async () => {
+    const { host } = await player("Alice");
+    const id = idOf(host, "Alice");
+    await loseBothLives(host, id);
+    await host.dispatch({ type: "setFlag", id, flag: "charmed", value: true });
+    await act(async () => {});
+    expect(screen.queryByText(/sous le charme/)).toBeNull();
+  });
+});
+
+describe("refus des règles", () => {
+  test("un vote refusé affiche le message en français", async () => {
+    const user = userEvent.setup();
+    const { host } = await player("Alice");
+    await host.dispatch({ type: "setFlag", id: idOf(host, "Alice"), flag: "noVote", value: true });
+    await tab(user, "Voter");
+    await user.click(screen.getByRole("button", { name: "Voter Bob" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Tu as perdu ton droit de vote.");
+    expect(screen.queryByText(/Tes votes/)).toBeNull();
+  });
+
+  test("un vote accepté montre le bulletin dépensé", async () => {
+    const user = userEvent.setup();
+    await player("Alice");
+    await tab(user, "Voter");
+    expect(screen.getByText(/Bulletins restants/).textContent).toContain("2");
+    await user.click(screen.getByRole("button", { name: "Voter Bob" }));
+    expect(await screen.findByText("Tes votes : Bob")).toBeTruthy();
+    expect(screen.getByText(/Bulletins restants/).textContent).toContain("1");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  test("le vote fermé désactive les boutons", async () => {
+    const user = userEvent.setup();
+    const { host } = await player("Alice");
+    await host.dispatch({ type: "control", patch: { voteOpen: false } });
+    await tab(user, "Voter");
+    expect(screen.getByText("Le vote est fermé.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Voter Bob" }).disabled).toBe(true);
+  });
+
+  test("un pouvoir refusé affiche le message en français", async () => {
+    const user = userEvent.setup();
+    const { host } = await player("Bob"); // Salvateur
+    const bob = () => screen.getByRole("group", { name: /Protéger un joueur/ });
+    await tab(user, "Mon pouvoir");
+    await user.click(within(bob()).getByRole("button", { name: "Carl" }));
+    await user.click(within(bob()).getByRole("button", { name: "Envoyer au MJ" }));
+    expect(await screen.findByText("Envoyé au MJ.")).toBeTruthy();
+
+    await host.dispatch({ type: "ring" });
+    await host.dispatch({ type: "openManche", phase: "2" });
+    await user.click(within(bob()).getByRole("button", { name: "Carl" }));
+    await user.click(within(bob()).getByRole("button", { name: "Envoyer au MJ" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Pas deux manches de suite sur la même personne.");
+  });
+
+  test("un pouvoir hors fenêtre est grisé avec sa raison", async () => {
+    const user = userEvent.setup();
+    const { host } = await player("Alice");
+    await host.dispatch({ type: "control", patch: { actionsOpen: false } });
+    await tab(user, "Mon pouvoir");
+    expect(screen.getByText("Les actions sont fermées.")).toBeTruthy();
+    expect(screen.getByRole("group", { name: /Sonder un joueur/ }).disabled).toBe(true);
+  });
+
+  test("une rumeur se dépose sans nom d'auteur", async () => {
+    const user = userEvent.setup();
+    const { host } = await player("Alice");
+    await tab(user, "Rumeur");
+    expect(screen.getByRole("button", { name: "Déposer dans la boîte" }).disabled).toBe(true);
+    await user.type(screen.getByRole("textbox"), "Je pense que Eve est un loup.");
+    await user.click(screen.getByRole("button", { name: "Déposer dans la boîte" }));
+    expect(await screen.findByText("Rumeur déposée. Personne ne sait qui l'a écrite.")).toBeTruthy();
+    expect(JSON.stringify(host.getState().events.filter((e) => e.kind === "rumor"))).not.toContain(idOf(host, "Alice"));
+  });
+});
+
+describe("inactivité", () => {
+  test("l'écran se referme après 30 secondes sans toucher, mais un geste relance le délai", async () => {
+    await player("Alice");
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    fireEvent.pointerDown(window); // les délais repartent avec l'horloge simulée
+    await act(() => vi.advanceTimersByTimeAsync(29000));
+    fireEvent.pointerDown(window);
+    await act(() => vi.advanceTimersByTimeAsync(29000));
+    expect(screen.queryByText("Écran fermé")).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    expect(screen.getByText("Écran fermé")).toBeTruthy();
+    expect(screen.queryByText("Alice")).toBeNull();
+  });
+
+  test("l'onglet Confession laisse 2 minutes", async () => {
+    const user = userEvent.setup();
+    const { host } = await player("Alice");
+    await host.dispatch({ type: "control", patch: { confessionalOpen: false } });
+    await tab(user, "Confession");
+    expect(screen.getByText(/Le confessionnal est fermé/)).toBeTruthy();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    fireEvent.pointerDown(window);
+    await act(() => vi.advanceTimersByTimeAsync(100000));
+    expect(screen.queryByText("Écran fermé")).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(21000));
+    expect(screen.getByText("Écran fermé")).toBeTruthy();
+  });
+
+  test("l'écran se referme quand l'onglet du navigateur est caché", async () => {
+    await player("Alice");
+    vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    await act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
+    expect(screen.getByText("Écran fermé")).toBeTruthy();
+    vi.restoreAllMocks();
+  });
+
+  test("le bouton Quitter cache l'écran", async () => {
+    const user = userEvent.setup();
+    await player("Alice");
+    await user.click(screen.getByRole("button", { name: "Quitter (cache ton écran)" }));
+    expect(screen.getByText("Écran fermé")).toBeTruthy();
+  });
+});
+
+describe("accessibilité", () => {
+  test("chaque onglet passe la vérification automatique", async () => {
+    const user = userEvent.setup();
+    const { container, host } = await player("Alice");
+    await host.dispatch({ type: "control", patch: { confessionalOpen: false } });
+    await assertAccessible(container);
+    await user.click(screen.getByRole("button", { name: /Découvrir mon rôle/ }));
+    await assertAccessible(container);
+    for (const name of ["Voter", "Mon pouvoir", "Rumeur", "Messages", "Confession"]) {
+      await tab(user, name);
+      await assertAccessible(container);
+    }
+  });
+
+  test("l'avis de charme et le vote refusé passent la vérification", async () => {
+    const user = userEvent.setup();
+    const { container, host } = await player("Alice");
+    await host.dispatch({ type: "setFlag", id: idOf(host, "Alice"), flag: "charmed", value: true });
+    await screen.findByRole("alertdialog");
+    await assertAccessible(container);
+    await user.click(screen.getByRole("button", { name: "Compris" }));
+    await host.dispatch({ type: "setFlag", id: idOf(host, "Alice"), flag: "noVote", value: true });
+    await tab(user, "Voter");
+    await user.click(screen.getByRole("button", { name: "Voter Bob" }));
+    await screen.findByRole("alert");
+    await assertAccessible(container);
+  });
+});
