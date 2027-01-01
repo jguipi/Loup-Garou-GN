@@ -1,42 +1,39 @@
 // @vitest-environment jsdom
 // Écran de la maison : il montre seulement ce que les villageois ont le droit de voir.
-import { describe, test, expect, afterEach } from "vitest";
-import { screen, within, cleanup } from "@testing-library/react";
-import { mountView, a11yViolations } from "../testing/mjHarness.jsx";
+import { describe, test, expect, afterEach, vi } from "vitest";
+import { screen, cleanup } from "@testing-library/react";
+import { mountView, assertAccessible } from "../testing/views.jsx";
 
+vi.mock("peerjs", () => ({ default: class { on() {} destroy() {} reconnect() {} } }));
 afterEach(cleanup);
 
 const ROLES = ["Loup simple", "Loup blanc", "Voyante", "Salvateur", "Chasseur", "Ivrogne"];
-const NAMES = ["Ana", "Bob", "Cléo", "Dan", "Eve", "Fay"];
+const TEAM = ["Ana", "Bob", "Cléo", "Dan", "Eve", "Fay"].map((name, i) => ({ name, role: ROLES[i] }));
 const PIN = { salt: "SELPIN123", hash: "HACHEPIN456" };
 
-// Une partie pleine de secrets : PIN, notes, mission, votes, actions, rumeur, réponse privée, camp changé.
-const secretGame = async (engine) => {
-  const run = engine.apply;
-  let s = engine.newState({ code: "ABCD", gm: { salt: "SELMJ", hash: "HACHEMJ" }, bells: [], symbol: "SYMBOLE-SECRET", players: NAMES.map((name, i) => ({ name, role: ROLES[i] })) });
-  const [ana, bob, cleo, dan, eve] = s.players.map((p) => p.id);
-  s = run(s, { type: "setPin", id: ana, pin: PIN });
-  s = run(s, { type: "setFlag", id: bob, flag: "notes", value: "NOTE-SECRETE" });
-  s = run(s, { type: "setFlag", id: bob, flag: "mission", value: "MISSION-SECRETE" });
-  s = run(s, { type: "setCamp", id: eve, camp: "wolf" });
-  s = run(s, { type: "vote", actor: ana, target: cleo });
-  s = run(s, { type: "action", actor: cleo, power: "voyante", targets: [ana] });
-  s = run(s, { type: "rumor", text: "RUMEUR-SECRETE" });
-  s = run(s, { type: "answer", target: dan, text: "REPONSE-PRIVEE" });
-  s = run(s, { type: "record", kind: "loss", target: dan, cause: "vote" });
-  s = run(s, { type: "announce", text: "Le village se réveille" });
-  return s;
-};
-const mount = () => mountView(() => import("./Screen.jsx"), { state: secretGame });
+// Une partie pleine de secrets : PIN, notes, mission, camp changé, vote, action, rumeur, réponse privée.
+async function secrets(seed) {
+  const [ana, bob, cleo, dan, eve] = seed.getState().players.map((p) => p.id);
+  await seed.dispatch({ type: "setPin", id: ana, pin: PIN });
+  await seed.dispatch({ type: "setFlag", id: bob, flag: "notes", value: "NOTE-SECRETE" });
+  await seed.dispatch({ type: "setFlag", id: bob, flag: "mission", value: "MISSION-SECRETE" });
+  await seed.dispatch({ type: "setCamp", id: eve, camp: "wolf" });
+  await seed.dispatch({ type: "vote", actor: ana, target: cleo });
+  await seed.dispatch({ type: "action", actor: cleo, power: "voyante", targets: [ana] });
+  await seed.dispatch({ type: "rumor", text: "RUMEUR-SECRETE" });
+  await seed.dispatch({ type: "answer", target: dan, text: "REPONSE-PRIVEE" });
+  await seed.dispatch({ type: "record", kind: "loss", target: dan, cause: "vote" });
+  await seed.dispatch({ type: "announce", text: "Le village se réveille" });
+}
+const mount = () => mountView(() => import("./Screen.jsx"), { players: TEAM, config: { gm: { salt: "SELMJ", hash: "HACHEMJ" }, symbol: "SYMBOLE-SECRET" }, prepare: secrets });
 
 describe("écran de la maison", () => {
   test("montre la manche, les vies et les annonces du MJ", async () => {
     await mount();
-    expect(await screen.findByRole("heading", { level: 1 })).toBeTruthy();
-    const ana = screen.getByText("Ana").closest("div");
-    expect(ana.textContent).toContain("❤️ ❤️");
+    expect(await screen.findByText("Le village se réveille")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
+    expect(screen.getByText("Ana").closest("div").textContent).toContain("❤️ ❤️");
     expect(screen.getByText("Dan").closest("div").textContent).toContain("❤️ ❌");
-    expect(screen.getByText("Le village se réveille")).toBeTruthy();
     expect(screen.getByText("Vote ouvert")).toBeTruthy();
   });
 
@@ -54,14 +51,14 @@ describe("écran de la maison", () => {
   });
 
   test("sans partie sur l'appareil, demande le code de la partie", async () => {
-    const { container } = await mountView(() => import("./Screen.jsx"));
+    const { container } = await mountView(() => import("./Screen.jsx"), { players: null });
     expect(await screen.findByLabelText("Code de la partie")).toBeTruthy();
-    expect(await a11yViolations(container)).toEqual([]);
+    await assertAccessible(container);
   });
 
   test("passe la vérification d'accessibilité", async () => {
     const { container } = await mount();
     await screen.findByText("Le village se réveille");
-    expect(await a11yViolations(container)).toEqual([]);
+    await assertAccessible(container);
   });
 });

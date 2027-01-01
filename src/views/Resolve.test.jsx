@@ -2,36 +2,33 @@
 // Résolution d'une manche (onglet du tableau du MJ) : corrections, indice de fin, victoires solitaires.
 import { describe, test, expect, afterEach, vi } from "vitest";
 import { screen, within, cleanup, waitFor } from "@testing-library/react";
-import { hashSecret } from "../game/crypto.js";
-import { mountView, openGm, a11yViolations, GM_PASSWORD } from "../testing/mjHarness.jsx";
+import userEvent from "@testing-library/user-event";
+import { mountView, assertAccessible } from "../testing/views.jsx";
+import { gmConfig, openGm, HEADING_ORDER } from "../testing/gm.jsx";
 
+vi.mock("peerjs", () => ({ default: class { on() {} destroy() {} reconnect() {} } }));
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
-const VILLAGE = ["Voyante", "Reclus", "Salvateur", "Chasseur", "Sorcière", "Soldat", "Empathe"];
-const NAMES = ["Ana", "Bob", "Cléo", "Dan", "Eve", "Fay", "Gus", "Hugo"];
-const ROLES = [...VILLAGE, "Bouffon"]; // scénario 21 : aucun loup
-
-// Partie sans loup. `cast` : ce qui se passe après la création.
-const game = (cast = (s) => s) => async (engine) => {
-  const base = engine.newState({ code: "ABCD", gm: await hashSecret(GM_PASSWORD), bells: [], players: NAMES.map((name, i) => ({ name, role: ROLES[i] })) });
-  return cast(base, engine);
-};
-const id = (s, name) => s.players.find((p) => p.name === name).id;
+// Scénario 21 : aucun loup, un Bouffon.
+const ROLES = ["Voyante", "Reclus", "Salvateur", "Chasseur", "Sorcière", "Soldat", "Empathe", "Bouffon"];
+const TEAM = ["Ana", "Bob", "Cléo", "Dan", "Eve", "Fay", "Gus", "Hugo"].map((name, i) => ({ name, role: ROLES[i] }));
+const idOf = (seed, name) => seed.getState().players.find((p) => p.name === name).id;
 
 // Chaque joueur nommé perd une vie par le vote dans la manche 1, puis une autre dans la manche 2 : il est éliminé.
-function eliminateByVote(s, engine, names) {
-  const lose = (st) => names.reduce((x, n) => engine.apply(x, { type: "record", kind: "loss", target: id(x, n), cause: "vote" }), st);
-  let st = lose(s);
-  st = engine.apply(engine.apply(st, { type: "ring" }), { type: "openManche", phase: "2" });
-  return lose(st);
+async function eliminateByVote(seed, names) {
+  const lose = async () => { for (const n of names) await seed.dispatch({ type: "record", kind: "loss", target: idOf(seed, n), cause: "vote" }); };
+  await lose();
+  await seed.dispatch({ type: "ring" });
+  await seed.dispatch({ type: "openManche", phase: "2" });
+  await lose();
 }
-const mount = (cast) => mountView(() => import("./Gm.jsx"), { state: game(cast) });
+const mount = async (prepare) => ({ user: userEvent.setup(), ...(await mountView(() => import("./Gm.jsx"), { players: TEAM, config: await gmConfig(), prepare })) });
 
 describe("corrections dans la résolution", () => {
   test("le plus voté perd 1 vie, et Annuler rend la vie", async () => {
-    const { user } = await mount((s, e) => {
-      s = e.apply(s, { type: "vote", actor: id(s, "Ana"), target: id(s, "Cléo") });
-      return e.apply(s, { type: "vote", actor: id(s, "Bob"), target: id(s, "Cléo") });
+    const { user } = await mount(async (seed) => {
+      await seed.dispatch({ type: "vote", actor: idOf(seed, "Ana"), target: idOf(seed, "Cléo") });
+      await seed.dispatch({ type: "vote", actor: idOf(seed, "Bob"), target: idOf(seed, "Cléo") });
     });
     await openGm(user, "Résolution");
     expect(screen.getByText(/Cléo :/).textContent).toMatch(/2 bulletins/);
@@ -44,16 +41,16 @@ describe("corrections dans la résolution", () => {
 
   test("Évitée… demande la raison et la garde au résultat", async () => {
     vi.spyOn(window, "prompt").mockReturnValue("Soldat");
-    const { user } = await mount((s, e) => e.apply(s, { type: "vote", actor: id(s, "Ana"), target: id(s, "Cléo") }));
+    const { user } = await mount((seed) => seed.dispatch({ type: "vote", actor: idOf(seed, "Ana"), target: idOf(seed, "Cléo") }));
     await openGm(user, "Résolution");
     await user.click(screen.getByRole("button", { name: "Évitée…" }));
     await screen.findByText(/Évitée : Cléo · Soldat/);
   });
 
   test("égalité : le MJ choisit qui perd une vie", async () => {
-    const { user } = await mount((s, e) => {
-      s = e.apply(s, { type: "vote", actor: id(s, "Ana"), target: id(s, "Cléo") });
-      return e.apply(s, { type: "vote", actor: id(s, "Bob"), target: id(s, "Dan") });
+    const { user } = await mount(async (seed) => {
+      await seed.dispatch({ type: "vote", actor: idOf(seed, "Ana"), target: idOf(seed, "Cléo") });
+      await seed.dispatch({ type: "vote", actor: idOf(seed, "Bob"), target: idOf(seed, "Dan") });
     });
     await openGm(user, "Résolution");
     expect(screen.getByText(/Égalité/)).toBeTruthy();
@@ -62,9 +59,9 @@ describe("corrections dans la résolution", () => {
   });
 
   test("un refus des règles s'affiche en français", async () => {
-    const { user } = await mount((s, e) => {
-      s = e.apply(s, { type: "vote", actor: id(s, "Ana"), target: id(s, "Cléo") });
-      return e.apply(s, { type: "record", kind: "loss", target: id(s, "Cléo"), cause: "vote" });
+    const { user } = await mount(async (seed) => {
+      await seed.dispatch({ type: "vote", actor: idOf(seed, "Ana"), target: idOf(seed, "Cléo") });
+      await seed.dispatch({ type: "record", kind: "loss", target: idOf(seed, "Cléo"), cause: "vote" });
     });
     await openGm(user, "Résolution");
     await user.click(screen.getByRole("button", { name: "Le plus voté perd 1 vie" }));
@@ -74,24 +71,24 @@ describe("corrections dans la résolution", () => {
 
 describe("indice de fin et victoires solitaires", () => {
   test("partie sans loup : l'indice apparaît au 3e innocent éliminé par le vote, pas avant", async () => {
-    const two = await mount((s, e) => eliminateByVote(s, e, ["Ana", "Bob"]));
+    const two = await mount((seed) => eliminateByVote(seed, ["Ana", "Bob"]));
     await openGm(two.user, "Résolution");
     expect(screen.queryByText(/Indice de fin/)).toBeNull();
     cleanup();
-    const three = await mount((s, e) => eliminateByVote(s, e, ["Ana", "Bob", "Cléo"]));
+    const three = await mount((seed) => eliminateByVote(seed, ["Ana", "Bob", "Cléo"]));
     await openGm(three.user, "Résolution");
     expect(screen.getByText(/Indice de fin : 3 innocents éliminés par le vote : le village a perdu/)).toBeTruthy();
   });
 
   test("le Bouffon éliminé par le vote annonce sa victoire, et le cocher est gardé", async () => {
-    const { user, app } = await mount((s, e) => eliminateByVote(s, e, ["Hugo"]));
+    const { user, host } = await mount((seed) => eliminateByVote(seed, ["Hugo"]));
     await openGm(user, "Résolution");
     expect(screen.getByText(/Victoire solitaire : Hugo \(Bouffon\) a été éliminé\(e\) par le vote : il gagne\./)).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Fin de partie" }));
     const box = screen.getByRole("checkbox", { name: /Hugo \(Bouffon\)/ });
     expect(box.checked).toBe(false);
     await user.click(box);
-    await waitFor(async () => expect((await app.store.loadSavedGame()).conclusion.solos).toEqual([(await app.store.loadSavedGame()).players.find((p) => p.name === "Hugo").id]));
+    await waitFor(() => expect(host.getState().conclusion.solos).toEqual([idOf(host, "Hugo")]));
     // Revenir sur l'onglet garde la case cochée.
     await user.click(screen.getByRole("button", { name: "Résolution" }));
     await user.click(screen.getByRole("button", { name: "Fin de partie" }));
@@ -99,17 +96,17 @@ describe("indice de fin et victoires solitaires", () => {
   });
 
   test("sans rôle solitaire, l'onglet Fin le dit", async () => {
-    const { user } = await mountView(() => import("./Gm.jsx"), { state: async (engine) => engine.newState({ code: "ABCD", gm: await hashSecret(GM_PASSWORD), bells: [], players: NAMES.slice(0, 6).map((name, i) => ({ name, role: ["Loup simple", "Loup simple", "Voyante", "Salvateur", "Chasseur", "Ivrogne"][i] })) }) });
+    const { user } = await mountView(() => import("./Gm.jsx"), { players: TEAM.slice(0, 6).map((p, i) => ({ ...p, role: ["Loup simple", "Loup simple", "Voyante", "Salvateur", "Chasseur", "Ivrogne"][i] })), config: await gmConfig() }).then((m) => ({ user: userEvent.setup(), ...m }));
     await openGm(user, "Fin de partie");
     expect(screen.getByText("Aucun rôle solitaire dans cette partie.")).toBeTruthy();
   });
 });
 
 test("la résolution passe la vérification d'accessibilité, avec des votes et un indice", async () => {
-  const { user, container } = await mount((s, e) => {
-    s = eliminateByVote(s, e, ["Ana", "Bob", "Cléo", "Hugo"]);
-    return e.apply(s, { type: "vote", actor: id(s, "Dan"), target: id(s, "Eve") });
+  const { user, container } = await mount(async (seed) => {
+    await eliminateByVote(seed, ["Ana", "Bob", "Cléo", "Hugo"]);
+    await seed.dispatch({ type: "vote", actor: idOf(seed, "Dan"), target: idOf(seed, "Eve") });
   });
   await openGm(user, "Résolution");
-  expect(await a11yViolations(container)).toEqual([]);
+  await assertAccessible(container, HEADING_ORDER);
 });
