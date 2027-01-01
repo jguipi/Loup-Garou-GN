@@ -63,6 +63,7 @@ Maximum 1 vie perdue par joueur et par manche (sauf le tir du Chasseur). Une urn
 
 - Ils ne se connaissent pas. Même symbole pour tous, dans l'enveloppe.
 - **Faux symbole :** donne-le à 1 ou 2 rôles de confusion si le scénario le demande.
+- **Joueur de flûte :** note ses joueurs charmés. Il peut en charmer jusqu'à 2 actifs par manche ; les charmés ne savent pas qui les a charmés.
 - **Deadline (20 h 45) :** chaque loup dépose un papier avec les loups trouvés.
 - **Meute complète :** 1 carte Attaque en plus, à un loup tiré au sort.
 - **Meute incomplète :** un loup peut viser un loup présumé. Le ciblé perd 1 vie, même innocent.
@@ -75,6 +76,7 @@ Maximum 1 vie perdue par joueur et par manche (sauf le tir du Chasseur). Une urn
 - **Village :** tous les loups sont éliminés.
 - **Loups :** autant de loups actifs que de non-loups actifs, ou plus. Les convertis comptent.
 - **Loup blanc :** dernier loup actif à la fin, il gagne seul.
+- **Joueur de flûte :** après les effets en chaîne, vérifie s'il a charmé tous les autres joueurs actifs. S'il y est parvenu, il gagne seul avant les autres camps.
 - **Sans gagnant après le conseil final :** si les loups ont perdu plus de la moitié de leurs vies de départ, le village gagne. Sinon, les loups.
 
 ## La quête de chaque manche

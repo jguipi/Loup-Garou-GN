@@ -135,6 +135,12 @@ Imprime, découpe sur les bordures et remets une carte à chaque joueur dans son
 **But :** Celui de ton camp.
 **Conseil :** Décide avec ta tête, pas avec ton cœur.
 
+### Joueur de flûte
+**Camp :** Solitaire
+**Pouvoir :** Une fois par manche, nomme jusqu'à 2 autres joueurs actifs qui ne sont pas encore charmés. Le MJ leur remet discrètement un signe de charme. Ils ne savent pas qui les a charmés.
+**But :** Gagne seul si tous les autres joueurs actifs sont charmés après une résolution. Les charmés restent charmés tant qu'ils sont actifs.
+**Conseil :** Charme sans attirer l'attention. Il te faut toucher tout le monde encore en jeu.
+
 ### Loup simple
 **Camp :** Loups
 **Copies :** 4

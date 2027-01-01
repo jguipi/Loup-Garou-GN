@@ -4,10 +4,11 @@
 
 La soirée continue normalement. Mange, discute, circule. Le jeu se passe autour de toi. Le maître du jeu (MJ) sonne la **cloche** environ toutes les 20 minutes pour faire avancer l'histoire.
 
-- **Deux équipes :** les **loups** (secrets) et le **village** (tous les autres).
+- **Deux équipes principales :** les **loups** (secrets) et le **village**. Certains scénarios ajoutent un rôle solitaire qui poursuit sa propre victoire.
 - **Tout le monde a un rôle** avec un pouvoir ou un piège. Aucun rôle vide.
 - **Le village gagne** s'il élimine tous les loups.
 - **Les loups gagnent** s'ils sont aussi nombreux que les autres, ou plus.
+- Un rôle solitaire peut avoir une condition de victoire différente et gagner seul.
 - **3 manches.** À chaque cloche : résultats, puis une quête pour tout le monde. À moins de 7 joueurs : une seule quête dans la partie.
 - **Téléphones rangés.** Seul le confessionnal a un téléphone.
 
@@ -97,3 +98,7 @@ Seuls certains de ces rôles sont en jeu. Le MJ choisit selon le nombre de joueu
 - **Loup blanc :** loup solitaire. Gagne seul s'il est le dernier loup.
 - **Infect Père des Loups :** une fois, transforme une cible en loup.
 - **Loup empoisonneur :** bloque le pouvoir d'un joueur pour une manche.
+
+### Solitaire
+
+- **Joueur de flûte :** charme jusqu'à 2 joueurs actifs par manche. Il gagne seul si tous les autres joueurs actifs sont charmés.

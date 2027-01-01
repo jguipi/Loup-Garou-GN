@@ -357,7 +357,7 @@ function markRoleAvailability(el,name){
   if(role.startsWith('macon')||role==='chien-loup'||role==='infect pere des loups')el.dataset.n='7-20';
 }
 
-const ROLE_EMOJI=[['loup blanc','🤍'],['empoisonneur','☠️'],['infect','🧟'],['chien-loup','🐕'],['loup','🐺'],['voyante','🔮'],['lavandiere','🧺'],['detective','🕵️'],['empathe','💞'],['fossoyeur','⚰️'],['renard','🦊'],['ours','🐻'],['gitane','🪬'],['salvateur','🛡️'],['soldat','⚔️'],['maire','🏛️'],['sorciere','🧪'],['chasseur','🏹'],['corbeau','🐦‍⬛'],['cupidon','💘'],['idiot','🤪'],['petite fille','👧'],['macon','🧱'],['ivrogne','🍺'],['reclus','🕯️'],['saint','😇'],['espion','🕶️'],['trouble','🎭'],['enfant sauvage','🌿']];
+const ROLE_EMOJI=[['joueur de flûte','🎶'],['loup blanc','🤍'],['empoisonneur','☠️'],['infect','🧟'],['chien-loup','🐕'],['loup','🐺'],['voyante','🔮'],['lavandiere','🧺'],['detective','🕵️'],['empathe','💞'],['fossoyeur','⚰️'],['renard','🦊'],['ours','🐻'],['gitane','🪬'],['salvateur','🛡️'],['soldat','⚔️'],['maire','🏛️'],['sorciere','🧪'],['chasseur','🏹'],['corbeau','🐦‍⬛'],['cupidon','💘'],['idiot','🤪'],['petite fille','👧'],['macon','🧱'],['ivrogne','🍺'],['reclus','🕯️'],['saint','😇'],['espion','🕶️'],['trouble','🎭'],['enfant sauvage','🌿']];
 const QUEST_EMOJI=[['dessin','✍️'],['telephone','📞'],['ordre','🗓️'],['compte','🔢'],['mime','🎭'],['beer','🍺'],['gobelets','🥤'],['pierre','✊']];
 const SEC_EMOJI=[['concept','🌙'],['format','⏳'],['roles','🎭'],['symbole','🐺'],['vies','❤️'],['actions','🗝️'],['vote','🗳️'],['quete generale','🏆'],['maitre','🔔'],['confessionnal','🎥'],['missions secondaires','🎯'],['fantome','👻'],['rumeurs','📜'],['evenements','🎬'],['communiquer','✉️'],['deroulement','🕘'],['accessoires','🎒'],['prix','🏅'],['version','🏁'],['choisir','🧭'],['quetes','🎲'],['notes','📝'],['bref','⚡'],['recois','📩'],['peux faire','🎮'],['regles d','📜'],['loups','🐺'],['avant la','🧰'],['expliquer','🗣️'],['interventions','🔔'],['resoudre','⚖️'],['reponses','🔍'],['quete','🏆'],['fin de partie','🏁'],['pieges','⚠️']];
 const CAT=[['information','cat-info'],['protection','cat-prot'],['action','cat-act'],['confusion','cat-conf'],['loups','cat-wolf']];
@@ -448,7 +448,7 @@ function buildGuide(out){
   const intro=document.createElement('div');intro.className='intro';
   intro.innerHTML="<p>Tous les rôles du jeu. Chaque partie n'en utilise qu'une partie, selon le nombre de joueurs.</p><p><b>Village :</b> élimine tous les loups. <b>Loups :</b> sois aussi nombreux que les autres. Chaque joueur a 2 vies.</p>";
   out.append(intro);
-  [['Information','🔎'],['Protection','🛡️'],['Action','⚡'],['Confusion','🎭'],['Loups','🐺']].forEach(([cat,ico])=>{
+  [['Information','🔎'],['Protection','🛡️'],['Action','⚡'],['Confusion','🎭'],['Solitaire','🎶'],['Loups','🐺']].forEach(([cat,ico])=>{
     const list=cards.filter(c=>{const camp=plain(c.get('Camp')||'');return(/^loup/i.test(camp)?'Loups':camp.split('·').pop().trim())===cat});
     if(!list.length)return;
     const sec=document.createElement('section');sec.className='sec';sec.id=slug(cat);sec.dataset.title=cat;sec.dataset.num='';
@@ -490,7 +490,7 @@ function decorate(root,tab){
       if(cls.includes('scenario')){sec.style.setProperty('--h',(Number(num)*53+200)%360);
         const c=title.match(/\((\d+)(?:\s*à\s*(\d+))?\s*joueurs\)/);if(c){sec.dataset.n=c[1]+'-'+(c[2]||c[1]);sec.dataset.sc=1}}
       const h=document.createElement('h2'),ico=document.createElement('span');ico.className='ico';
-      ico.textContent=cls.includes('scenario')?['','🐺','🃏','🌑','🧬','🎩','🕯️','🔒','🌫️','🗡️','💔','🌿','🧪','🎭'][num]||'🎭':pick(SEC_EMOJI,title,'✨');
+      ico.textContent=cls.includes('scenario')?['','🐺','🃏','🌑','🧬','🎩','🕯️','🔒','🌫️','🗡️','💔','🌿','🧪','🎭','','','','🎶'][num]||'🎭':pick(SEC_EMOJI,title,'✨');
       const tw=document.createElement('div');
       tw.innerHTML=(num?`<span class="num">${cls.includes('scenario')?'SCÉNARIO':'CHAPITRE'} ${num}</span>`:'')+title.replace(/</g,'&lt;');
       h.append(ico,tw);sec.append(h);out.append(sec);

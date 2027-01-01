@@ -27,6 +27,7 @@ Les effectifs indiqués n'incluent pas le maître du jeu.
 | 14 | Première nuit à huit | 8 | Accessible, rôles variés et jeu équilibré |
 | 15 | Double brouillard | 8 | Enquêtes incertaines et fausses pistes |
 | 16 | La meute divisée | 8 | Trahison, alliances et rôles à risque |
+| 17 | Le village sous le charme | 6 | Un rôle solitaire tente de gagner seul |
 
 ### Descendre ou monter en nombre de joueurs
 
@@ -37,14 +38,14 @@ Les effectifs indiqués n'incluent pas le maître du jeu.
 
 <!--n:1-6-->
 
-### Moins de 7 joueurs (scénarios 7 à 13)
+### Moins de 7 joueurs (scénarios 7 à 13 et 17)
 
 - **Une seule quête par partie**, à l'intervention 3 (fin de la manche 2). Au plus un bonus ou un avantage dans toute la partie. La soirée libre n'est presque pas interrompue.
 - Horaire de 60 minutes : 20 h 30 départ, 20 h 45 fin de la manche 1, 21 h 00 fin de la manche 2 et quête, 21 h 15 fin de la manche 3, 21 h 30 conseil final.
 - Les loups ont 3 cartes Attaque chacun. La deadline de meute se réduit à trouver 1 partenaire.
 - Les loups gagnent à 2 loups contre 2 non-loups actifs. Les deux vies par joueur donnent le temps de jouer.
 - Les duels se jouent à 2 équipes de 3, un champion par équipe. Les fantômes jouent la quête, sans être champions.
-- Interdits à 6 : Maçons, Chien-loup, Infect Père des Loups (la parité arrive trop vite). Cupidon, Loup blanc et Enfant sauvage ne sont permis que dans leur scénario.
+- Interdits à 6 : Maçons, Chien-loup, Infect Père des Loups (la parité arrive trop vite). Cupidon, Loup blanc, Enfant sauvage et Joueur de flûte ne sont permis que dans leur scénario.
 
 <!--/n-->
 
@@ -270,6 +271,10 @@ Les effectifs indiqués n'incluent pas le maître du jeu.
 
 **Village (4) :** Sorcière, Corbeau, Chasseur, Salvateur.
 
+**Variante pour rejouer :** remplacer le Chasseur par l'Idiot. L'Idiot peut survivre à un vote du village, mais perd ensuite son droit de vote. Cette option évite le tir du Chasseur sans ajouter d'enquête ni changer l'effectif.
+
+**Autre variante :** remplacer le Chasseur par le Saint. Il n'ajoute aucune enquête ; si le village lui retire sa dernière vie par un vote, les loups gagnent un avantage. Cette option rend les votes plus risqués et compense l'absence du tir du Chasseur.
+
 **Info annoncée au départ :** 2 loups et 4 villageois. Ne pas révéler les rôles précis. Le titre annonce déjà l'absence de Voyante ; garder secrète l'information donnée à l'intervention 3.
 
 **Symbole conseillé :** phrase de code.
@@ -359,6 +364,30 @@ Les effectifs indiqués n'incluent pas le maître du jeu.
 **Twist, Trahison :** annoncer : « Un des loups ne joue pas pour la meute. » À partir de la manche 2, le Loup blanc peut viser l'autre loup avec une carte Attaque. S'il est le dernier loup actif à la fin, il gagne seul. Le Loup simple ne sait pas que son partenaire est le Loup blanc.
 
 **Quêtes :** pierre-feuille-ciseaux, mime en équipe, dessin dans le dos.
+
+---
+
+## Scénario 17 : Le village sous le charme (6 joueurs)
+
+**Pour qui :** groupe qui veut une troisième condition de victoire et des alliances instables.
+
+**Loups (2) :** 2 Loups simples.
+
+**Village (3) :** Voyante, Salvateur, Chasseur.
+
+**Rôle solitaire (1) :** Joueur de flûte.
+
+**Info annoncée au départ :** 2 loups, 3 villageois et 1 rôle solitaire. Ne révèle pas qui est le Joueur de flûte.
+
+**Symbole conseillé :** geste.
+
+**Faux symbole :** aucun.
+
+**Twist, Le bal silencieux :** le Joueur de flûte charme jusqu'à 2 joueurs actifs par manche. Chaque personne charmée reçoit en secret un petit signe distinctif, sans savoir qui l'a charmée. Elle reste charmée tant qu'elle est active. Si tous les autres joueurs actifs sont charmés après une résolution, le Joueur de flûte gagne seul. Sa victoire est vérifiée avant celle des loups ou du village.
+
+**Quête :** compte collectif (jusqu'à 15).
+
+**Règles à 6 :** une seule quête dans la partie, à l'intervention 3. Le Joueur de flûte n'est ni villageois ni loup et ne compte dans aucune des deux équipes.
 
 ---
 
