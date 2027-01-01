@@ -9,7 +9,7 @@ Guides supplémentaires : `docs/regles/CLAUDE.md` (contenu des règles, couplage
 ```
 npm install
 npm run dev       # Vite sur :5173. Les règles sont sur / et le jeu sur /jeu/
-npm test          # node --test src/game (moteur de règles)
+npm test          # vitest + couverture (tests à côté du code, src/**/*.test.js)
 npm run build     # dist/ (base './', marche sous /Loup-Garou-GN/)
 ```
 
