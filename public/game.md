@@ -204,6 +204,8 @@ Pour attaquer quelqu'un :
 
 Les attaques ne sont pas résolues individuellement dès qu'elles sont déposées.
 
+**Avec l'application :** le loup choisit sa cible sur l'écran de la salle de jeu (onglet « Mon pouvoir »). Il n'y a ni carte ni boîte. Le nombre d'attaques restantes est suivi par l'application.
+
 ---
 
 ## 5. Les vies et les éliminations
@@ -285,6 +287,8 @@ Cartes Attaque déposées dans la boîte « LOUP ». Voir section 4.
 
 Le joueur demande discrètement au maître du jeu, ou remet un papier avec le nom de sa cible. Le maître du jeu note le choix. Une réponse arrive par enveloppe ou à voix basse.
 
+**Avec l'application :** le joueur choisit sa cible sur l'écran de la salle de jeu (onglet « Mon pouvoir »). Le maître du jeu voit l'action et répond dans l'onglet « Messages » du joueur.
+
 ### Ordre de résolution
 
 1. Protection (Salvateur, Soldat).
@@ -305,11 +309,9 @@ Il faut donc annoncer clairement les périodes pendant lesquelles les actions pe
 
 ## 7. Le vote continu du village
 
-Installer une urne visible avec un panneau :
+Le vote se fait sur l'écran de la salle de jeu, onglet « Voter ». Chaque joueur actif reçoit plusieurs bulletins de vote (2 par manche, réglable par le maître du jeu). Sans l'application, on installe une urne avec un panneau :
 
 **VOTE DU VILLAGE**
-
-Chaque joueur actif reçoit plusieurs bulletins de vote.
 
 Pendant la période de vote, un joueur peut écrire le nom d'une personne qu'il soupçonne et déposer son bulletin dans l'urne.
 
@@ -381,6 +383,12 @@ Le bonus ou l'avantage s'applique à la manche suivante (ou au conseil final apr
 À moins de 7 joueurs, la quête unique vaut pour la manche 3 et le conseil final. Il y a donc au plus un bonus ou un avantage dans la partie.
 
 <!--/n-->
+
+### Quête permanente : le Vif d'or
+
+Une quête de plus dure toute la partie. Le maître du jeu cache un petit objet dans la maison. Le premier joueur qui le trouve le rapporte discrètement au maître du jeu, qui l'attribue dans l'application. Un seul joueur le détient. Il ne prend pas de temps de soirée et n'est jamais un échec.
+
+Une seule fois, le porteur choisit un **bonus du village** de la liste ci-dessous. Il l'utilise **en secret** (seul le maître du jeu le sait) ou **devant tout le monde** (l'application l'annonce). Un loup peut le trouver et l'utiliser. Le bonus s'applique à la prochaine résolution. Les fantômes peuvent chercher, mais pas l'utiliser.
 
 ### Bonus du village
 
@@ -489,9 +497,9 @@ Il faut l'installer dans un petit coin isolé, assez loin du salon pour que les 
 ### Règles du confessionnal
 
 - Chaque vidéo dure 15 secondes maximum.
-- Chaque personne peut enregistrer deux confessions maximum pendant la partie.
-- Le confessionnal est ouvert durant les périodes libres.
-- Il est fermé pendant les votes, les quêtes et les annonces importantes.
+- Le maître du jeu fixe le nombre de confessions par personne au lancement (2 par défaut).
+- Le confessionnal est ouvert durant les périodes libres et pendant les votes. Après avoir voté, un joueur peut expliquer son vote.
+- Il est fermé pendant les quêtes et les annonces importantes.
 - Personne n'est obligé d'enregistrer une vidéo.
 - Les vidéos ne sont diffusées que si leur auteur a accepté leur diffusion.
 - Aucune vidéo n'est publiée à l'extérieur de la soirée sans autorisation.
@@ -648,7 +656,7 @@ Installer une boîte avec un panneau :
 
 **BOÎTE À RUMEURS : TOUT N'EST PAS NÉCESSAIREMENT VRAI**
 
-Pendant toute la partie, les joueurs peuvent écrire des messages anonymes.
+Pendant toute la partie, les joueurs peuvent écrire des messages anonymes. Avec l'application, on les écrit dans l'onglet « Rumeur » de la salle de jeu. Le maître du jeu ne voit pas qui les a écrits.
 
 Exemples :
 - « Je pense que ___ est un loup. »
@@ -706,9 +714,9 @@ Il faut éviter d'improviser des effets qui contredisent les règles principales
 
 ## 15. Communiquer les informations sans téléphones personnels
 
-Les joueurs n'ont pas besoin de consulter leur téléphone pour recevoir les informations.
+Les joueurs n'ont pas besoin de consulter leur téléphone pour recevoir les informations. Un écran partagé (ordinateur ou tablette), installé dans une pièce à part, sert de salle de jeu : on y choisit son nom, on tape son PIN, puis on vote, on joue son pouvoir, on dépose une rumeur, on lit ses messages et on enregistre une confession. L'écran public montre les vies, la manche et le temps restant avant la prochaine cloche.
 
-Le jeu utilise quatre moyens de communication physiques.
+Le jeu utilise aussi quatre moyens de communication physiques.
 
 ### 1. La cloche du village
 
@@ -738,9 +746,9 @@ Les joueurs n'ont pas besoin de regarder leur téléphone pour savoir quand un v
 
 ### La règle des téléphones
 
-> Les téléphones personnels restent rangés pendant le jeu. Le seul téléphone disponible est celui du confessionnal.
+> Les téléphones personnels restent rangés pendant le jeu. Le seul écran disponible est celui de la salle de jeu.
 
-Les informations circulent principalement grâce aux cartes, aux enveloppes, à l'urne, aux jetons, au tableau et aux annonces du maître du jeu.
+Les informations circulent grâce à l'écran de la salle de jeu, aux cartes, aux enveloppes, aux jetons et aux annonces du maître du jeu.
 
 ---
 

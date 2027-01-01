@@ -461,6 +461,14 @@ Le maître du jeu peut choisir librement, ou tirer une quête au hasard.
 - **Récompense :** comme le beer pong.
 - **Variante :** bras de fer pour des équipes de 2 seulement.
 
+### 9. Le vif d'or (chasse permanente)
+
+- **Durée :** toute la partie. Elle ne prend aucun temps de soirée et ne compte pas dans les quêtes des cloches.
+- **Matériel :** un petit objet (balle, pièce dorée, figurine) caché dans la maison, à un endroit accessible et sans danger. Pas dans une chambre fermée ni dans un sac.
+- **Déroulement :** le maître du jeu cache l'objet avant le début. Le premier joueur qui le trouve le rapporte au MJ, discrètement. Le MJ l'attribue dans l'app (onglet Joueurs, « Vif d'or trouvé »). Un seul joueur peut le détenir. Les fantômes peuvent chercher, mais pas l'utiliser.
+- **Récompense :** une seule fois, au moment de son choix, le porteur prend **un bonus du village** de son choix (Immunité, Soin, Œil du village, Double voix, Voile levé). Il l'utilise **en secret** (le MJ seul le sait) ou **devant tout le monde** (annonce à l'écran). Un loup peut aussi le trouver et l'utiliser.
+- **Pas d'échec :** personne ne perd rien si l'objet n'est jamais trouvé. Le bonus s'applique à la prochaine résolution.
+
 ---
 
 ## Notes pour le maître du jeu

@@ -87,7 +87,7 @@ Imprime, découpe sur les bordures et remets une carte à chaque joueur dans son
 
 ### Petite fille
 **Camp :** Village · Action
-**Pouvoir :** Une fois, regarde en cachette les cartes Attaque dans la boîte LOUP (les cibles, pas les loups). Si quelqu'un crie « PETITE FILLE ! », tu perds 1 vie.
+**Pouvoir :** Une fois, demande sur l'écran de voir les cibles des attaques (pas les loups). Si quelqu'un crie « PETITE FILLE ! », tu perds 1 vie.
 **Conseil :** Choisis un moment où la boîte est seule.
 
 ### Maçon
@@ -144,7 +144,7 @@ Imprime, découpe sur les bordures et remets une carte à chaque joueur dans son
 ### Loup simple
 **Camp :** Loups
 **Copies :** 4
-**Pouvoir :** 3 cartes Attaque pour la partie : écris une cible, dépose la carte dans la boîte LOUP. Cherche les autres loups avec le symbole avant la 1re cloche.
+**Pouvoir :** 3 cartes Attaque pour la partie : choisis une cible sur l'écran de la salle de jeu. Cherche les autres loups avec le symbole avant la 1re cloche.
 **Conseil :** Mêle-toi au village. Accuse, doute, mens.
 
 ### Loup blanc
@@ -261,6 +261,11 @@ Imprime, découpe sur les bordures et remets une carte à chaque joueur dans son
 **Succès :** Au moins 3 mots sur 5 trouvés.
 **Sabotage :** Un loup mime mal ou propose de fausses réponses.
 
+### Le vif d'or
+**Camp :** Quête permanente · toute la partie
+**Règle :** Un objet est caché dans la maison. Le premier qui le trouve le rapporte au MJ.
+**Récompense :** Un bonus du village de son choix, une fois, en secret ou en public.
+
 ### Beer pong
 **Camp :** Quête en duel · 5 à 8 min
 **Règle :** 2 équipes (jetons de couleur). Chaque équipe choisit un champion. Les champions jouent à 3 gobelets chacun (eau ou boisson, au choix).
@@ -338,7 +343,7 @@ Imprime, découpe sur les bordures et remets une carte à chaque joueur dans son
 **Copies :** 9
 **Icône :** 🗡️
 **Cible :** …………………………………
-**Règle :** Écris le nom de ta cible et dépose la carte dans la boîte LOUP. Elle sera traitée à la prochaine résolution.
+**Règle :** Choisis ta cible sur l'écran de la salle de jeu. Elle sera traitée à la prochaine résolution.
 
 ### Symbole de meute
 **Camp :** Loups

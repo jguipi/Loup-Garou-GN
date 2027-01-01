@@ -1,0 +1,84 @@
+// Données de règles lues par le code. Le texte vient de game.md, ici on garde ce que le code doit savoir.
+
+export const PHASES = { 1: "Manche 1", 2: "Manche 2", 3: "Manche 3", 4: "Conseil final" };
+export const KINDS = {
+  vote: "Vote", attack: "Attaque", protection: "Protection", avoided: "Mort / perte de vie évitée",
+  loss: "Perte de vie", heal: "Soin", power: "Pouvoir / information", note: "Note",
+  role: "Rôle modifié", camp: "Camp modifié", rumor: "Rumeur", confession: "Confession",
+  answer: "Réponse du MJ", vif: "Vif d'or", announce: "Annonce", bell: "Cloche", grant: "Action accordée", void: "Annulation",
+};
+export const RESULTS = {
+  village: "Victoire du village", wolf: "Victoire des loups", white: "Victoire du Loup blanc seul",
+  flute: "Victoire du Joueur de flûte", unknown: "Résultat non renseigné / partie interrompue",
+};
+
+// Le Vif d'or : un objet caché, trouvé par un joueur. Avantage à usage unique, au choix parmi les bonus du village.
+export const VIF_BONUSES = ["Immunité", "Soin", "Œil du village", "Double voix", "Voile levé"];
+
+export const WOLF_RE = /^(Loup |Infect Père des Loups)/;
+export const defaultCamp = (role) => (WOLF_RE.test(role) ? "wolf" : "village");
+export const wolfCount = (n) => (n <= 10 ? 2 : n <= 15 ? 3 : 4);
+
+// Horaires par défaut (fiche-mj.md). Moins de 7 joueurs : une seule quête, à l'intervention 3.
+export const DEFAULT_TIMES = {
+  normal: ["20:30", "20:45", "21:05", "21:25", "21:45"],
+  small: ["20:30", "20:45", "21:00", "21:15", "21:30"],
+};
+
+// Pouvoirs joués par le joueur. targets = nombre de cibles (n ou [min, max]).
+// quota.per : manche | game | pair (1 fois par paire de manches). info : le MJ doit répondre.
+const P = (key, label, targets, quota, extra = {}) => ({ key, label, targets, quota, ...extra });
+const M = (max) => ({ per: "manche", max });
+const G = (max) => ({ per: "game", max });
+const VOYANTE = P("voyante", "Sonder un joueur", 1, M(1), { info: true });
+
+export const ROLE_POWERS = {
+  Voyante: [VOYANTE],
+  Ivrogne: [VOYANTE], // il croit être Voyante
+  Renard: [P("renard", "Nommer 3 joueurs", 3, G(2), { info: true })],
+  Gitane: [P("gitane", "Poser une question oui/non", 0, M(1), { info: true, text: true, ghostOnly: true })],
+  Salvateur: [P("salvateur", "Protéger un joueur", 1, M(1), { kind: "protection" })],
+  Sorcière: [P("soin", "Potion de soin", 1, G(1)), P("poison", "Potion de poison", 1, G(1))],
+  Chasseur: [P("tir", "Tir du Chasseur", 1, G(1), { ghostOnly: true })],
+  Corbeau: [P("corbeau", "Désigner un joueur (+2 bulletins)", 1, M(1))],
+  Cupidon: [P("cupidon", "Désigner les amoureux", 2, G(1))],
+  "Petite fille": [P("espionnage", "Regarder les cartes Attaque", 0, G(1), { info: true })],
+  Espion: [P("espion", "Lire 3 rôles", 3, G(1), { info: true })],
+  "Trouble-fête": [P("trouble", "Inverser les enquêtes sur 2 joueurs", 2, G(1))],
+  "Enfant sauvage": [P("modele", "Choisir un modèle", 1, G(1))],
+  "Chien-loup": [P("camp", "Choisir son camp", 0, G(1), { choices: [["village", "Village"], ["wolf", "Loups"]] })],
+  "Joueur de flûte": [P("charme", "Charmer (jusqu'à 2 joueurs)", [1, 2], M(1))],
+  "Loup simple": [P("attaque", "Carte Attaque", 1, G(3), { kind: "attack", wolf: true })],
+  "Loup blanc": [
+    P("attaque", "Carte Attaque", 1, G(3), { kind: "attack", wolf: true }),
+    P("attaque-loup", "Viser un autre loup (toutes les 2 manches)", 1, { per: "pair", max: 1 }, { kind: "attack", wolf: true }),
+  ],
+  "Infect Père des Loups": [
+    P("attaque", "Carte Attaque", 1, G(3), { kind: "attack", wolf: true }),
+    P("infect", "Convertir une cible (1 fois)", 1, G(1), { wolf: true }),
+  ],
+  "Loup empoisonneur": [
+    P("attaque", "Carte Attaque", 1, G(3), { kind: "attack", wolf: true }),
+    P("bloque", "Bloquer un pouvoir (une manche)", 1, M(1), { wolf: true }),
+  ],
+};
+// Rôles sans action : Lavandière, Détective, Empathe, Fossoyeur, Montreur d'ours, Soldat, Maire, Idiot, Maçons, Reclus, Saint.
+
+// Le catalogue de game.md dit « Maçons » (pluriel). Chaque joueur reçoit « Maçon ».
+export const roleKey = (role) => (role === "Maçon" ? "Maçons" : role);
+export const powersOf = (role) => ROLE_POWERS[roleKey(role)] || [];
+// Ce que le joueur voit sur sa carte (l'Ivrogne croit être Voyante).
+export const shownRole = (role) => (role === "Ivrogne" ? "Voyante" : role);
+
+export function parseRoles(gameMd) {
+  const section = gameMd.split("## 3. Les rôles")[1]?.split("\n## 4.")[0] || "";
+  const roles = {};
+  let group = "";
+  for (const line of section.split("\n")) {
+    const heading = line.match(/^### (.+)/);
+    if (heading) group = heading[1];
+    const role = line.match(/^\*\*([^*\n]+)\.\*\*\s*(.*)/);
+    if (role) roles[role[1]] = { name: role[1], text: role[2].replace(/\*+/g, ""), group };
+  }
+  return roles;
+}
