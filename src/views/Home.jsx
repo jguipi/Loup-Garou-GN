@@ -65,6 +65,7 @@ export default function Home() {
           <button className="secondary" onClick={() => go("#/confessionnal")}>Confessionnal libre</button>
         </div>
       </section>
+      <p className="muted">Projet de fans, non affilié à Blood on the Clocktower ni aux Loups-Garous de Thiercelieux.</p>
     </main>
   );
 }

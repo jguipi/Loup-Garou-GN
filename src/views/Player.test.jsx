@@ -72,6 +72,40 @@ describe("rôle caché", () => {
   });
 });
 
+describe("amoureux", () => {
+  const cupid = (host, targets) => host.dispatch({ type: "action", actor: idOf(host, "Dana"), power: "cupidon", targets: targets.map((n) => idOf(host, n)) });
+
+  test("un amoureux voit l'autre en grand, puis une bannière qui reste", async () => {
+    const user = userEvent.setup();
+    const { host } = await player("Alice");
+    expect(screen.queryByText(/Amoureux\(se\)/)).toBeNull();
+    await cupid(host, ["Alice", "Bob"]);
+    const overlay = await screen.findByRole("alertdialog", { name: "Tu es amoureux(se)" });
+    expect(within(overlay).getAllByText(/Bob/).length).toBeGreaterThan(0);
+    await user.click(screen.getByRole("button", { name: "Compris" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.getByText(/Amoureux\(se\) de Bob/)).toBeTruthy();
+  });
+
+  test("le partenaire éliminé : bannière brisée ; soi-même éliminé : plus rien", async () => {
+    const { host } = await player("Alice");
+    await cupid(host, ["Alice", "Bob"]);
+    await loseBothLives(host, idOf(host, "Bob"));
+    expect(await screen.findByText(/Amoureux\(se\) de Bob \(éliminé\(e\)\)/)).toBeTruthy();
+    await loseBothLives(host, idOf(host, "Alice"));
+    await act(async () => {});
+    expect(screen.queryByText(/Amoureux\(se\)/)).toBeNull();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  test("un joueur qui n'est pas désigné ne voit rien", async () => {
+    const { host } = await player("Carl");
+    await cupid(host, ["Alice", "Bob"]);
+    await act(async () => {});
+    expect(screen.queryByText(/Amoureux\(se\)/)).toBeNull();
+  });
+});
+
 describe("charme", () => {
   test("un joueur charmé et actif voit la note et la bannière, puis peut fermer l'avis", async () => {
     const user = userEvent.setup();

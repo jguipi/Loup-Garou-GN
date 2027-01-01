@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useSession } from "../session.jsx";
 import {
-  availablePowers, ballotsLeft, confessionsLeft, inbox, isActive, isWolf, liveEvents, player, vif,
+  availablePowers, ballotsLeft, confessionsLeft, inbox, isActive, isWolf, liveEvents, loverOf, player, vif,
 } from "../game/engine.js";
 import { PHASES, SOLO_ROLES, VIF_BONUSES, shownRole } from "../game/rules.js";
 import { Hearts, Msg, useAction } from "./shared.jsx";
@@ -16,7 +16,10 @@ export default function PlayerScreen({ store, state, id, onExit }) {
   const me = player(state, id);
   const [tab, setTab] = useState("carte");
   const [charmSeen, setCharmSeen] = useState(false);
+  const [loveSeen, setLoveSeen] = useState(false);
   const charmed = me.charmed && isActive(state, id); // le charme tombe avec l'élimination
+  const lover = loverOf(state, id);
+  const inLove = lover && isActive(state, id); // le lien s'éteint avec l'élimination
   const note = NOTES[state.players.findIndex((p) => p.id === id) % NOTES.length];
   const [context, setContext] = useState("libre");
   const [run, message, setMessage] = useAction(store);
@@ -49,10 +52,20 @@ export default function PlayerScreen({ store, state, id, onExit }) {
           <button onClick={() => setCharmSeen(true)}>Compris</button>
         </div>
       )}
+      {inLove && !loveSeen && !(charmed && !charmSeen) && (
+        <div className="charm-overlay love" role="alertdialog" aria-label="Tu es amoureux(se)">
+          <div className="charm-icon" aria-hidden="true">💘</div>
+          <div className="charm-note">{lover.name}</div>
+          <p>Tu es amoureux(se) de {lover.name}.</p>
+          <p className="muted">Si l'un de vous perd sa dernière vie, l'autre perd 1 vie. Vous pouvez être de camps opposés.</p>
+          <button onClick={() => setLoveSeen(true)}>Compris</button>
+        </div>
+      )}
       <header className="bar">
         <h2>{me.name} <Hearts state={state} id={id} /></h2>
         <button className="secondary" onClick={onExit}>Quitter (cache ton écran)</button>
       </header>
+      {inLove && <div className="charm-banner love">{isActive(state, lover.id) ? "💘" : "💔"} Amoureux(se) de {lover.name}{isActive(state, lover.id) ? "" : " (éliminé(e))"}</div>}
       {charmed && <div className="charm-banner">🎵 {note} · sous le charme de la flûte</div>}
       <nav className="tabs" aria-label="Menu du joueur">
         {TABS.map(([key, label]) => (

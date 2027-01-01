@@ -1,6 +1,12 @@
 # Loup-Garou : la nuit des secrets
 
+[![CI](https://github.com/jguipi/Loup-Garou-GN/actions/workflows/ci.yml/badge.svg)](https://github.com/jguipi/Loup-Garou-GN/actions/workflows/ci.yml)
+[![Couverture](https://img.shields.io/endpoint?url=https%3A%2F%2Fjguipi.github.io%2FLoup-Garou-GN%2Fcoverage.json)](https://github.com/jguipi/Loup-Garou-GN/actions/workflows/pages.yml)
+[![Version](https://img.shields.io/github/v/release/jguipi/Loup-Garou-GN?label=version)](https://github.com/jguipi/Loup-Garou-GN/releases)
+
 Un Loup-Garou qui se joue en arrière-plan d'une soirée. Le contenu est en français.
+
+**Projet de fans, non affilié.** Ce jeu gratuit n'est lié ni à *Blood on the Clocktower* (The Pandemonium Institute) ni aux *Loups-Garous de Thiercelieux* (Asmodée / Lui-même). Ces noms appartiennent à leurs propriétaires et ne servent qu'à dire d'où viennent les idées.
 
 Un site publié sur GitHub Pages, sans serveur. Il s'ouvre sur **les règles**. L'app de jeu (React + Vite) est sous `/jeu/`, avec un gros bouton en haut de la page des règles.
 
@@ -51,6 +57,17 @@ La caméra et le PIN demandent HTTPS ou `localhost`. Pour tester sur un autre ap
 ## Déployer
 
 Le site est à `https://jguipi.github.io/Loup-Garou-GN/` (règles) et `https://jguipi.github.io/Loup-Garou-GN/jeu/` (jeu). Un push sur `main` lance `.github/workflows/pages.yml` (test, build, publication). Dans GitHub : Settings, Pages, Source : **GitHub Actions**.
+
+## Versions
+
+La version est dans `package.json` (semver). Pour publier une version, qui apparaît dans « Releases » sur la page du dépôt :
+
+```sh
+npm version minor            # ou patch / major : change package.json, crée le commit et le tag vX.Y.Z
+git push --follow-tags       # le workflow release.yml crée la release avec les notes
+```
+
+`.github/workflows/release.yml` refuse un tag qui ne correspond pas à `package.json`. Ne publie pas pendant une soirée (voir Déployer).
 
 ## Comment une partie fonctionne
 

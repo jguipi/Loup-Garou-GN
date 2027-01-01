@@ -4,6 +4,7 @@ import { describe, test, expect, afterEach, vi } from "vitest";
 import { screen, within, cleanup, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { mountView, assertAccessible } from "../testing/views.jsx";
+import { HEADING_ORDER } from "../testing/gm.jsx";
 
 vi.mock("peerjs", () => ({ default: class { on() {} destroy() {} reconnect() {} } }));
 
@@ -21,6 +22,11 @@ async function fillPlayers(user, names, roles = []) {
     if (roles[i]) await user.selectOptions(roleBox(i + 1), roles[i]);
   }
 }
+// Ouvre la fenêtre des scénarios et choisit celui-là.
+async function pickScenario(user, label) {
+  await user.click(await screen.findByRole("button", { name: /Charger un scénario/ }));
+  await user.click(await screen.findByRole("button", { name: `Choisir ${label}` }));
+}
 const VILLAGE_6 = ["Voyante", "Salvateur", "Chasseur", "Ivrogne"];
 const NAMES_6 = ["Ana", "Bob", "Cléo", "Dan", "Eve", "Fay"];
 
@@ -29,7 +35,8 @@ describe("charger un scénario", () => {
     const { user } = await mount();
     await user.type(nameBox(1), "Ana");
     await user.type(nameBox(2), "Bob");
-    await user.selectOptions(screen.getByRole("combobox", { name: /Charger un scénario/ }), "7. Huis clos (6 joueurs)");
+    await pickScenario(user, "7. Huis clos (6 joueurs)");
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(rolesShown().sort()).toEqual(["Chasseur", "Ivrogne", "Loup simple", "Loup simple", "Salvateur", "Voyante"]);
     expect(nameBox(1).value).toBe("Ana");
     expect(nameBox(2).value).toBe("Bob");
@@ -37,14 +44,59 @@ describe("charger un scénario", () => {
 
   test("mélange : deux chargements donnent au moins une fois un ordre différent", async () => {
     const { user } = await mount();
-    const select = await screen.findByRole("combobox", { name: /Charger un scénario/ });
     const orders = new Set();
     for (let k = 0; k < 8; k++) {
-      await user.selectOptions(select, "");
-      await user.selectOptions(select, "7. Huis clos (6 joueurs)");
+      await pickScenario(user, "7. Huis clos (6 joueurs)");
       orders.add(rolesShown().join(","));
     }
     expect(orders.size).toBeGreaterThan(1);
+  });
+});
+
+describe("fenêtre des scénarios", () => {
+  const open = async (user) => user.click(await screen.findByRole("button", { name: /Charger un scénario/ }));
+
+  test("montre pour chaque scénario son ambiance, ses rôles par camp, son twist et ses quêtes", async () => {
+    const { user } = await mount();
+    await open(user);
+    const card = screen.getByRole("heading", { name: "Huis clos" }).closest("article");
+    expect(within(card).getByText("Petit groupe, 60 minutes")).toBeTruthy();
+    expect(within(card).getByText("Loup simple ×2").className).toContain("wolf");
+    expect(within(card).getByText("Voyante").className).not.toContain("wolf");
+    expect(within(card).getByText(/^Quêtes :/)).toBeTruthy();
+    const solo = screen.getByRole("heading", { name: "Le village sous le charme" }).closest("article");
+    expect(within(solo).getByText("Joueur de flûte").className).toContain("solo");
+  });
+
+  test("le filtre garde seulement les scénarios de ce nombre de joueurs", async () => {
+    const { user } = await mount();
+    await open(user);
+    await user.selectOptions(screen.getByLabelText("Nombre de joueurs"), "8");
+    expect(screen.getByRole("heading", { name: "Première nuit à huit" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Huis clos" })).toBeNull();
+  });
+
+  test("Fermer et Échap referment la fenêtre sans rien charger", async () => {
+    const { user } = await mount();
+    await open(user);
+    await user.click(screen.getByRole("button", { name: "Fermer" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await open(user);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(rolesShown()).toEqual(["", "", "", "", "", ""]);
+  });
+});
+
+describe("retirer une ligne", () => {
+  test("le bouton Retirer enlève le joueur de la liste et garde les autres", async () => {
+    const { user } = await mount();
+    await fillPlayers(user, NAMES_6, ["Loup simple", "Loup simple", ...VILLAGE_6]);
+    await user.click(screen.getByRole("button", { name: "Retirer le joueur 2" }));
+    expect(screen.queryByRole("textbox", { name: "Nom du joueur 6" })).toBeNull();
+    expect(nameBox(1).value).toBe("Ana");
+    expect(nameBox(2).value).toBe("Cléo");
+    expect(roleBox(2).value).toBe("Voyante");
   });
 });
 
@@ -148,7 +200,8 @@ describe("partie sans MJ (bêta)", () => {
 });
 
 test("Setup passe la vérification d'accessibilité", async () => {
-  const { container } = await mount();
-  await screen.findByRole("combobox", { name: /Charger un scénario/ });
-  await assertAccessible(container);
+  const { container, user } = await mount();
+  await user.click(await screen.findByRole("button", { name: /Charger un scénario/ }));
+  await screen.findByRole("dialog", { name: "Choisir un scénario" });
+  await assertAccessible(container, HEADING_ORDER);
 });

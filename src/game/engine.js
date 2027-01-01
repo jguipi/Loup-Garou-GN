@@ -68,6 +68,12 @@ export function powerLeft(state, actor, power) {
   return power.quota.max + granted - mine.filter(scope).length;
 }
 
+// L'autre amoureux de ce joueur (désigné par Cupidon), ou null.
+export function loverOf(state, id) {
+  const pair = liveEvents(state).find((e) => e.data?.power === "cupidon")?.data.targets;
+  return pair?.includes(id) ? player(state, pair.find((t) => t !== id)) : null;
+}
+
 export const confessionsOf = (state, actor) => liveEvents(state).filter((e) => e.kind === "confession" && e.actor === actor);
 export function confessionsLeft(state, actor) {
   const limit = state.config.confessionLimit;
@@ -420,6 +426,14 @@ const COMMANDS = {
     if (state.players.length >= 20) fail("Maximum 20 joueurs.");
     if (state.players.some((p) => p.name.toLocaleLowerCase("fr") === clean.toLocaleLowerCase("fr"))) fail("Ce nom existe déjà.");
     return { ...state, players: [...state.players, { id: env.id(), name: clean, role, camp: defaultCamp(role), notes: "", mission: "", pin: null, noVote: false, charmed: false, fakeSymbol: false }] };
+  },
+
+  // Retire un joueur qui n'a encore rien fait (ajouté par erreur, invité qui ne vient pas).
+  // Un joueur cité dans le journal ne peut pas disparaître sans casser l'historique : on l'élimine avec −1 vie.
+  removePlayer(state, { id }) {
+    const p = needPlayer(state, id);
+    if (JSON.stringify([state.events, state.conclusion]).includes(id)) fail(`${p.name} apparaît déjà dans le journal. Pour le sortir du jeu, enlève-lui ses ${MAX_LIVES} vies.`);
+    return { ...state, players: state.players.filter((q) => q.id !== id) };
   },
 
   control(state, { patch }) {

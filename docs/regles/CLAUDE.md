@@ -25,7 +25,7 @@ npm run dev   # then open http://localhost:5173/
 - `index.html`: single-file viewer. Its "Tableau MJ" tab links to the app (`jeu/#/mj`), and the hero has a "Démarrer ou reprendre une partie" button to `jeu/`. It parses the markdown structure, not just the text. `vendor/marked.min.js` is the only dependency (kept local on purpose, the page must work offline at the party).
 - `print/joueur-de-flute.html`: standalone print template for the Joueur de flûte cards (not linked from the site).
 - The live game (`src/`) reads the role catalog from `game.md` section 3 (`parseRoles` in `src/game/rules.js`). Keep `**Nom.** description` paragraphs there. A new role also needs an entry in `ROLE_POWERS` (or the exemption list in `src/game/engine.test.js`).
-- `assets/`: reference material only (Blood on the Clocktower role sheet, werewolf role guide PDF). Not used by the page.
+- `reference/` (repo root, outside `public/`, git-ignored): third-party guides under copyright (Blood on the Clocktower role sheet, werewolf role guide PDF). Local only. Never put them in `public/`, it is published as is.
 
 ## Coupling to keep in sync
 

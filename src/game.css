@@ -94,3 +94,22 @@ body:has(.game) { background: radial-gradient(ellipse at top, #24234b, #080b1a) 
 .charm-banner { margin: 10px 0; padding: 10px 14px; border-radius: 12px; background: #3b2380; border: 2px solid #a78bfa; color: #fff; font: 700 20px Georgia, serif; text-align: center; animation: charm-pulse 2.4s ease-in-out infinite; }
 @keyframes charm-pulse { 50% { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .charm-icon, .charm-banner { animation: none; } }
+
+/* Fenêtre de choix d'un scénario. */
+.modal-back { position: fixed; inset: 0; z-index: 60; background: rgba(4, 6, 16, .8); display: flex; align-items: flex-start; justify-content: center; padding: 20px; overflow-y: auto; }
+.modal { width: min(1100px, 100%); background: var(--bg); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+.sc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; margin-top: 14px; }
+.sc-card { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 16px; border: 1px solid hsl(var(--h) 50% 40% / .5); background: linear-gradient(150deg, hsl(var(--h) 45% 22% / .55), var(--panel) 60%); }
+.sc-card h3 { font-size: 20px; margin: 0; }
+.sc-card p { margin: 0; }
+.sc-card button { margin-top: auto; align-self: flex-start; }
+.sc-num { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: hsl(var(--h) 70% 72%); }
+.sc-ambiance { font-weight: 600; }
+.sc-twist { padding: 8px 10px; border-radius: 10px; background: hsl(var(--h) 60% 50% / .14); font-size: 14px; }
+.role-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.role-chip { padding: 3px 10px; border-radius: 99px; font-size: 13px; background: rgba(89, 211, 195, .12); border: 1px solid rgba(89, 211, 195, .35); color: #d8fff9; }
+.role-chip.wolf { background: rgba(224, 82, 90, .16); border-color: rgba(224, 82, 90, .5); color: #ffd9dc; }
+.role-chip.solo { background: rgba(167, 139, 250, .16); border-color: rgba(167, 139, 250, .5); color: #e6dcff; }
+.charm-overlay.love { background: radial-gradient(ellipse at center, #8f2a5a, #2a0a1a); }
+.charm-overlay.love .charm-note { text-shadow: 0 0 30px #ff8fc0; font-size: clamp(40px, 14vw, 90px); }
+.charm-banner.love { background: #7a1f4d; border-color: #ff8fc0; }

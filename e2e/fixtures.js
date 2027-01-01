@@ -17,7 +17,8 @@ export const PIN = "1234";
 // Crée une partie de 6 joueurs (J1 à J6) avec le scénario 7, comme le MJ le ferait. Finit dans la salle de jeu.
 export async function createGame(page) {
   await page.goto("/jeu/#/nouvelle");
-  await page.getByLabel("Charger un scénario").selectOption({ label: "7. Huis clos (6 joueurs)" });
+  await page.getByRole("button", { name: "Charger un scénario…" }).click();
+  await page.getByRole("button", { name: "Choisir 7. Huis clos (6 joueurs)" }).click();
   for (let i = 1; i <= 6; i++) await page.getByLabel(`Nom du joueur ${i}`).fill(`J${i}`);
   await page.getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Encore une fois").fill(PASSWORD);

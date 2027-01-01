@@ -80,6 +80,18 @@ describe("Corrections, onglet Joueurs", () => {
     expect((await screen.findByRole("alert")).textContent).toBe("Ce nom existe déjà.");
   });
 
+  test("retirer un joueur qui n'a rien fait, après confirmation ; refus s'il a déjà voté", async () => {
+    const { user, host } = await mount();
+    await openGm(user, "Joueurs");
+    vi.stubGlobal("confirm", () => true);
+    await user.click(within(card("Fay")).getByRole("button", { name: "Retirer du jeu" }));
+    await waitFor(() => expect(screen.queryByRole("heading", { name: /^Fay/ })).toBeNull());
+    await host.dispatch({ type: "vote", actor: idOf(host, "Ana"), target: idOf(host, "Bob") });
+    await user.click(within(card("Ana")).getByRole("button", { name: "Retirer du jeu" }));
+    expect((await screen.findByRole("alert")).textContent).toMatch(/apparaît déjà dans le journal/);
+    vi.unstubAllGlobals();
+  });
+
   test("rendre une action à un joueur, sans message d'erreur", async () => {
     const { user } = await mount();
     await openGm(user, "Joueurs");

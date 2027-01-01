@@ -91,11 +91,10 @@ describe("informations et pouvoirs", () => {
     expect(lives(s, id(s, 4))).toBe(1);
   });
 
-  test("les amoureux sont prévenus et le lien joue en chaîne", () => {
+  test("le lien des amoureux joue en chaîne", () => {
     let s = game(["Loup simple", "Loup simple", "Cupidon", "Soldat", "Voyante", "Idiot"]);
     s = run(s, { type: "action", actor: id(s, 2), power: "cupidon", targets: [id(s, 3), id(s, 4)] });
     s = autoResolve(s, env);
-    expect(inbox(s, id(s, 3)).map((e) => e.detail)[0]).toMatch(/amoureux\(se\) de J4/);
     s = autoResolve(vote(vote(s, 0, 4), 1, 4), env);
     s = autoResolve(vote(vote(s, 0, 4), 1, 4), env);
     expect(lives(s, id(s, 4))).toBe(0);

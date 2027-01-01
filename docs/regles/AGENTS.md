@@ -2,7 +2,7 @@
 
 ## Structure du projet
 
-`index.html` est le visualiseur autonome. Les règles et contenus en français se trouvent dans `game.md`, `scenarios.md`, `fiche-joueur.md`, `fiche-mj.md` et `cartes.md`. Le dossier `pdf/` contient les exports imprimables de ces documents. `assets/` contient des références, et `vendor/marked.min.js` est la dépendance locale du visualiseur. Il n’y a ni outil de compilation, ni gestionnaire de paquets, ni suite de tests.
+`index.html` est le visualiseur autonome. Les règles et contenus en français se trouvent dans `game.md`, `scenarios.md`, `fiche-joueur.md`, `fiche-mj.md` et `cartes.md`. Le dossier `pdf/` contient les exports imprimables de ces documents. Les guides de tiers restent en local dans `reference/` (racine du dépôt, ignoré par Git, jamais publié), et `vendor/marked.min.js` est la dépendance locale du visualiseur. Il n’y a ni outil de compilation, ni gestionnaire de paquets, ni suite de tests.
 
 ## Développement local
 

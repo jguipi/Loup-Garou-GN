@@ -367,6 +367,25 @@ describe("addPlayer", () => {
   });
 });
 
+describe("removePlayer", () => {
+  test("retire un joueur qui n'a encore rien fait, même arrivé en retard", () => {
+    let s = run(base(), { type: "addPlayer", name: "Zoé", role: "Saint" });
+    s = run(s, { type: "removePlayer", id: s.players.at(-1).id });
+    assert.strictEqual(s.players.length, 6);
+    assert.ok(!s.players.some((p) => p.name === "Zoé"));
+  });
+
+  test("refus : joueur inconnu, ou déjà cité dans le journal (acteur, cible, liste d'un pouvoir)", () => {
+    const s = base();
+    refused(s, { type: "removePlayer", id: "nope" }, /Joueur introuvable\./);
+    const [a, b, c] = s.players.map((p) => p.id);
+    refused(run(s, { type: "vote", actor: a, target: b }), { type: "removePlayer", id: a }, /apparaît déjà dans le journal/);
+    refused(run(s, { type: "vote", actor: a, target: b }), { type: "removePlayer", id: b }, /apparaît déjà dans le journal/);
+    const loves = run(s, { type: "action", actor: s.players[3].id, power: "cupidon", targets: [a, c] });
+    refused(loves, { type: "removePlayer", id: c }, /enlève-lui ses 2 vies/);
+  });
+});
+
 describe("action en plus", () => {
   test("donne une charge de plus, annulable, joueur inconnu refusé", () => {
     let s = base();

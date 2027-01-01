@@ -13,6 +13,7 @@ export default function Recorder({ name, maxSeconds = 30, onSave, onSaved, saveL
   const compositionRef = useRef(null);
   const meterFillRef = useRef(null);
   const stopOnceRef = useRef(false);
+  const mountedRef = useRef(true);
   const [stage, setStage] = useState("ready"); // ready | camera | recording | review
   const [cameraReady, setCameraReady] = useState(false);
   const [micLabel, setMicLabel] = useState("");
@@ -24,8 +25,12 @@ export default function Recorder({ name, maxSeconds = 30, onSave, onSaved, saveL
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    mountedRef.current = true;
     openCamera();
     return () => {
+      mountedRef.current = false; // une caméra qui s'ouvre encore sera coupée à son arrivée (voir openCamera)
+      const recorder = recorderRef.current;
+      if (recorder?.state === "recording") { recorder.ondataavailable = null; recorder.onstop = null; recorder.stop(); }
       streamRef.current?.getTracks().forEach((track) => track.stop());
       compositionRef.current?.stop();
     };
@@ -87,6 +92,7 @@ export default function Recorder({ name, maxSeconds = 30, onSave, onSaved, saveL
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: { facingMode: "user" } });
       await useComputerMicrophone(stream);
+      if (!mountedRef.current) { stream.getTracks().forEach((track) => track.stop()); return; }
       streamRef.current = stream;
       setCameraReady(true);
       setStage("camera");

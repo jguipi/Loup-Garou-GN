@@ -126,10 +126,6 @@ export function autoResolve(state, env = defaultEnv) {
     }
     tell(event.actor, blocked.has(event.actor) ? "Ton pouvoir a été bloqué cette manche : pas de réponse." : text, event.id);
   }
-  for (const c of liveEvents(s).filter((e) => e.data?.power === "cupidon")) {
-    const [a, b] = c.data.targets;
-    for (const [me, other] of [[a, b], [b, a]]) if (!inbox(s, me).some((e) => e.data?.re === `cupidon-${c.id}`)) tell(me, `Tu es amoureux(se) de ${player(s, other).name}. Si l'un de vous perd sa dernière vie, l'autre perd 1 vie.`, `cupidon-${c.id}`);
-  }
   const dead = s.players.filter((p) => lives(s, p.id) === 0 && before.get(p.id) > 0);
   for (const g of s.players.filter((p) => p.role === "Fossoyeur" && isActive(s, p.id)))
     for (const d of dead) tell(g.id, `${d.name} vient d'être éliminé(e). Son rôle : ${d.role}.`, `fossoyeur-${phase}-${d.id}`);

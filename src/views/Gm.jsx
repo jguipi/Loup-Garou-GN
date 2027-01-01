@@ -208,6 +208,7 @@ function Players({ store, state }) {
               <input placeholder="Message privé (enveloppe, info)" value={msgFor[p.id] || ""} onChange={(e) => setMsgFor({ ...msgFor, [p.id]: e.target.value })} />
               <button className="tiny" disabled={!(msgFor[p.id] || "").trim()} onClick={async () => { if (await run({ type: "answer", target: p.id, text: msgFor[p.id] })) setMsgFor({ ...msgFor, [p.id]: "" }); }}>Envoyer</button>
             </div>
+            <button className="tiny secondary" onClick={() => window.confirm(`Retirer ${p.name} de la partie ?`) && run({ type: "removePlayer", id: p.id })}>Retirer du jeu</button>
             <button className="tiny" disabled={!!vif(state).holder || !isActive(state, p.id)} onClick={() => run({ type: "awardVif", id: p.id })}>🏅 Vif d'or trouvé</button>
             {powersOf(p.role).length > 0 && (
               <div className="row"><small className="muted">Rendre une action :</small>{powersOf(p.role).map((pw) => <button key={pw.key} className="tiny secondary" onClick={() => run({ type: "grant", actor: p.id, power: pw.key })}>{pw.key} +1</button>)}</div>

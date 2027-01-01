@@ -10,3 +10,6 @@ playwright-report/
 # local, jamais committer (tickets, worktrees des agents)
 .scratch/
 .claude/
+
+# références externes sous copyright (guides de tiers), gardées en local, jamais publiées
+reference/

@@ -99,14 +99,28 @@ const expandRoles = (text) => text.replace(/\.$/, "").split(", ").flatMap((item)
   return Array(Number(count)).fill(role);
 });
 
+// Chaque entrée : une partie jouable (roles, groups par camp) et ce qu'il faut pour la choisir (nom, ambiance, twist, quêtes).
 export function parseScenarios(md) {
+  const plain = (text) => text.replace(/[*`]/g, ""); // le texte vient du markdown des règles
+  const ambiance = Object.fromEntries([...md.matchAll(/^\| (\d+) \| [^|]+\| [^|]+\| ([^|]+) \|$/gm)].map((m) => [m[1], plain(m[2].trim())]));
   const list = [];
   for (const part of md.split(/^## Scénario /m).slice(1)) {
     const head = part.match(/^(\d+) : (.+?) \(/);
     if (!head) continue;
-    const roles = [...part.matchAll(/^\*\*(?:Loups|Village|Rôles? solitaires?) \(\d+\) :\*\* (.+)$/gm)].flatMap((m) => expandRoles(m[1]));
+    const groups = [...part.matchAll(/^\*\*(Loups|Village|Rôles? solitaires?) \(\d+\) :\*\* (.+)$/gm)]
+      .map((m) => ({ kind: m[1] === "Loups" ? "wolf" : m[1] === "Village" ? "village" : "solo", roles: expandRoles(m[2]) }));
     const extra = part.match(/^\*\*Pour \d+ joueurs :\*\* ajouter (?:le |la |l'|les )?([^.\n]+)\./m);
-    for (const r of extra ? [roles, [...roles, extra[1]]] : [roles]) list.push({ label: `${head[1]}. ${head[2]} (${r.length} joueurs)`, roles: r });
+    const twist = part.match(/^\*\*Twist(?:, (.+?))? :\*\* (.+)$/m);
+    const info = {
+      num: head[1], name: head[2], ambiance: ambiance[head[1]] || "",
+      who: plain(part.match(/^\*\*Pour qui :\*\* (.+)$/m)?.[1] || ""),
+      twist: twist ? { title: plain(twist[1] || ""), text: plain(twist[2]) } : null,
+      quests: part.match(/^\*\*Quêtes? :\*\* (.+?)\.?$/m)?.[1].split(", ") || [],
+    };
+    for (const g of extra ? [groups, groups.map((x) => (x.kind === "village" ? { ...x, roles: [...x.roles, extra[1]] } : x))] : [groups]) {
+      const roles = g.flatMap((x) => x.roles);
+      list.push({ label: `${head[1]}. ${head[2]} (${roles.length} joueurs)`, roles, groups: g, ...info });
+    }
   }
   return list;
 }

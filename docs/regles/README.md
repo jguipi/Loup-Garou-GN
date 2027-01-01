@@ -42,7 +42,7 @@ Ils font partie de l'app React à la racine du dépôt. Voir le `README.md` prin
 | `vendor/marked.min.js` | Parseur Markdown local utilisé par le site. |
 | `pdf/` | Exports imprimables. |
 | `print/joueur-de-flute.html` | Modèle d'impression autonome des cartes du Joueur de flûte. |
-| `assets/` | Références externes, non utilisées par le site. |
+| `reference/` (racine du dépôt, hors de `public/`) | Guides de tiers sous copyright, gardés en local et ignorés par Git. Jamais publiés. |
 
 Les PDF du dossier `pdf/` (`fiche-joueur`, `fiche-mj`, `cartes`, `guide-personnages`, `kit-de-partie-6-joueurs`) sont des exports. Ils ne se mettent pas à jour avec les fichiers Markdown. Réexporte-les après toute modification destinée à l'impression.
 
