@@ -11,6 +11,9 @@ concurrency:
 jobs:
   tests:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,10 +21,29 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
+      # Mêmes seuils qu'en local, plus le JSON des tests et de la couverture pour le rapport.
+      - run: npm test -- --reporter=default --reporter=json --outputFile.json=coverage/tests.json --coverage.reporter=text --coverage.reporter=json-summary
       - run: npm run build
+      - name: Rapport de tests et de couverture
+        if: always()
+        continue-on-error: true
+        run: node scripts/ci-report.mjs | tee coverage/report.md >> "$GITHUB_STEP_SUMMARY"
+      # Commentaire unique (repéré par son marqueur), mis à jour à chaque push. Pas pour les forks (jeton en lecture seule).
+      - name: Commentaire de PR
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          api=repos/${{ github.repository }}/issues
+          id=$(gh api --paginate "$api/$PR/comments" --jq '.[] | select(.body | startswith("<!-- ci-report -->")) | .id' | sed -n 1p)
+          if [ -n "$id" ]; then gh api -X PATCH "$api/comments/$id" -F body=@coverage/report.md
+          else gh api -X POST "$api/$PR/comments" -F body=@coverage/report.md; fi
   e2e:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
