@@ -19,6 +19,8 @@ export function narrate(e) {
     case "vif": return e.detail;
     case "bell": return e.detail;
     case "answer": return `Le MJ répond à ${t} : ${e.detail}`;
+    case "grant": return `${t} reçoit une action en plus : ${e.data?.power}`;
+    case "void": return `Le MJ annule : ${e.detail}`;
     case "note": return `Note du MJ : ${e.detail}`;
     default: return `${KINDS[e.kind] || e.kind} : ${e.detail}`;
   }
