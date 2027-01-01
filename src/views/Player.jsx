@@ -3,7 +3,7 @@ import { useSession } from "../session.jsx";
 import {
   availablePowers, ballotsLeft, confessionsLeft, inbox, isActive, isWolf, liveEvents, player, vif,
 } from "../game/engine.js";
-import { PHASES, VIF_BONUSES, shownRole } from "../game/rules.js";
+import { PHASES, SOLO_ROLES, VIF_BONUSES, shownRole } from "../game/rules.js";
 import { Hearts, Msg, useAction } from "./shared.jsx";
 import Recorder from "../confessional/Recorder.jsx";
 import { saveClip } from "../confessional/lib/recordingsApi.js";
@@ -69,7 +69,8 @@ export default function PlayerScreen({ store, state, id, onExit }) {
 function Card({ state, me, roles }) {
   const shown = shownRole(me.role);
   const info = roles[shown === "Maçon" ? "Maçons" : shown];
-  const wolf = isWolf(state, me.id);
+  const dormant = me.role === "Loup dormant"; // il se croit Voyante : ni camp ni symbole affichés
+  const wolf = isWolf(state, me.id) && !dormant;
   const [open, setOpen] = useState(false); // le rôle reste caché tant que le joueur ne le découvre pas
   if (!open) return <div className="card"><p>Personne ne doit regarder ton écran.</p><button onClick={() => setOpen(true)}>👁 Découvrir mon rôle</button></div>;
   return (
@@ -77,7 +78,7 @@ function Card({ state, me, roles }) {
       <p className="eyebrow">TON RÔLE SECRET</p>
       <h2>{shown}</h2>
       <p>{info?.text || "Demande les détails au MJ."}</p>
-      <p>Ton camp : <strong>{wolf ? "Loups 🐺" : "Village"}</strong>{me.role === "Joueur de flûte" ? " (rôle solitaire)" : ""}</p>
+      <p>Ton camp : <strong>{wolf ? "Loups 🐺" : SOLO_ROLES.includes(me.role) ? "Solitaire" : "Village"}</strong></p>
       {(wolf || me.fakeSymbol) && state.config.symbol && <p className="symbol">Symbole de meute : <strong>{state.config.symbol}</strong></p>}
       {me.mission && <p>Ta mission secrète : {me.mission}</p>}
       {vif(state).holder === me.id && <p className="symbol">🏅 Tu as trouvé le Vif d'or. {vif(state).used ? "Tu l'as déjà utilisé." : "Utilise-le quand tu veux, dans l'onglet Mon pouvoir."}</p>}
@@ -115,7 +116,7 @@ function Powers({ state, me, run }) {
     <div>
       {hasVif && <VifForm state={state} me={me} run={run} />}
       {list.map((power) => <PowerForm key={power.key} power={power} state={state} me={me} run={run} />)}
-      {wolf && state.phase === "1" && !state.control.resolving && <PackPaper state={state} me={me} run={run} />}
+      {wolf && me.role !== "Loup dormant" && state.phase === "1" && !state.control.resolving && <PackPaper state={state} me={me} run={run} />}
     </div>
   );
 }

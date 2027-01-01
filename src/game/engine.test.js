@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { apply, newState, lives, tally, ballotsLeft, availablePowers, suggestInvestigation, resolveView, winHint, vif, publicView, GameError } from "./engine.js";
+import { apply, newState, soloHints, lives, tally, ballotsLeft, availablePowers, suggestInvestigation, resolveView, winHint, vif, publicView, GameError } from "./engine.js";
 import { montageManifest } from "./montage.js";
 import { recapFile } from "./recap.js";
-import { ROLE_POWERS, parseRoles, parseScenarios, roleKey, wolfCount, defaultCamp } from "./rules.js";
+import { ROLE_POWERS, SOLO_ROLES, parseRoles, parseScenarios, roleKey, wolfCount, defaultCamp } from "./rules.js";
 import { readFileSync } from "node:fs";
 
 let n = 0;
@@ -19,8 +19,8 @@ function game() {
 test("chaque rôle du catalogue a une entrée, sinon il n'a volontairement aucune action", () => {
   const md = readFileSync(new URL("../../public/game.md", import.meta.url), "utf8");
   const roles = Object.keys(parseRoles(md));
-  assert.equal(roles.length, 30);
-  const noAction = ["Lavandière", "Détective", "Empathe", "Fossoyeur", "Montreur d'ours", "Soldat", "Maire", "Idiot", "Maçons", "Reclus", "Saint"];
+  assert.equal(roles.length, 35);
+  const noAction = ["Lavandière", "Détective", "Empathe", "Fossoyeur", "Montreur d'ours", "Soldat", "Maire", "Idiot", "Maçons", "Reclus", "Saint", "Bouffon"];
   for (const r of roles) assert.ok(ROLE_POWERS[r] || noAction.includes(r), r);
 });
 
@@ -148,9 +148,32 @@ test("scénarios : chaque rôle existe au catalogue, les loups suivent le tablea
   const read = (f) => readFileSync(new URL("../../public/" + f, import.meta.url), "utf8");
   const catalog = parseRoles(read("game.md"));
   const list = parseScenarios(read("scenarios.md"));
-  assert.equal(list.length, 18);
+  const sizes = [...read("scenarios.md").matchAll(/^## Scénario \d+ : .+? \((\d+)(?: à (\d+))? joueurs\)/gm)].flatMap((m) => (m[2] ? [+m[1], +m[2]] : [+m[1]]));
+  assert.deepEqual(list.map((s) => s.roles.length), sizes);
   for (const { label, roles } of list) {
     for (const r of roles) assert.ok(catalog[roleKey(r)], `${label} : ${r}`);
-    assert.equal(roles.filter((r) => defaultCamp(r) === "wolf").length, wolfCount(roles.length), label);
+    const wolves = roles.filter((r) => defaultCamp(r) === "wolf").length;
+    assert.ok(wolves === wolfCount(roles.length) || (wolves === 0 && roles.some((r) => SOLO_ROLES.includes(r))), label);
   }
+});
+
+test("rôles solitaires : Bouffon voté, Embrasement, partie sans loup", () => {
+  const roles = ["Bouffon", "Pyromane", "Tueur masqué", "Voyante", "Salvateur", "Soldat", "Chasseur"];
+  let s = newState({ code: "ABCD", gm: {}, bells: [], players: roles.map((r, i) => ({ name: "J" + i, role: r })) }, env);
+  const [bouffon, pyro, tueur, v1, v2, v3] = s.players;
+  assert.equal(winHint(s), "");
+  // le Bouffon perd sa dernière vie par le vote
+  s = run(s, { type: "record", kind: "loss", target: bouffon.id, cause: "vote" });
+  s = run({ ...s, phase: "2" }, { type: "record", kind: "loss", target: bouffon.id, cause: "vote" });
+  assert.match(soloHints(s).join(), /Bouffon/);
+  // Embrasement : pas avant la manche 2, puis une liste de pertes à appliquer
+  const fire = { ...s, phase: "1" };
+  assert.throws(() => run(fire, { type: "action", actor: pyro.id, power: "embrasement" }), /manche 2/);
+  s = { ...s, phase: "2" };
+  s = run(s, { type: "action", actor: pyro.id, power: "marque", targets: [v1.id, v2.id] });
+  s = run(s, { type: "action", actor: pyro.id, power: "embrasement" });
+  assert.equal(resolveView(s).chain.filter((c) => /Embrasement/.test(c.text)).length, 2);
+  // le Tueur et le Pyromane éliminés : victoire du village sans loup
+  for (const p of [tueur, pyro]) for (let i = 0; i < 2; i++) s = run({ ...s, phase: String(3 + i) }, { type: "record", kind: "loss", target: p.id });
+  assert.match(winHint(s), /victoire du village/);
 });

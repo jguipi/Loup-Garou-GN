@@ -8,7 +8,7 @@ La soirée continue normalement. Mange, discute, circule. Le jeu se passe autour
 - **Tout le monde a un rôle** avec un pouvoir ou un piège. Aucun rôle vide.
 - **Le village gagne** s'il élimine tous les loups.
 - **Les loups gagnent** s'ils sont aussi nombreux que les autres, ou plus.
-- Un rôle solitaire peut avoir une condition de victoire différente et gagner seul.
+- Un rôle solitaire a sa propre condition de victoire. Elle s'ajoute à celle d'un camp.
 - **3 manches.** À chaque cloche : résultats, puis une quête pour tout le monde. À moins de 7 joueurs : une seule quête dans la partie.
 - **Téléphones rangés.** Tout se fait sur l'écran de la salle de jeu.
 
@@ -96,6 +96,7 @@ Seuls certains de ces rôles sont en jeu. Le MJ choisit selon le nombre de joueu
 ### Loups
 
 - **Loup simple :** 3 cartes Attaque pour la partie.
+- **Loup dormant :** il se croit Voyante. Le MJ le réveille plus tard.
 - **Loup blanc :** loup solitaire. Gagne seul s'il est le dernier loup.
 - **Infect Père des Loups :** une fois, transforme une cible en loup.
 - **Loup empoisonneur :** bloque le pouvoir d'un joueur pour une manche.
@@ -103,3 +104,7 @@ Seuls certains de ces rôles sont en jeu. Le MJ choisit selon le nombre de joueu
 ### Solitaire
 
 - **Joueur de flûte :** charme jusqu'à 2 joueurs actifs par manche. Il gagne seul si tous les autres joueurs actifs sont charmés.
+- **Bouffon :** paraît LOUP. Il gagne seul si le village l'élimine par un vote.
+- **Pyromane :** marque 2 joueurs par manche, puis une fois lance l'Embrasement : les marqués perdent 1 vie. Il gagne seul si 3 joueurs sont éliminés ainsi.
+- **Tueur masqué :** 4 cartes Attaque, sans meute. Il gagne seul s'il fait perdre 3 vies et reste actif à la fin.
+- **Prophète :** nomme en secret qui perdra une vie par le vote. Il gagne seul s'il a raison 2 fois.

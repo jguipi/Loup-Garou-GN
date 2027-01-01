@@ -1,6 +1,6 @@
 // Récap de fin de partie à donner à une IA (repris de l'ancien tableau MJ, adapté au nouveau journal).
 import { KINDS, PHASES, RESULTS } from "./rules.js";
-import { liveEvents, lives, tally } from "./engine.js";
+import { liveEvents, lives, soloNames, tally } from "./engine.js";
 import { clock, minutesSince, narrate } from "./narrate.js";
 
 // Moments marquants détectés automatiquement. L'IA choisit parmi eux, le MJ peut en ajouter dans les notes.
@@ -88,7 +88,7 @@ export function recapFile(state) {
   });
   const data = {
     game: "Loup-Garou : la nuit des secrets", exportedAt: new Date().toISOString(),
-    result: RESULTS[state.conclusion.winner], finalNotes: state.conclusion.notes, phaseAtExport: PHASES[state.phase],
+    result: RESULTS[state.conclusion.winner], soloWinners: soloNames(state), finalNotes: state.conclusion.notes, phaseAtExport: PHASES[state.phase],
     players, phases,
     highlights: highlights(state, events),
     playerStories: playerStories(state, events),

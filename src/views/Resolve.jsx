@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { isActive, liveEvents, player, resolveView, suggestInvestigation, winHint } from "../game/engine.js";
+import { isActive, liveEvents, player, resolveView, soloHints, suggestInvestigation, winHint } from "../game/engine.js";
 import { PHASES } from "../game/rules.js";
 import { downloadBackup } from "../game/backup.js";
 import { Msg, useAction } from "./shared.jsx";
@@ -13,9 +13,10 @@ export default function Resolve({ store, state }) {
   const [run, message] = useAction(store);
   const view = resolveView(state, phase);
   const hint = winHint(state);
+  const solo = soloHints(state);
   const next = String(Number(state.phase) + 1);
   const Void = ({ e }) => <button className="tiny secondary" onClick={() => run({ type: "void", ref: e.id })}>Annuler</button>;
-  const Life = ({ target, label = "Perd 1 vie", cause }) => <button className="tiny" disabled={!isActive(state, target)} onClick={() => run({ type: "record", kind: "loss", target, cause, detail: label === "Perd 1 vie" ? "" : label })}>{label}</button>;
+  const Life = ({ target, label = "Perd 1 vie", cause, by }) => <button className="tiny" disabled={!isActive(state, target)} onClick={() => run({ type: "record", kind: "loss", target, cause, by, detail: label === "Perd 1 vie" ? "" : label })}>{label}</button>;
   const Avoid = ({ target }) => <button className="tiny secondary" onClick={() => { const why = window.prompt("Pourquoi la perte de vie est évitée ?"); if (why) run({ type: "record", kind: "avoided", target, detail: why }); }}>Évitée…</button>;
   const top = view.votes[0], tie = view.votes[1] && view.votes[1][1] === top?.[1];
 
@@ -28,6 +29,7 @@ export default function Resolve({ store, state }) {
       </div>
       <Msg message={message} />
       {hint && <p className="warn">Indice de fin : {hint} (à confirmer par le MJ)</p>}
+      {solo.map((s) => <p className="warn" key={s}>Victoire solitaire : {s} (à cocher dans l'onglet Fin)</p>)}
 
       <Step n="1" title="Protections">
         {view.protections.map((e) => <li key={e.id}>{pow(state, e)} <Void e={e} /></li>)}
@@ -37,7 +39,7 @@ export default function Resolve({ store, state }) {
         {view.blocks.map((e) => <li key={e.id}>{pow(state, e)} <Void e={e} /></li>)}
       </Step>
       <Step n="3" title="Attaques des loups">
-        {view.attacks.map((e) => <li key={e.id}>{e.actorName} → <strong>{e.targetName}</strong> <Life target={e.target} /> <Avoid target={e.target} /> <Void e={e} /></li>)}
+        {view.attacks.map((e) => <li key={e.id}>{e.actorName} → <strong>{e.targetName}</strong> <Life target={e.target} cause="attack" by={e.actor} /> <Avoid target={e.target} /> <Void e={e} /></li>)}
         {view.papers.map((e) => <li key={e.id} className="muted">Papier de meute de {e.actorName} : {e.data.found.map((t) => name(state, t)).join(", ") || "personne"}</li>)}
       </Step>
       <Step n="4" title="Pouvoirs d'action">
@@ -59,8 +61,8 @@ export default function Resolve({ store, state }) {
       </Step>
       <Step n="5" title="Vote du village">
         {view.votes.length === 0 && <li className="muted">Aucun vote.</li>}
-        {view.votes.map(([id, n], i) => <li key={id}>{name(state, id)} : <strong>{n}</strong> bulletin{n > 1 ? "s" : ""} {i === 0 && !tie && <><Life target={id} label="Le plus voté perd 1 vie" /> <Avoid target={id} /></>}</li>)}
-        {tie && <li className="warn">Égalité : le Maire départage, sinon personne ne perd de vie.{view.votes.filter(([, n]) => n === top[1]).map(([id]) => <Life key={id} target={id} label={`${name(state, id)} perd 1 vie`} />)}</li>}
+        {view.votes.map(([id, n], i) => <li key={id}>{name(state, id)} : <strong>{n}</strong> bulletin{n > 1 ? "s" : ""} {i === 0 && !tie && <><Life target={id} cause="vote" label="Le plus voté perd 1 vie" /> <Avoid target={id} /></>}</li>)}
+        {tie && <li className="warn">Égalité : le Maire départage, sinon personne ne perd de vie.{view.votes.filter(([, n]) => n === top[1]).map(([id]) => <Life key={id} target={id} cause="vote" label={`${name(state, id)} perd 1 vie`} />)}</li>}
         <li className="muted">Idiot : un vote ne lui retire pas de vie. Double voix, Veto et Corbeau : ajuste avec des bulletins ou une note.</li>
       </Step>
       <Step n="6" title="Effets en chaîne">

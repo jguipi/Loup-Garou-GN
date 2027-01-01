@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { go, useSession } from "../session.jsx";
 import { newState, GameError } from "../game/engine.js";
 import { hashSecret } from "../game/crypto.js";
-import { DEFAULT_TIMES, defaultCamp, wolfCount } from "../game/rules.js";
+import { DEFAULT_TIMES, SOLO_ROLES, defaultCamp, wolfCount } from "../game/rules.js";
 
 const LABELS = [
   "Intervention 1 : le jeu commence",
@@ -34,7 +34,7 @@ export default function Setup() {
   const filled = players.filter((p) => p.name.trim());
   const wolves = filled.filter((p) => defaultCamp(p.role) === "wolf").length;
   const warnings = [];
-  if (filled.length && wolves !== wolfCount(filled.length)) warnings.push(`Pour ${filled.length} joueurs, les règles prévoient ${wolfCount(filled.length)} loups (tu en as ${wolves}).`);
+  if (filled.length && wolves !== wolfCount(filled.length) && !(wolves === 0 && filled.some((p) => SOLO_ROLES.includes(p.role)))) warnings.push(`Pour ${filled.length} joueurs, les règles prévoient ${wolfCount(filled.length)} loups (tu en as ${wolves}). Sans loup, il faut au moins un rôle solitaire.`);
   if (filled.length <= 6 && filled.some((p) => ["Maçon", "Chien-loup", "Infect Père des Loups"].includes(p.role))) warnings.push("À 6 joueurs, pas de Maçons, de Chien-loup ni d'Infect Père des Loups.");
 
   const set = (i, patch) => setPlayers((list) => list.map((p, j) => (j === i ? { ...p, ...patch } : p)));

@@ -6,7 +6,7 @@ import { verifySecret } from "../game/crypto.js";
 import {
   confessionsOf, isActive, liveEvents, lives, nextBell, rumors, vif, voters,
 } from "../game/engine.js";
-import { KINDS, PHASES, RESULTS, powersOf } from "../game/rules.js";
+import { KINDS, PHASES, RESULTS, SOLO_ROLES, powersOf } from "../game/rules.js";
 import { recapFile } from "../game/recap.js";
 import { downloadBackup, downloadFile } from "../game/backup.js";
 import { getClipFile, listClips } from "../confessional/lib/recordingsApi.js";
@@ -257,6 +257,7 @@ function End({ store, state, remote }) {
   const [run, message] = useAction(store);
   const [winner, setWinner] = useState(state.conclusion.winner);
   const [notes, setNotes] = useState(state.conclusion.notes);
+  const [solos, setSolos] = useState(state.conclusion.solos || []);
   const [busy, setBusy] = useState(false);
   const [lastExport, setLastExport] = useState(null);
   const [clipList, setClipList] = useState([]);
@@ -269,11 +270,11 @@ function End({ store, state, remote }) {
     try {
       const clips = await listClips();
       const hydrated = await Promise.all(clips.map(async (clip) => ({ ...clip, file: await getClipFile(clip) })));
-      const manifest = montageManifest({ ...state, conclusion: { winner, notes } }, clips);
+      const manifest = montageManifest({ ...state, conclusion: { winner, notes, solos } }, clips);
       const extra = [
         { path: "manifest.json", file: new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" }) },
         { path: "LISEZMOI-montage.md", file: new Blob([montageReadme(manifest)], { type: "text/markdown" }) },
-        { path: "recap-ia.md", file: new Blob([recapFile({ ...state, conclusion: { winner, notes } })], { type: "text/markdown" }) },
+        { path: "recap-ia.md", file: new Blob([recapFile({ ...state, conclusion: { winner, notes, solos } })], { type: "text/markdown" }) },
       ];
       downloadFile(await createClipsArchive([...extra, ...hydrated]), "application/zip", `confessions-${date}.zip`);
       await recordExport(clips);
@@ -285,11 +286,20 @@ function End({ store, state, remote }) {
       <section className="panel">
         <h2>Fin de partie : le récap pour l'IA</h2>
         <div className="fields">
-          <label>Résultat annoncé par le MJ<select value={winner} onChange={(e) => { setWinner(e.target.value); run({ type: "conclude", winner: e.target.value, notes }); }}>
+          <label>Résultat annoncé par le MJ<select value={winner} onChange={(e) => { setWinner(e.target.value); run({ type: "conclude", winner: e.target.value, notes, solos }); }}>
             <option value="">Choisir le résultat</option>{Object.entries(RESULTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-          <label>Derniers faits marquants<textarea rows={2} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => run({ type: "conclude", winner, notes })} /></label>
+          <fieldset><legend>Victoires solitaires (elles s'ajoutent au résultat)</legend>
+            {state.players.filter((p) => SOLO_ROLES.includes(p.role)).map((p) => (
+              <label className="inline" key={p.id}><input type="checkbox" checked={solos.includes(p.id)} onChange={(e) => {
+                const next = e.target.checked ? [...solos, p.id] : solos.filter((x) => x !== p.id);
+                setSolos(next); run({ type: "conclude", winner, notes, solos: next });
+              }} />{p.name} ({p.role})</label>
+            ))}
+            {!state.players.some((p) => SOLO_ROLES.includes(p.role)) && <span className="muted">Aucun rôle solitaire dans cette partie.</span>}
+          </fieldset>
+          <label>Derniers faits marquants<textarea rows={2} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => run({ type: "conclude", winner, notes, solos })} /></label>
         </div>
-        <button onClick={() => downloadFile(recapFile({ ...state, conclusion: { winner, notes } }), "text/markdown;charset=utf-8", `recap-ia-${date}.md`)}>Créer le fichier récap pour l'IA (.md)</button>
+        <button onClick={() => downloadFile(recapFile({ ...state, conclusion: { winner, notes, solos } }), "text/markdown;charset=utf-8", `recap-ia-${date}.md`)}>Créer le fichier récap pour l'IA (.md)</button>
         <p className="muted">Après la révélation des rôles, donne ce fichier à ton IA. Il contient les secrets. Rien n'est envoyé automatiquement.</p>
       </section>
       <section className="panel">

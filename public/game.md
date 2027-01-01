@@ -149,9 +149,19 @@ Ces rôles sont du village, mais ils embrouillent tout le monde, eux compris.
 
 **Joueur de flûte.** Il ne fait partie ni du village ni des loups. Une fois par manche, il nomme jusqu'à deux autres joueurs actifs qui ne sont pas encore charmés. Le maître du jeu leur remet discrètement un signe de charme. Le charme persiste tant que le joueur reste actif. Le Joueur de flûte gagne seul si, après une résolution, tous les autres joueurs actifs sont charmés. Les charmés ne connaissent pas l'identité du Joueur de flûte. Les fantômes ne peuvent pas être charmés.
 
+**Bouffon.** Il ne fait partie ni du village ni des loups. Il veut que le village l'élimine. La Voyante le voit LOUP, comme le Reclus. Il gagne seul si sa dernière vie est perdue à cause du vote du village. Il continue ensuite comme fantôme.
+
+**Pyromane.** Il ne fait partie ni du village ni des loups. Chaque manche, il marque 2 autres joueurs actifs. Le maître du jeu les note et ne les annonce jamais. Une fois par partie, à partir de la manche 2, il lance l'Embrasement : chaque joueur marqué encore actif perd 1 vie, même s'il en a déjà perdu une dans la manche. La protection du Salvateur vaut aussi contre l'Embrasement. Il gagne seul si l'Embrasement élimine au moins 3 joueurs. Les vies sont publiques : il doit marquer les joueurs déjà blessés.
+
+**Tueur masqué.** Il ne fait partie ni du village ni des loups et ne connaît personne. Il a 4 cartes Attaque pour la partie. La Voyante le voit PAS LOUP. Il gagne seul s'il a fait perdre au moins 3 vies avec ses attaques et s'il est encore actif au conseil final.
+
+**Prophète.** Il ne fait partie ni du village ni des loups. À chaque manche, il nomme en secret le joueur qui va perdre une vie par le vote du village. Il vote comme les autres. Il gagne seul s'il a eu raison 2 fois dans la partie.
+
 ### Rôles de loups
 
 **Loup simple.** Trois cartes Attaque pour toute la partie.
+
+**Loup dormant.** Il reçoit une carte de Voyante et se croit Voyante. En vrai, il est loup : il compte comme loup pour la victoire des loups et la Voyante le voit LOUP. Il n'a ni symbole ni carte Attaque. Quand le scénario le prévoit, le maître du jeu le réveille : il passe en Loup simple (enveloppe discrète, symbole, 3 cartes Attaque). Ses enquêtes reçoivent des réponses au hasard, comme l'Ivrogne.
 
 **Loup blanc.** Il compte comme loup pour la victoire des loups. Toutes les 2 manches, il peut viser un autre loup avec une carte Attaque. Objectif secret : être le dernier loup actif à la fin. Dans ce cas, il gagne seul.
 
@@ -247,6 +257,10 @@ Lorsqu'un joueur perd une vie, le maître du jeu peut lui remettre une petite ca
 **Loup blanc :** s'il est le dernier loup actif à la fin de la partie, il gagne seul. Sinon, il gagne avec les loups.
 
 **Joueur de flûte :** il gagne seul dès que tous les autres joueurs actifs sont charmés. Le maître du jeu vérifie cette condition après les effets en chaîne de chaque résolution, avant les victoires du village ou des loups. Si le Joueur de flûte est éliminé avant, il ne peut plus gagner.
+
+**Rôles solitaires :** la victoire d'un rôle solitaire s'ajoute à celle d'un camp. Bouffon, Pyromane, Tueur masqué et Prophète peuvent donc gagner en même temps que le village ou les loups. Le Joueur de flûte garde sa règle : il gagne avant les autres camps.
+
+**Partie sans loup :** aucun loup n'est en jeu. Le village gagne quand le Tueur masqué et le Pyromane sont tous éliminés. S'il n'y a ni l'un ni l'autre, le village gagne s'il a éliminé par le vote 2 innocents ou moins (le Bouffon ne compte pas). Sans gagnant après le conseil final, le village gagne si plus de la moitié des joueurs sont encore actifs. Sinon, aucun camp ne gagne.
 
 **Si la partie arrive au bout des 3 manches et du conseil final sans gagnant :** le maître du jeu compte les vies perdues par les loups. Si les loups ont perdu plus de la moitié de leurs vies de départ, le village gagne. Sinon, les loups gagnent.
 
