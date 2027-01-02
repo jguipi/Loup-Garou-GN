@@ -6,6 +6,7 @@ import { run, who, mkGame } from "../testing/engine.js";
 
 const game = () => mkGame(["Voyante", "Salvateur", "Reclus", "Bouffon", "Loup simple", "Loup simple"], {
   bells: [{ id: "b1", label: "Intervention 1", at: "20:30" }, { id: "b2", label: "Intervention 2", at: "20:45" }],
+  quests: [{ name: "Beer pong", kind: "duel de champions", duration: "5 minutes", howNoGm: "Formez 2 équipes." }],
 });
 // Le JSON du récap est dans le bloc clôturé après « Données de la partie ».
 const data = (md) => JSON.parse(md.split("## Données de la partie")[1].replace(/^\s*`{3,}json\n/, "").replace(/\n`{3,}\s*$/, ""));
@@ -28,6 +29,7 @@ function fullGame() {
   s = run(s, { type: "answer", target: voy.id, text: "Enquête sur J1 : PAS LOUP" });
   s = run(s, { type: "awardVif", id: b.id });
   s = run(s, { type: "announce", text: "Bonsoir" });
+  s = run(s, { type: "proposeQuest", names: ["Beer pong"] });
   s = run(s, { type: "ring", bellId: "b2" });
   s = run(s, { type: "grant", actor: voy.id, power: "voyante" });
   s = run(s, { type: "annotate", ref: s.events.find((e) => e.kind === "confession").id, text: "Rigole" });

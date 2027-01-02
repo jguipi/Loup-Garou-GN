@@ -513,6 +513,7 @@ Le maître du jeu peut choisir librement, ou tirer une quête au hasard.
 - **Déroulement :** le maître du jeu place tout le monde en file (ordre tiré au sort). Le premier lit le mot, puis le dessine avec le doigt dans le dos du suivant. Chacun a 30 secondes. Le suivant redessine ce qu'il a senti dans le dos de la personne qui le suit. Le dernier devine le mot. Il a une seule réponse.
 - **Succès :** le mot est juste. Le maître du jeu accepte un synonyme évident.
 - **Sabotage :** un loup peut dessiner un autre mot ou déformer le dessin. Un loup trop évident se fait repérer à la fin.
+- **Sans MJ :** mettez-vous en file, dans un ordre tiré au sort. Le premier choisit un mot simple et l'écrit sur un papier caché, puis le dessine dans le dos du suivant. Le dernier devine à voix haute. Réussite : le mot est juste.
 
 ### 2. Téléphone arabe (coopérative)
 
@@ -521,6 +522,7 @@ Le maître du jeu peut choisir librement, ou tirer une quête au hasard.
 - **Déroulement :** le maître du jeu murmure la phrase au premier. Elle passe de bouche à oreille dans l'ordre de la file. Le dernier répète la phrase à voix haute.
 - **Succès :** au plus 2 mots sont faux.
 - **Sabotage :** un loup change un mot ou en avale un.
+- **Sans MJ :** le premier de la file invente une phrase de 10 mots et l'écrit sur un papier caché. Elle passe de bouche à oreille. Le dernier la répète à voix haute, puis on lit le papier. Réussite : au plus 2 mots faux.
 
 ### 3. Ordre sans parler (coopérative)
 
@@ -529,6 +531,7 @@ Le maître du jeu peut choisir librement, ou tirer une quête au hasard.
 - **Déroulement :** tout le monde se range en ligne par mois de naissance, de janvier à décembre, sans parler ni écrire. Gestes seulement.
 - **Succès :** au plus 2 joueurs mal placés. Plusieurs joueurs nés le même mois peuvent se placer dans n'importe quel ordre.
 - **Sabotage :** un loup peut montrer un faux mois avec ses doigts.
+- **Sans MJ :** rangez-vous en ligne par mois de naissance, de janvier à décembre, sans parler ni écrire. À la fin, chacun dit son mois. Réussite : au plus 2 joueurs mal placés.
 
 ### 4. Compte collectif (coopérative)
 
@@ -537,6 +540,7 @@ Le maître du jeu peut choisir librement, ou tirer une quête au hasard.
 - **Déroulement :** en cercle, les joueurs doivent compter de 1 à 20 (de 1 à 15 à 6 joueurs) sans ordre défini. Si deux personnes parlent en même temps, le compte recommence à 1.
 - **Succès :** atteindre le but avant la fin du temps.
 - **Sabotage :** un loup peut parler en même temps que quelqu'un, en faisant semblant de s'être trompé.
+- **Sans MJ :** en cercle, comptez de 1 à 20 (de 1 à 15 à 6 joueurs) en 5 minutes, sans ordre défini. Si deux voix se croisent, on recommence à 1. Réussite : le but est atteint.
 
 ### 5. Mime en équipe (coopérative)
 
@@ -545,6 +549,7 @@ Le maître du jeu peut choisir librement, ou tirer une quête au hasard.
 - **Déroulement :** le maître du jeu désigne un mimeur différent pour chaque mot. Le groupe a 40 secondes par mot pour deviner.
 - **Succès :** au moins 3 mots sur 5 trouvés.
 - **Sabotage :** un loup mimeur peut mimer de façon confuse. Un loup dans le groupe peut proposer de mauvaises réponses à voix haute.
+- **Sans MJ :** 5 mimeurs à tour de rôle. Chacun choisit un mot en secret et le mime 40 secondes. Réussite : au moins 3 mots sur 5 trouvés.
 
 ### 6. Beer pong (duel de champions)
 
@@ -554,6 +559,7 @@ Le maître du jeu peut choisir librement, ou tirer une quête au hasard.
 - **Récompense :** l'équipe gagnante choisit en secret une personne (dans l'équipe ou non, elle-même incluse) qui reçoit un bonus. Voir `game.md` section 8.
 - **Pas d'échec du village :** le résultat ne révèle jamais si un loup a gagné.
 - **Égalité :** nouvelle manche de 2 minutes.
+- **Sans MJ :** l'application tire 2 équipes. Chaque équipe choisit un champion en 1 minute. Partie rapide à 3 gobelets chacun. Égalité : 2 minutes de plus.
 
 ### 7. Tour de gobelets (duel de champions)
 
@@ -561,6 +567,7 @@ Le maître du jeu peut choisir librement, ou tirer une quête au hasard.
 - **Matériel :** 15 gobelets par équipe, bandeau.
 - **Déroulement :** chaque équipe choisit un champion qui construit une tour les yeux bandés. Son équipe le guide à la voix pendant 3 minutes.
 - **Récompense :** comme le beer pong. La tour la plus haute gagne. Si elle tombe, l'autre équipe gagne.
+- **Sans MJ :** l'application tire 2 équipes. Chaque champion construit sa tour les yeux bandés, guidé à la voix par son équipe pendant 3 minutes. La tour la plus haute gagne.
 
 ### 8. Pierre-feuille-ciseaux (duel de champions)
 
@@ -569,6 +576,7 @@ Le maître du jeu peut choisir librement, ou tirer une quête au hasard.
 - **Déroulement :** 2 équipes ou plus. Chaque équipe choisit un champion. Les champions jouent en tournoi éclair, meilleur de 3.
 - **Récompense :** comme le beer pong.
 - **Variante :** bras de fer pour des équipes de 2 seulement.
+- **Sans MJ :** l'application tire 2 équipes. Chaque équipe choisit un champion. Tournoi éclair, meilleur de 3.
 
 ### 9. Le vif d'or (chasse permanente)
 

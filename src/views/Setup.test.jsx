@@ -215,6 +215,12 @@ describe("partie sans MJ (bêta)", () => {
     expect(state.config).toMatchObject({ auto: true, gm: null, scenario: "7. Huis clos" }); // gardé pour les statistiques par scénario
     expect(state.players.map((p) => p.name)).toEqual(NAMES_6);
     expect(state.players.map((p) => p.role).sort()).toEqual(["Chasseur", "Ivrogne", "Loup simple", "Loup simple", "Salvateur", "Voyante"]);
+    // Les quêtes du scénario d'abord, puis les autres en réserve, sans doublon (auto.js en propose 2)
+    const quests = state.config.quests;
+    expect(quests[0]).toMatchObject({ name: "Dessin dans le dos", scenario: true });
+    expect(quests.slice(1).every((q) => q.scenario === false)).toBe(true);
+    expect(new Set(quests.map((q) => q.name)).size).toBe(quests.length);
+    expect(quests.length).toBeGreaterThan(2);
   });
 
   test("refus : pas de scénario, ou un nombre de joueurs qui ne colle pas", async () => {

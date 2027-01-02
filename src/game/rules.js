@@ -6,7 +6,7 @@ export const KINDS = {
   vote: "Vote", attack: "Attaque", protection: "Protection", avoided: "Mort / perte de vie évitée",
   loss: "Perte de vie", heal: "Soin", power: "Pouvoir / information", note: "Note",
   role: "Rôle modifié", camp: "Camp modifié", rumor: "Rumeur", confession: "Confession",
-  answer: "Réponse du MJ", vif: "Vif d'or", announce: "Annonce", bell: "Cloche", grant: "Action accordée", void: "Annulation",
+  answer: "Réponse du MJ", vif: "Vif d'or", announce: "Annonce", bell: "Cloche", grant: "Action accordée", void: "Annulation", quest: "Quête",
 };
 export const RESULTS = {
   village: "Victoire du village", wolf: "Victoire des loups", white: "Victoire du Loup blanc seul",
@@ -15,6 +15,29 @@ export const RESULTS = {
 
 // Le Vif d'or : un objet caché, trouvé par un joueur. Avantage à usage unique, au choix parmi les bonus du village.
 export const VIF_BONUSES = ["Immunité", "Soin", "Œil du village", "Double voix", "Voile levé"];
+// Avantages des loups après une quête coopérative échouée (game.md section 8). Partie sans MJ seulement.
+export const WOLF_ADVANTAGES = ["Carte Attaque en plus", "Brouillard", "Mouchard", "Veto", "Silence"];
+// Bonus ou avantage qui vise un joueur : actif, ou éliminé pour le Voile levé.
+export const REWARD_TARGET = { "Œil du village": "active", "Voile levé": "ghost", Mouchard: "any", Silence: "active" };
+export const isDuel = (quest) => /duel/i.test(quest?.kind || "");
+// Ce qu'un fantôme peut et ne peut plus faire, montré sur son écran (game.md section 5, « Les joueurs éliminés deviennent des fantômes », et section 8 pour le Vif d'or).
+export const GHOST = {
+  can: [
+    "Rester à la soirée et parler avec tout le monde.",
+    "Enregistrer des confessions (onglet Confession).",
+    "Écrire des rumeurs, sans information secrète.",
+    "Jouer les quêtes, sans être champion.",
+    "Observer et chercher les loups.",
+  ],
+  // Seulement avec un MJ : c'est lui qui donne les missions. Sans MJ, pas de mission individuelle.
+  withGm: ["Accomplir une mission de fantôme, si le MJ t'en donne une."],
+  cannot: [
+    "Voter.",
+    "Utiliser ton pouvoir de rôle.",
+    "Utiliser le Vif d'or ou un bonus de quête.",
+    "Révéler ton rôle ou une information secrète aux joueurs actifs.",
+  ],
+};
 
 export const WOLF_RE = /^(Loup |Infect Père des Loups)/;
 export const defaultCamp = (role) => (WOLF_RE.test(role) ? "wolf" : "village");
@@ -99,8 +122,21 @@ const expandRoles = (text) => text.replace(/\.$/, "").split(", ").flatMap((item)
   return Array(Number(count)).fill(role);
 });
 
+// Les quêtes de manche de scenarios.md (« ### N. Nom (type) »), sans le Vif d'or. howNoGm : la ligne « Sans MJ ».
+export function parseQuests(md) {
+  const section = md.split(/^## Les quêtes/m)[1]?.split(/^## /m)[0] || "";
+  return section.split(/^### \d+\. /m).slice(1).map((part) => {
+    const [, name, kind] = part.match(/^(.+?) \((.+?)\)/) || [];
+    const field = (label) => part.match(new RegExp(`^- \\*\\*${label} :\\*\\* (.+)$`, "m"))?.[1].trim() || "";
+    return { name, kind, duration: field("Durée").replace(/\.$/, ""), howNoGm: field("Sans MJ") };
+  }).filter((q) => q.name && q.howNoGm);
+}
+const questKey = (name) => name.toLocaleLowerCase("fr").replace(/\s*\(.*\)$/, "").trim();
+
 // Chaque entrée : une partie jouable (roles, groups par camp) et ce qu'il faut pour la choisir (nom, ambiance, twist, quêtes).
+// questCards : les quêtes du scénario avec leur déroulement sans MJ.
 export function parseScenarios(md) {
+  const pool = new Map(parseQuests(md).map((q) => [questKey(q.name), q]));
   const plain = (text) => text.replace(/[*`]/g, ""); // le texte vient du markdown des règles
   const ambiance = Object.fromEntries([...md.matchAll(/^\| (\d+) \| [^|]+\| [^|]+\| ([^|]+) \|$/gm)].map((m) => [m[1], plain(m[2].trim())]));
   const list = [];
@@ -117,6 +153,7 @@ export function parseScenarios(md) {
       twist: twist ? { title: plain(twist[1] || ""), text: plain(twist[2]) } : null,
       quests: part.match(/^\*\*Quêtes? :\*\* (.+?)\.?$/m)?.[1].split(", ") || [],
     };
+    info.questCards = info.quests.map((q) => pool.get(questKey(q))).filter(Boolean);
     for (const g of extra ? [groups, groups.map((x) => (x.kind === "village" ? { ...x, roles: [...x.roles, extra[1]] } : x))] : [groups]) {
       const roles = g.flatMap((x) => x.roles);
       list.push({ label: `${head[1]}. ${head[2]} (${roles.length} joueurs)`, roles, groups: g, ...info });

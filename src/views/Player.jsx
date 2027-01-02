@@ -1,15 +1,31 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useSession } from "../session.jsx";
 import {
-  availablePowers, ballotsLeft, confessionsLeft, inbox, isActive, isWolf, liveEvents, loverOf, player, vif,
+  availablePowers, ballotsLeft, confessionsLeft, inbox, isActive, isWolf, liveEvents, loverOf, player, questTask, vif,
 } from "../game/engine.js";
-import { PHASES, SOLO_ROLES, VIF_BONUSES, shownRole } from "../game/rules.js";
+import { GHOST, PHASES, REWARD_TARGET, SOLO_ROLES, VIF_BONUSES, WOLF_ADVANTAGES, shownRole } from "../game/rules.js";
 import { Hearts, Msg, useAction } from "./shared.jsx";
 import Recorder from "../confessional/Recorder.jsx";
 import { saveClip } from "../confessional/lib/recordingsApi.js";
 
 const NOTES = ["DO", "RÉ", "MI", "FA", "SOL", "LA", "SI"];
 const TABS = [["carte", "Ma carte"], ["voter", "Voter"], ["pouvoir", "Mon pouvoir"], ["rumeur", "Rumeur"], ["messages", "Messages"], ["confession", "Confession"]];
+// Joueurs éliminés qui ont déjà vu la fenêtre « Tu es un fantôme » sur cet ordinateur (jusqu'au rechargement de la page).
+const ghostSeen = new Set();
+
+// Ce qu'un fantôme peut et ne peut plus faire, avec l'exception de son rôle (Chasseur, Gitane).
+function GhostRules({ state, me }) {
+  const own = availablePowers(state, me.id).filter((p) => p.ghostOnly);
+  return (
+    <div className="ghost-rules">
+      <p><strong>Tu peux encore :</strong></p>
+      <ul>{[...GHOST.can, ...(state.config.auto ? [] : GHOST.withGm)].map((t) => <li key={t}>{t}</li>)}</ul>
+      <p><strong>Tu ne peux plus :</strong></p>
+      <ul>{GHOST.cannot.map((t) => <li key={t}>{t}</li>)}</ul>
+      {own.length > 0 && <p>Exception pour ton rôle : {own.map((p) => p.label).join(", ")}, dans l'onglet Mon pouvoir.</p>}
+    </div>
+  );
+}
 
 export default function PlayerScreen({ store, state, id, onExit }) {
   const { roles } = useSession();
@@ -17,6 +33,9 @@ export default function PlayerScreen({ store, state, id, onExit }) {
   const [tab, setTab] = useState("carte");
   const [charmSeen, setCharmSeen] = useState(false);
   const [loveSeen, setLoveSeen] = useState(false);
+  const [, refresh] = useState(0);
+  const ghost = !isActive(state, id);
+  const ghostNews = ghost && !ghostSeen.has(id);
   const charmed = me.charmed && isActive(state, id); // le charme tombe avec l'élimination
   const lover = loverOf(state, id);
   const inLove = lover && isActive(state, id); // le lien s'éteint avec l'élimination
@@ -43,6 +62,15 @@ export default function PlayerScreen({ store, state, id, onExit }) {
   const unread = inbox(state, id).length;
   return (
     <section className="panel player">
+      {ghostNews && (
+        <div className="charm-overlay phantom" role="alertdialog" aria-label="Tu es un fantôme">
+          <div className="charm-icon" aria-hidden="true">👻</div>
+          <p>Tu as perdu ta dernière vie. Tu es un fantôme.</p>
+          <p className="muted">Tu restes dans la partie, mais ton rôle change.</p>
+          <GhostRules state={state} me={me} />
+          <button onClick={() => { ghostSeen.add(id); refresh((n) => n + 1); }}>Compris</button>
+        </div>
+      )}
       {charmed && !charmSeen && (
         <div className="charm-overlay" role="alertdialog" aria-label="Tu es charmé(e)">
           <div className="charm-icon" aria-hidden="true">🎵</div>
@@ -67,6 +95,7 @@ export default function PlayerScreen({ store, state, id, onExit }) {
       </header>
       {inLove && <div className="charm-banner love">{isActive(state, lover.id) ? "💘" : "💔"} Amoureux(se) de {lover.name}{isActive(state, lover.id) ? "" : " (éliminé(e))"}</div>}
       {charmed && <div className="charm-banner">🎵 {note} · sous le charme de la flûte</div>}
+      {ghost && <div className="charm-banner phantom">👻 Fantôme · tu ne votes plus. Ce que tu peux faire : onglet Ma carte.</div>}
       <nav className="tabs" aria-label="Menu du joueur">
         {TABS.map(([key, label]) => (
           <button key={key} className={tab === key ? "active" : "secondary"}
@@ -85,9 +114,9 @@ export default function PlayerScreen({ store, state, id, onExit }) {
         }} />
       )}
       {tab === "pouvoir" && <Powers state={state} me={me} run={run} />}
-      {tab === "rumeur" && <Rumor run={run} auto={state.config.auto} />}
+      {tab === "rumeur" && <Rumor run={run} auto={state.config.auto} ghost={ghost} />}
       {tab === "messages" && <Inbox state={state} id={id} />}
-      {tab === "confession" && <Confession store={store} state={state} me={me} context={context} />}
+      {tab === "confession" && <Confession store={store} state={state} me={me} context={context} ghost={ghost} />}
       <Msg message={message} />
     </section>
   );
@@ -111,7 +140,12 @@ function Card({ state, me, roles }) {
       {me.mission && <p>Ta mission secrète : {me.mission}</p>}
       {vif(state).holder === me.id && <p className="symbol">🏅 Tu as trouvé le Vif d'or. {vif(state).used ? "Tu l'as déjà utilisé." : "Utilise-le quand tu veux, dans l'onglet Mon pouvoir."}</p>}
       {me.noVote && <p className="warn">Tu as perdu ton droit de vote.</p>}
-      {!isActive(state, me.id) && <p className="warn">Tu es un fantôme : tu restes à la soirée, mais tu ne votes plus.</p>}
+      {!isActive(state, me.id) && (
+        <div className="warn">
+          <p><strong>👻 Tu es un fantôme.</strong> Tu restes à la soirée.</p>
+          <GhostRules state={state} me={me} />
+        </div>
+      )}
     </div>
   );
 }
@@ -119,6 +153,7 @@ function Card({ state, me, roles }) {
 function Vote({ state, me, run, onVoted }) {
   const left = ballotsLeft(state, me.id);
   const mine = liveEvents(state).filter((e) => e.kind === "vote" && e.actor === me.id && e.phase === state.phase);
+  if (!isActive(state, me.id)) return <p className="warn">👻 Tu es un fantôme : tu ne votes plus. Tu peux encore parler aux joueurs et les aider à chercher les loups, sans révéler d'information secrète.</p>;
   return (
     <div>
       <p>{state.control.voteOpen ? <>Bulletins restants : <strong>{left}</strong> sur {state.config.ballots}</> : "Le vote est fermé."}</p>
@@ -136,15 +171,21 @@ function Vote({ state, me, run, onVoted }) {
 }
 
 function Powers({ state, me, run }) {
-  const list = availablePowers(state, me.id);
+  const ghost = !isActive(state, me.id);
+  // Un fantôme ne voit que ses pouvoirs de fantôme (Chasseur, Gitane), pas ses pouvoirs de rôle grisés.
+  const list = availablePowers(state, me.id).filter((p) => !ghost || p.ghostOnly);
   const wolf = isWolf(state, me.id);
   const hasVif = vif(state).holder === me.id;
-  if (!list.length && !wolf && !hasVif) return <p>Ton rôle n'a pas d'action à jouer ici. {state.config.auto ? "Les réponses arrivent" : "Le MJ te donne ses réponses"} dans l'onglet Messages.</p>;
+  const task = questTask(state, me.id);
+  const ghostNote = ghost && <p className="warn">👻 Tu es un fantôme : ton pouvoir de rôle est éteint{list.length ? ", sauf ce qui suit" : ""}.{hasVif ? " Tu ne peux plus utiliser le Vif d'or." : ""}</p>;
+  if (!list.length && !(wolf && !ghost) && !task) return ghostNote || <p>Ton rôle n'a pas d'action à jouer ici. {state.config.auto ? "Les réponses arrivent" : "Le MJ te donne ses réponses"} dans l'onglet Messages.</p>;
   return (
     <div>
-      {hasVif && <VifForm state={state} me={me} run={run} />}
+      {ghostNote}
+      {task && <QuestForm key={task.kind} task={task} state={state} me={me} run={run} />}
+      {hasVif && !ghost && <VifForm state={state} me={me} run={run} />}
       {list.map((power) => <PowerForm key={power.key} power={power} state={state} me={me} run={run} />)}
-      {wolf && me.role !== "Loup dormant" && state.phase === "1" && !state.control.resolving && <PackPaper state={state} me={me} run={run} />}
+      {wolf && !ghost && me.role !== "Loup dormant" && state.phase === "1" && !state.control.resolving && <PackPaper state={state} me={me} run={run} />}
     </div>
   );
 }
@@ -175,6 +216,37 @@ function PowerForm({ power, state, me, run }) {
         onClick={async () => { if (await run({ type: "action", actor: me.id, power: power.key, targets: picked, choice, text }, state.config.auto ? "Enregistré. Résultat à la prochaine cloche." : "Envoyé au MJ.")) { setPicked([]); setText(""); } }}>
         {state.config.auto ? "Valider" : "Envoyer au MJ"}
       </button>
+    </fieldset>
+  );
+}
+
+// Partie sans MJ : choix secret pour la quête. Loup : l'avantage. Équipe gagnante : qui reçoit le bonus. Gagnant : son bonus.
+function QuestForm({ task, state, me, run }) {
+  const [choice, setChoice] = useState("");
+  const [target, setTarget] = useState("");
+  const wolf = task.kind === "wolf";
+  const choices = task.kind === "team" ? [] : wolf ? WOLF_ADVANTAGES : VIF_BONUSES;
+  const need = task.kind === "team" ? "active" : REWARD_TARGET[choice];
+  const candidates = state.players.filter((p) => (task.kind === "team" || p.id !== me.id)
+    && (need === "any" || (need === "ghost" ? !isActive(state, p.id) : isActive(state, p.id))));
+  const legend = { wolf: "🐺 Avantage des loups", team: "🏆 Bonus de ton équipe", bonus: "🎁 Ton bonus de quête" }[task.kind];
+  const help = {
+    wolf: "La quête a échoué. Choisis l'avantage des loups. Le choix le plus nommé gagne (égalité : tirage au sort). Tu peux changer d'avis.",
+    team: "Ton équipe a gagné. Choisis en secret qui reçoit le bonus : n'importe quel joueur actif, toi compris. Le nom le plus choisi gagne.",
+    bonus: "Choisis ton bonus. Personne ne le verra. Il s'applique à la prochaine cloche.",
+  }[task.kind];
+  const cmd = task.kind === "bonus" ? { type: "questBonus", actor: me.id, bonus: choice, target } : { type: "questVote", actor: me.id, choice, target };
+  return (
+    <fieldset className="power">
+      <legend>{legend}</legend>
+      <p className="muted">{help}</p>
+      {task.mine && <p className="muted">Ton choix actuel : {task.mine.detail.split(" : ").slice(1).join(" : ")}.</p>}
+      {choices.length > 0 && <div className="grid">{choices.map((c) => <button type="button" key={c} className={choice === c ? "active" : "secondary"} onClick={() => { setChoice(c); setTarget(""); }}>{c}</button>)}</div>}
+      {need && (task.kind === "team" || choice) && (
+        candidates.length ? <div className="grid">{candidates.map((p) => <button type="button" key={p.id} className={target === p.id ? "active" : "secondary"} onClick={() => setTarget(p.id)}>{p.name}</button>)}</div>
+          : <p className="muted">Personne ne peut être visé.</p>
+      )}
+      <button type="button" disabled={(task.kind !== "team" && !choice) || (need && !target)} onClick={() => run(cmd, "Choix enregistré, en secret.")}>Valider</button>
     </fieldset>
   );
 }
@@ -217,11 +289,12 @@ function PackPaper({ state, me, run }) {
   );
 }
 
-function Rumor({ run, auto }) {
+function Rumor({ run, auto, ghost }) {
   const [text, setText] = useState("");
   return (
     <form onSubmit={async (e) => { e.preventDefault(); if (await run({ type: "rumor", text }, "Rumeur déposée. Personne ne sait qui l'a écrite.")) setText(""); }}>
-      <p>Écris une rumeur anonyme. Elle peut être vraie ou fausse. {auto ? "Une rumeur est lue à chaque cloche." : "Le MJ en lit une de temps en temps."}</p>
+      <p>Écris une rumeur anonyme. Elle peut être vraie ou fausse. {auto ? "À la cloche, une rumeur de la manche est tirée au sort et lue. Les autres sont effacées." : "Le MJ en lit une de temps en temps."}</p>
+      {ghost && <p className="warn">👻 Fantôme : ne révèle ni ton rôle ni une information secrète.</p>}
       <textarea rows={4} maxLength={280} value={text} onChange={(e) => setText(e.target.value)} placeholder="Je pense que ___ est un loup." />
       <button disabled={!text.trim()}>Déposer dans la boîte</button>
     </form>
@@ -234,7 +307,7 @@ function Inbox({ state, id }) {
   return <ul className="feed">{list.map((e) => <li key={e.id}><time>{PHASES[e.phase]}</time> {e.detail}</li>)}</ul>;
 }
 
-function Confession({ store, state, me, context }) {
+function Confession({ store, state, me, context, ghost }) {
   const [saved, setSaved] = useState(0);
   const [consent, setConsent] = useState(true);
   const left = confessionsLeft(state, me.id);
@@ -244,6 +317,7 @@ function Confession({ store, state, me, context }) {
     <div>
       <p>
         {context === "vote" ? "Explique ton vote. " : ""}
+        {ghost ? `Fantôme : raconte ce que tu observes${state.config.auto ? "" : ", ou ta mission de fantôme"}. ` : ""}
         Il te reste {left === Infinity ? "autant de confessions que tu veux" : `${left} confession${left > 1 ? "s" : ""}`}. {state.config.confessionSeconds} secondes maximum.
       </p>
       {saved > 0 && <p className="ok">Confession gardée. Merci !</p>}

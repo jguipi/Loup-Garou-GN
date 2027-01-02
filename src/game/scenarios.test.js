@@ -98,6 +98,13 @@ for (const scenario of scenarios) {
   });
 }
 
+test("chaque quête d'un scénario a un déroulement sans MJ assez court pour une annonce", () => {
+  for (const sc of scenarios) {
+    assert.strictEqual(sc.questCards.length, sc.quests.length, `${sc.label} : quête sans ligne « Sans MJ »`);
+    for (const q of sc.questCards) assert.ok(q.kind && q.duration && q.howNoGm.length < 300, `${sc.label} : ${q.name}`);
+  }
+});
+
 test("un scénario avec un rôle inconnu ou un mauvais effectif fait échouer le test", () => {
   const ok = scenarios[0];
   assert.throws(() => checkScenario({ label: "X", roles: [...ok.roles.slice(1), "Rôle inventé"] }), /rôle inconnu/);

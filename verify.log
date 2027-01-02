@@ -1,0 +1,12 @@
+
+> loup-garou-nuit-des-secrets@0.2.0 verify
+> npm test && npm run build && npm run test:e2e
+
+
+> loup-garou-nuit-des-secrets@0.2.0 test
+> vitest run --coverage
+
+
+ RUN  v5.1.2 D:/Programmations/Loup-Garou-GN
+      Coverage enabled with v8
+

@@ -686,6 +686,8 @@ Les rumeurs peuvent être vraies ou fausses.
 
 Pour maintenir le rythme, le maître du jeu ne doit pas en lire trop souvent. Une seule rumeur par intervention suffit.
 
+Sans maître du jeu (section 20) : à chaque cloche, l'application lit une rumeur tirée au sort parmi celles écrites pendant la manche. Les autres sont écartées et ne seront jamais lues. La boîte repart vide à la manche suivante.
+
 ---
 
 ## 14. Les événements spéciaux
@@ -921,12 +923,17 @@ Elle se choisit au lancement de la partie dans l'application (case « Jouer sans
 - **Attaques :** chaque cible perd 1 vie, sauf si elle est protégée (Salvateur) ou si c'est la première attaque contre le Soldat.
 - **Vote :** le plus voté perd 1 vie. En cas d'égalité, personne ne perd de vie. L'Idiot garde ses vies et perd son droit de vote.
 - **Pouvoirs :** soin, poison, tir du Chasseur, Corbeau, charme, conversion de l'Infect et effets en chaîne sont appliqués. Les réponses (Voyante, Renard, Espion, Petite fille, Fossoyeur, amoureux) arrivent dans l'onglet Messages.
-- **Annonces :** un bilan public (blessés, éliminés, jamais un rôle) et une rumeur lue au hasard.
+- **Annonces :** un bilan public (blessés, éliminés, jamais un rôle) et une rumeur tirée au sort parmi celles de la manche. Les autres sont écartées (section 13).
+- **Quêtes :** après les manches 1, 2 et 3 (à moins de 7 joueurs, seulement après la manche 2), l'application propose 2 quêtes : d'abord celles du scénario pas encore jouées, puis les autres. Le groupe en choisit une sur l'ordinateur de la salle, la joue avec son déroulement sans maître du jeu (`scenarios.md`), puis note le résultat sur la salle. Tout se règle avant la cloche suivante, et la récompense vaut pour la manche suivante seulement :
+  - **Coopérative réussie :** le groupe désigne à main levée un joueur actif. Il choisit en secret son bonus (section 8) dans l'onglet Mon pouvoir.
+  - **Coopérative échouée :** chaque loup choisit en secret un avantage dans l'onglet Mon pouvoir. Le plus choisi gagne, une égalité est tirée au sort. Le Veto est dit dans le bilan.
+  - **Duel :** l'application tire 2 équipes au sort. Les membres de l'équipe gagnante choisissent en secret qui reçoit le bonus. Un vote reçu après la cloche arrive trop tard : pas de bonus.
 - **Fin :** dès qu'un camp a gagné, sinon après le conseil final. L'application annonce le résultat et révèle les rôles.
 
 Ce qui n'existe pas dans cette version :
 
-- Les quêtes, leurs bonus et leurs avantages, et le Vif d'or.
+- Le Vif d'or.
+- Les missions individuelles : ni mission secrète, ni mission de fantôme. Seules les quêtes de groupe restent.
 - Les corrections : une erreur ne peut pas être réparée.
 - Les rôles qui dépendent d'un humain, sans effet : Lavandière, Détective, Empathe, Montreur d'ours, Gitane, Maire, Saint, Loup dormant.
 - Un converti (Infect, Enfant sauvage) devient un Loup simple : 3 cartes Attaque au lieu de 2.

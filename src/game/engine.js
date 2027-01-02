@@ -1,6 +1,6 @@
 // Moteur de la partie. Fonctions pures : (état, commande) -> nouvel état, ou GameError.
 // L'état est un journal d'événements. Vies, votes et quotas se recalculent, rien n'est stocké en double.
-import { HOSTILE_ROLES, MAX_LIVES, PHASES, RESULTS, VIF_BONUSES, defaultCamp, powersOf, roleKey } from "./rules.js";
+import { HOSTILE_ROLES, MAX_LIVES, PHASES, REWARD_TARGET, RESULTS, VIF_BONUSES, WOLF_ADVANTAGES, defaultCamp, isDuel, powersOf, roleKey } from "./rules.js";
 import { clock, minutesSince, narrate } from "./narrate.js";
 
 export class GameError extends Error {}
@@ -8,11 +8,11 @@ const fail = (message) => { throw new GameError(message); };
 
 export const defaultEnv = { now: () => new Date().toISOString(), id: () => crypto.randomUUID(), rng: Math.random };
 
-// auto : partie sans MJ (bêta). L'app résout les manches à la cloche, voir auto.js.
-export function newState({ code, gm, bells, ballots = 2, confessionLimit = 2, confessionSeconds = 15, symbol = "", auto = false, scenario = "", players }, env = defaultEnv) {
+// auto : partie sans MJ (bêta). L'app résout les manches à la cloche, voir auto.js. quests : les quêtes du scénario qu'elle tire au sort.
+export function newState({ code, gm, bells, ballots = 2, confessionLimit = 2, confessionSeconds = 15, symbol = "", auto = false, scenario = "", quests = [], players }, env = defaultEnv) {
   return {
     version: 2,
-    config: { code, gm, bells, ballots, confessionLimit, confessionSeconds, symbol, auto, scenario, started: env.now() },
+    config: { code, gm, bells, ballots, confessionLimit, confessionSeconds, symbol, auto, scenario, quests, started: env.now() },
     phase: "1",
     control: { voteOpen: true, actionsOpen: true, confessionalOpen: true, resolving: false, pausedAt: null, brouillard: 0 },
     rung: bells.slice(0, 1).map((b) => b.id), // l'intervention 1 (le jeu commence) a lieu au lancement
@@ -111,6 +111,40 @@ export function vif(state) {
   const award = liveEvents(state).find((e) => e.kind === "vif");
   const used = award && liveEvents(state).find((e) => e.data?.power === "vif");
   return { holder: award?.target || null, award: award || null, used: used || null };
+}
+
+// Partie sans MJ : la quête de la dernière cloche, dérivée du journal (événements « quest »).
+// applies : la manche dont la résolution applique le bonus ou l'avantage. open : on peut encore choisir, noter, voter.
+// voters : qui doit encore décider en secret (loups après un échec, équipe gagnante d'un duel).
+export const rewardWolves = (state) => state.players.filter((p) => p.camp === "wolf" && p.role !== "Loup dormant" && isActive(state, p.id));
+export function currentQuest(state) {
+  const all = liveEvents(state).filter((e) => e.kind === "quest");
+  const start = all.findLast((e) => e.data.step === "propose");
+  if (!start) return null;
+  const mine = all.filter((e) => e.data.n === start.data.n);
+  const step = (k) => mine.findLast((e) => e.data.step === k)?.data || null;
+  const card = (name) => (state.config.quests || []).find((q) => q.name === name);
+  const pick = step("pick"), result = step("result"), reward = step("reward");
+  const picked = pick ? card(pick.name) : null;
+  const duel = isDuel(picked);
+  const applies = String(Number(start.phase) + 1);
+  let voters = [];
+  if (result && duel) voters = pick.teams[result.team];
+  else if (result && !result.success) voters = rewardWolves(state).map((p) => p.id);
+  const votes = [...new Map(mine.filter((e) => e.data.step === "vote" && voters.includes(e.actor)).map((e) => [e.actor, e])).values()];
+  return {
+    n: start.data.n, applies, options: start.data.options.map(card).filter(Boolean), picked, duel, teams: pick?.teams || null,
+    result, reward, bonus: step("bonus"), voters, votes,
+    open: state.phase === applies && !state.control.resolving && !state.conclusion.winner,
+  };
+}
+// Ce que ce joueur a à faire pour la quête, en secret : voter (loup ou membre de l'équipe gagnante), ou choisir son bonus.
+export function questTask(state, id) {
+  const q = currentQuest(state);
+  if (!q?.open || !q.reward && !q.voters.includes(id)) return null;
+  if (!q.reward) return { kind: q.duel ? "team" : "wolf", quest: q, mine: q.votes.find((e) => e.actor === id) || null };
+  if (q.reward.to === id && !q.bonus && isActive(state, id)) return { kind: "bonus", quest: q };
+  return null;
 }
 
 // Fin de partie montrée à tous (salle, écran de la maison). Texte du MJ seulement, les rôles ne sortent que si reveal.
@@ -281,6 +315,76 @@ const push = (state, event) => ({ ...state, events: [...state.events, event] });
 const mapPlayer = (state, id, patch) => ({ ...state, players: state.players.map((p) => (p.id === id ? { ...p, ...patch } : p)) });
 const needPlayer = (state, id) => player(state, id) || fail("Joueur introuvable.");
 
+// ----- aides des quêtes sans MJ -----
+const say = (state, env, text) => push(state, rec(state, env, "announce", { detail: text.slice(0, 500) }));
+const tellTo = (state, env, target, text) => push(state, rec(state, env, "answer", { target, detail: text, data: { re: null } }));
+const TEAM = ["A", "B"];
+const teamNames = (state, ids) => ids.map((id) => player(state, id).name).join(", ");
+const draw = (list, env) => list[Math.floor(env.rng() * list.length)];
+function splitTeams(state, env) {
+  const ids = state.players.map((p) => p.id);
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(env.rng() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  const half = Math.ceil(ids.length / 2);
+  return [ids.slice(0, half), ids.slice(half)];
+}
+// La valeur la plus nommée, tirée au sort en cas d'égalité. null si la liste est vide.
+function mostNamed(values, env) {
+  const count = new Map();
+  values.forEach((v) => count.set(v, (count.get(v) || 0) + 1));
+  const best = Math.max(0, ...count.values());
+  const top = [...count].filter(([, n]) => n === best).map(([v]) => v);
+  return top.length ? draw(top, env) : null;
+}
+function openQuest(state) {
+  const q = currentQuest(state) || fail("Aucune quête en cours.");
+  if (!q.open) fail("Cette quête est terminée : la cloche a sonné.");
+  return q;
+}
+function checkRewardTarget(state, actor, reward, target) {
+  const need = REWARD_TARGET[reward];
+  if (!need) return null;
+  const t = target && player(state, target);
+  if (!t || t.id === actor) fail("Choisis un autre joueur.");
+  if (need === "active" && !isActive(state, t.id)) fail(`${t.name} est déjà éliminé(e).`);
+  if (need === "ghost" && isActive(state, t.id)) fail("Le Voile levé vise un joueur éliminé.");
+  return t.id;
+}
+
+// Compte les votes secrets de la quête et pose la récompense. Appelé quand tout le monde a voté, ou à la cloche.
+// Avantages immédiats : Carte Attaque en plus, Brouillard, Mouchard. Veto et Silence agissent à la résolution (auto.js).
+export function settleQuest(state, env = defaultEnv) {
+  const q = currentQuest(state);
+  if (!q?.result || q.reward || (!q.duel && q.result.success)) return state;
+  const reward = (data, detail) => push(state, rec(state, env, "quest", { target: data.to || data.target || null, detail, data: { step: "reward", n: q.n, ...data } }));
+  if (q.duel) {
+    const to = mostNamed(q.votes.map((e) => e.data.target), env);
+    if (!to) return reward({ none: true }, `Quête ${q.n} : personne n'a été choisi`);
+    const next = reward({ to }, `Bonus de la quête ${q.n} pour ${player(state, to).name}`);
+    return tellTo(next, env, to, q.open
+      ? "L'équipe gagnante t'a choisi(e) en secret : choisis ton bonus dans l'onglet Mon pouvoir, avant la prochaine cloche."
+      : "L'équipe gagnante t'avait choisi(e), mais la cloche a sonné avant la fin du vote : pas de bonus.");
+  }
+  const advantage = mostNamed(q.votes.map((e) => e.data.choice), env);
+  if (!advantage) return reward({ none: true }, `Quête ${q.n} : les loups n'ont pas choisi d'avantage`);
+  const backers = q.votes.filter((e) => e.data.choice === advantage);
+  const target = REWARD_TARGET[advantage] ? mostNamed(backers.map((e) => e.data.target), env) : null;
+  let next = reward({ advantage, target }, `Avantage des loups : ${advantage}${target ? " sur " + player(state, target).name : ""}`);
+  const wolves = rewardWolves(next);
+  if (advantage === "Carte Attaque en plus" && wolves.length) {
+    const lucky = draw(wolves, env);
+    next = push(next, rec(next, env, "grant", { target: lucky.id, detail: "Action en plus : attaque", data: { power: "attaque" } }));
+    next = tellTo(next, env, lucky.id, "Avantage des loups : tu as une carte Attaque en plus.");
+  }
+  if (advantage === "Brouillard") next = { ...next, control: { ...next.control, brouillard: (next.control.brouillard || 0) + 1 } };
+  if (advantage === "Mouchard") {
+    const spy = backers.find((e) => e.data.target === target).actor;
+    next = tellTo(next, env, spy, `Mouchard : ${player(state, target).name} est ${player(state, target).role}.`);
+  }
+  const text = `Avantage des loups : ${advantage}${target ? ` (${player(state, target).name})` : ""}.`;
+  for (const w of wolves) next = tellTo(next, env, w.id, text);
+  return next;
+}
+
 const COMMANDS = {
   vote(state, { actor, target }, env) {
     const a = needPlayer(state, actor), t = needPlayer(state, target);
@@ -372,6 +476,91 @@ const COMMANDS = {
 
   setPin(state, { id, pin }) { return mapPlayer(state, id, { pin }); },
   resetPin(state, { id }) { return mapPlayer(state, id, { pin: null }); },
+
+  // ----- quêtes de la partie sans MJ -----
+  // La cloche propose les quêtes (auto.js). Le groupe choisit, note le résultat et le gagnant du bonus sur la salle.
+  proposeQuest(state, { names = [] }, env) {
+    const pool = state.config.quests || [];
+    if (!names.length || names.some((name) => !pool.some((q) => q.name === name))) fail("Quête inconnue.");
+    const n = liveEvents(state).filter((e) => e.kind === "quest" && e.data.step === "propose").length + 1;
+    const next = push(state, rec(state, env, "quest", { detail: `Quête ${n} proposée : ${names.join(" ou ")}`, data: { step: "propose", n, options: names } }));
+    return say(next, env, names.length > 1
+      ? `🎯 Quête ${n} : choisissez ensemble sur l'ordinateur de la salle, ${names.join(" ou ")}.`
+      : `🎯 Quête ${n} : ${names[0]}. Lancez-la sur l'ordinateur de la salle.`);
+  },
+
+  pickQuest(state, { name }, env) {
+    const q = openQuest(state);
+    if (q.picked) fail("La quête est déjà choisie.");
+    const card = q.options.find((c) => c.name === name) || fail("Choisis une des quêtes proposées.");
+    const teams = isDuel(card) ? splitTeams(state, env) : null;
+    let next = push(state, rec(state, env, "quest", { detail: `Quête ${q.n} choisie : ${card.name}`, data: { step: "pick", n: q.n, name, ...(teams ? { teams } : {}) } }));
+    next = say(next, env, `🎯 Quête ${q.n} : ${card.name} (${card.kind}, ${card.duration}). Tout le monde joue, fantômes compris. ${card.howNoGm}`);
+    if (teams) next = say(next, env, `Équipe A : ${teamNames(state, teams[0])}. Équipe B : ${teamNames(state, teams[1])}. Un fantôme ne peut pas être champion.`);
+    return next;
+  },
+
+  questResult(state, { success, team }, env) {
+    const q = openQuest(state);
+    if (!q.picked) fail("Choisissez d'abord la quête.");
+    if (q.result) fail("Le résultat est déjà noté.");
+    let next;
+    if (q.duel) {
+      if (![0, 1].includes(team)) fail("Choisis l'équipe gagnante.");
+      next = push(state, rec(state, env, "quest", { detail: `Quête ${q.n} : l'équipe ${TEAM[team]} gagne`, data: { step: "result", n: q.n, team } }));
+      next = say(next, env, `🏆 Quête ${q.n} : l'équipe ${TEAM[team]} gagne. Ses membres choisissent en secret qui reçoit un bonus, dans l'onglet Mon pouvoir.`);
+      for (const id of q.teams[team]) next = tellTo(next, env, id, "Ton équipe a gagné la quête : choisis en secret qui reçoit le bonus, dans l'onglet Mon pouvoir.");
+    } else {
+      next = push(state, rec(state, env, "quest", { detail: `Quête ${q.n} ${success ? "réussie" : "échouée"}`, data: { step: "result", n: q.n, success: !!success } }));
+      next = say(next, env, success
+        ? `✅ Quête ${q.n} réussie : le village gagne un bonus. Votez à main levée, puis touchez le nom choisi sur la salle.`
+        : `❌ Quête ${q.n} échouée : les loups choisissent un avantage en secret.`);
+      if (!success) for (const p of rewardWolves(next)) next = tellTo(next, env, p.id, "La quête a échoué : choisis l'avantage des loups dans l'onglet Mon pouvoir. Le choix le plus nommé gagne.");
+    }
+    const after = currentQuest(next);
+    return after.voters.length || !after.result || after.result.success ? next : settleQuest(next, env); // aucun loup actif : pas d'avantage
+  },
+
+  // Quête coopérative réussie : le nom désigné à main levée.
+  questGive(state, { target }, env) {
+    const q = openQuest(state);
+    if (!q.result?.success || q.duel) fail("Pas de bonus du village à donner.");
+    if (q.reward) fail("Le bonus est déjà donné.");
+    const t = needPlayer(state, target);
+    if (!isActive(state, target)) fail(`${t.name} est déjà éliminé(e).`);
+    let next = push(state, rec(state, env, "quest", { target, detail: `Bonus de la quête ${q.n} pour ${t.name}`, data: { step: "reward", n: q.n, to: target } }));
+    next = say(next, env, `🎁 ${t.name} reçoit le bonus du village. Choisis-le en secret dans l'onglet Mon pouvoir.`);
+    return tellTo(next, env, target, "Le village t'a choisi(e) : choisis ton bonus dans l'onglet Mon pouvoir, avant la prochaine cloche.");
+  },
+
+  // Vote secret : un loup choisit l'avantage (et sa cible), un membre de l'équipe gagnante choisit qui reçoit le bonus.
+  questVote(state, { actor, choice, target }, env) {
+    const q = openQuest(state);
+    if (q.reward || !q.voters.includes(actor)) fail("Ce choix ne te concerne pas.");
+    if (q.duel) {
+      if (!target || !isActive(state, target)) fail("Choisis un joueur actif.");
+      choice = null;
+    } else {
+      if (!WOLF_ADVANTAGES.includes(choice)) fail("Choisis un avantage.");
+      target = checkRewardTarget(state, actor, choice, target);
+    }
+    const label = q.duel ? `pour ${player(state, target).name}` : `${choice}${target ? " sur " + player(state, target).name : ""}`;
+    const next = push(state, rec(state, env, "quest", { actor, target, detail: `Vote pour la quête ${q.n} : ${label}`, data: { step: "vote", n: q.n, choice, target: target || null } }));
+    const after = currentQuest(next);
+    return after.votes.length === after.voters.length ? settleQuest(next, env) : next;
+  },
+
+  // Le gagnant du bonus le choisit, en secret. Il s'applique à la résolution suivante.
+  questBonus(state, { actor, bonus, target }, env) {
+    const q = openQuest(state);
+    if (q.reward?.to !== actor) fail("Tu n'as pas de bonus de quête.");
+    if (q.bonus) fail("Tu as déjà choisi ton bonus.");
+    if (!isActive(state, actor)) fail("Les fantômes n'ont plus de pouvoir.");
+    if (!VIF_BONUSES.includes(bonus)) fail("Choisis un bonus.");
+    target = checkRewardTarget(state, actor, bonus, target);
+    const next = push(state, rec(state, env, "quest", { actor, target, detail: `Bonus de quête : ${bonus}${target ? " sur " + player(state, target).name : ""}`, data: { step: "bonus", n: q.n, bonus, target: target || null } }));
+    return tellTo(next, env, actor, `Bonus choisi : ${bonus}. Il s'applique à la prochaine cloche.`);
+  },
 
   // ----- MJ -----
   // Événement libre (même logique que l'ancien tableau MJ).
@@ -509,7 +698,7 @@ function shiftBells(state, ms) {
   return state.config.bells.map((b) => (state.rung.includes(b.id) ? b : { ...b, at: new Date(new Date(b.at).getTime() + ms).toISOString() }));
 }
 
-export const PLAYER_COMMANDS = ["vote", "action", "wolfPaper", "rumor", "confession", "setPin", "useVif"];
+export const PLAYER_COMMANDS = ["vote", "action", "wolfPaper", "rumor", "confession", "setPin", "useVif", "questVote", "questBonus"];
 
 export function apply(state, cmd, env = defaultEnv) {
   const fn = COMMANDS[cmd.type] || fail("Commande inconnue : " + cmd.type);

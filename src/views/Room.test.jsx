@@ -57,6 +57,28 @@ describe("partie sans MJ (bêta)", () => {
     expect(screen.queryByText("Qui était qui")).toBeNull();
     expect(screen.queryByLabelText("Message de victoire")).toBeNull(); // le message de fin est écrit par le MJ
   });
+
+  test("quête : le groupe choisit parmi les 2 propositions, note la réussite et donne le bonus", async () => {
+    const quests = [
+      { name: "Dessin dans le dos", kind: "coopérative", duration: "5 minutes", howNoGm: "Le premier choisit un mot." },
+      { name: "Beer pong", kind: "duel de champions", duration: "5 minutes", howNoGm: "Formez 2 équipes." },
+    ];
+    const { host, container } = await room({ config: { auto: true, quests } });
+    const user = userEvent.setup();
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    await act(async () => {
+      await host.dispatch({ type: "ring" });
+      await host.dispatch({ type: "proposeQuest", names: ["Dessin dans le dos", "Beer pong"] });
+      await host.dispatch({ type: "openManche", phase: "2" });
+    });
+    expect(await screen.findByRole("heading", { name: "🎯 Quête 1" })).toBeTruthy();
+    await assertAccessible(container);
+    await user.click(screen.getAllByRole("button", { name: "Jouer cette quête" })[0]);
+    await user.click(await screen.findByRole("button", { name: "✅ Réussie" }));
+    await user.click(await screen.findByRole("button", { name: "Bob" }));
+    await waitFor(() => expect(host.getState().events.find((e) => e.data?.step === "reward")).toMatchObject({ target: host.getState().players[1].id }));
+    expect(await screen.findByText(/Quête terminée/)).toBeTruthy();
+  });
 });
 
 describe("choix du nom", () => {

@@ -1,6 +1,6 @@
 // Partie sans MJ (bêta) : l'app résout la manche à la cloche, dans l'ordre des règles.
 import { describe, test, expect } from "vitest";
-import { announcements, inbox, isActive, liveEvents, lives, player, publicView } from "./engine.js";
+import { announcements, currentQuest, inbox, isActive, liveEvents, lives, player, publicView, questTask } from "./engine.js";
 import { autoDue, autoResolve } from "./auto.js";
 import { byRole, env, mkGame, run, toManche } from "../testing/engine.js";
 
@@ -151,6 +151,147 @@ describe("la partie", () => {
     const s0 = game();
     const s = autoResolve(run(s0, { type: "action", actor: id(s0, 4), power: "voyante", targets: [id(s0, 0)] }), env);
     expect(JSON.stringify(publicView(s))).not.toMatch(/Voyante|Loup|LOUP|answer|Enquête/);
+  });
+
+  test("rumeurs : une seule lue par cloche, tirée parmi celles de la manche, les autres écartées", () => {
+    const rumor = (s, text) => run(s, { type: "rumor", text });
+    const read = (s) => announcements(s).map((e) => e.detail).filter((t) => t.startsWith("📜"));
+    let s = autoResolve(rumor(rumor(game(), "Vieille A"), "Vieille B"), env);
+    expect(read(s)).toHaveLength(1);
+    s = autoResolve(s, env);
+    expect(read(s)).toHaveLength(1); // boîte vide : la rumeur restante de la manche 1 n'est jamais lue
+    s = autoResolve(rumor(s, "Nouvelle"), env);
+    expect(read(s).at(-1)).toBe("📜 Rumeur : Nouvelle");
+  });
+});
+
+describe("quêtes", () => {
+  const QUESTS = [
+    { name: "Dessin dans le dos", kind: "coopérative", duration: "5 à 8 minutes", howNoGm: "Le premier choisit un mot.", scenario: true },
+    { name: "Beer pong", kind: "duel de champions", duration: "5 à 8 minutes", howNoGm: "Formez 2 équipes.", scenario: false },
+    { name: "Mime en équipe", kind: "coopérative", duration: "5 minutes", howNoGm: "Un joueur mime.", scenario: false },
+  ];
+  const SEVEN = [...ROLES, "Reclus"];
+  const quests = (s) => announcements(s).map((e) => e.detail).filter((t) => t.startsWith("🎯"));
+  // 7 joueurs, manche 1 résolue : la quête 1 est proposée, et s'applique à la manche 2.
+  const started = (name) => run(autoResolve(game(SEVEN, { quests: QUESTS }), env), { type: "pickQuest", name });
+  const cmd = (s, c) => run(s, c);
+  const secrets = (s) => JSON.stringify(publicView(s));
+
+  test("à 7 joueurs : 2 quêtes proposées après les manches 1 à 3, celles du scénario d'abord, pas de répétition", () => {
+    let s = autoResolve(game(SEVEN, { quests: QUESTS }), env);
+    expect(quests(s)).toEqual(["🎯 Quête 1 : choisissez ensemble sur l'ordinateur de la salle, Dessin dans le dos ou Beer pong."]);
+    s = autoResolve(cmd(s, { type: "pickQuest", name: "Dessin dans le dos" }), env);
+    expect(quests(s).at(-1)).toBe("🎯 Quête 2 : choisissez ensemble sur l'ordinateur de la salle, Beer pong ou Mime en équipe.");
+    s = autoResolve(autoResolve(s, env), env);
+    expect(quests(s).filter((t) => t.includes("choisissez"))).toHaveLength(3);
+    expect(s.phase).toBe("4");
+  });
+
+  test("à moins de 7 joueurs : une seule quête, après la manche 2", () => {
+    let s = autoResolve(game(ROLES, { quests: QUESTS }), env);
+    expect(quests(s)).toEqual([]);
+    s = autoResolve(s, env);
+    expect(quests(s)).toHaveLength(1);
+    s = autoResolve(s, env);
+    expect(quests(s)).toHaveLength(1);
+  });
+
+  test("pas de quête dans une ancienne sauvegarde sans liste", () => {
+    const s0 = game(SEVEN);
+    delete s0.config.quests;
+    expect(quests(autoResolve(s0, env))).toEqual([]);
+  });
+
+  test("on ne joue qu'une quête proposée, et plus rien après la cloche", () => {
+    const s = autoResolve(game(SEVEN, { quests: QUESTS }), env);
+    expect(() => cmd(s, { type: "pickQuest", name: "Mime en équipe" })).toThrow(/proposées/);
+    const rung = cmd(cmd(s, { type: "pickQuest", name: "Beer pong" }), { type: "ring" });
+    expect(() => cmd(rung, { type: "questResult", team: 0 })).toThrow(/la cloche a sonné/);
+  });
+
+  test("coopérative réussie : le nom choisi à main levée prend Immunité en secret, et ignore l'attaque suivante", () => {
+    let s = cmd(started("Dessin dans le dos"), { type: "questResult", success: true });
+    s = cmd(s, { type: "questGive", target: id(s, 4) });
+    expect(texts(s)).toMatch(/J4 reçoit le bonus du village/);
+    expect(questTask(s, id(s, 4))).toMatchObject({ kind: "bonus" });
+    s = cmd(s, { type: "questBonus", actor: id(s, 4), bonus: "Immunité" });
+    expect(questTask(s, id(s, 4))).toBeNull();
+    expect(secrets(s)).not.toMatch(/Immunité/);
+    s = autoResolve(attack(s, 0, 4), env);
+    expect(lives(s, id(s, 4))).toBe(2);
+  });
+
+  test("le bonus vaut seulement pour la manche suivante", () => {
+    let s = cmd(started("Dessin dans le dos"), { type: "questResult", success: true });
+    s = cmd(cmd(s, { type: "questGive", target: id(s, 4) }), { type: "questBonus", actor: id(s, 4), bonus: "Immunité" });
+    s = autoResolve(s, env);
+    s = autoResolve(attack(s, 0, 4), env);
+    expect(lives(s, id(s, 4))).toBe(1);
+  });
+
+  test("coopérative échouée : les loups votent en secret, Veto annule le vote du village", () => {
+    let s = cmd(started("Dessin dans le dos"), { type: "questResult", success: false });
+    expect(questTask(s, id(s, 0))).toMatchObject({ kind: "wolf" });
+    expect(questTask(s, id(s, 2))).toBeNull();
+    expect(() => cmd(s, { type: "questVote", actor: id(s, 2), choice: "Veto" })).toThrow(/ne te concerne pas/);
+    s = cmd(s, { type: "questVote", actor: id(s, 0), choice: "Veto" });
+    s = cmd(s, { type: "questVote", actor: id(s, 1), choice: "Veto" });
+    expect(inbox(s, id(s, 0)).at(-1).detail).toBe("Avantage des loups : Veto.");
+    expect(secrets(s)).not.toMatch(/Veto/);
+    for (const from of [0, 1, 2]) s = vote(s, from, 3);
+    s = autoResolve(s, env);
+    expect(lives(s, id(s, 3))).toBe(2);
+    expect(texts(s)).toMatch(/Veto des loups : le vote du village ne compte pas/);
+  });
+
+  test("Brouillard : la prochaine enquête sur un loup dit PAS LOUP, une seule fois", () => {
+    let s = cmd(started("Dessin dans le dos"), { type: "questResult", success: false });
+    s = cmd(cmd(s, { type: "questVote", actor: id(s, 0), choice: "Brouillard" }), { type: "questVote", actor: id(s, 1), choice: "Brouillard" });
+    expect(s.control.brouillard).toBe(1);
+    const seer = (st) => run(st, { type: "action", actor: id(st, 4), power: "voyante", targets: [id(st, 0)] });
+    s = autoResolve(seer(s), env);
+    expect(inbox(s, id(s, 4)).at(-1).detail).toBe("Enquête sur J0 : PAS LOUP");
+    expect(s.control.brouillard).toBe(0);
+    s = autoResolve(seer(s), env);
+    expect(inbox(s, id(s, 4)).at(-1).detail).toBe("Enquête sur J0 : LOUP");
+  });
+
+  test("Mouchard et Silence : le loup apprend le rôle, la cible perd son pouvoir", () => {
+    let s = cmd(started("Dessin dans le dos"), { type: "questResult", success: false });
+    s = cmd(cmd(s, { type: "questVote", actor: id(s, 0), choice: "Mouchard", target: id(s, 4) }), { type: "questVote", actor: id(s, 1), choice: "Mouchard", target: id(s, 4) });
+    expect(inbox(s, id(s, 0)).some((e) => e.detail === "Mouchard : J4 est Voyante.")).toBe(true);
+
+    let t = cmd(started("Dessin dans le dos"), { type: "questResult", success: false });
+    t = cmd(cmd(t, { type: "questVote", actor: id(t, 0), choice: "Silence", target: id(t, 2) }), { type: "questVote", actor: id(t, 1), choice: "Silence", target: id(t, 2) });
+    t = run(t, { type: "action", actor: id(t, 2), power: "salvateur", targets: [id(t, 4)] });
+    t = autoResolve(attack(t, 0, 4), env);
+    expect(lives(t, id(t, 4))).toBe(1);
+  });
+
+  test("duel : équipes tirées au sort, les gagnants choisissent en secret, un vote en retard à la cloche ne donne rien", () => {
+    let s = started("Beer pong");
+    const { teams } = currentQuest(s);
+    expect([...teams[0], ...teams[1]].sort()).toEqual(s.players.map((p) => p.id).sort());
+    expect(texts(s)).toMatch(/Équipe A : .*Équipe B : /);
+    s = cmd(s, { type: "questResult", team: 0 });
+    const [first] = teams[0];
+    expect(questTask(s, first)).toMatchObject({ kind: "team" });
+    s = cmd(s, { type: "questVote", actor: first, target: id(s, 4) });
+    expect(currentQuest(s).reward).toBeNull();
+    s = autoResolve(s, env); // la cloche compte le vote reçu, trop tard pour choisir un bonus
+    expect(liveEvents(s).find((e) => e.data?.step === "reward")).toMatchObject({ target: id(s, 4) });
+    expect(inbox(s, id(s, 4)).at(-1).detail).toMatch(/pas de bonus/);
+    expect(secrets(s)).not.toMatch(/Bonus de la quête/);
+  });
+
+  test("duel : l'Œil du village enquête à la manche suivante", () => {
+    let s = cmd(started("Beer pong"), { type: "questResult", team: 0 });
+    for (const v of currentQuest(s).teams[0]) s = cmd(s, { type: "questVote", actor: v, target: id(s, 4) });
+    expect(() => cmd(s, { type: "questBonus", actor: id(s, 4), bonus: "Œil du village", target: id(s, 4) })).toThrow(/autre joueur/);
+    s = cmd(s, { type: "questBonus", actor: id(s, 4), bonus: "Œil du village", target: id(s, 0) });
+    s = autoResolve(s, env);
+    expect(inbox(s, id(s, 4)).some((e) => e.detail === "Œil du village : J0 est LOUP.")).toBe(true);
   });
 });
 
