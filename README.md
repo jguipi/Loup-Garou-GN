@@ -45,14 +45,103 @@ Case « Jouer sans maître du jeu » au lancement. Pas de mot de passe ni de tab
 
 ## Lancer
 
+Il faut Node 22 ou plus (la CI utilise 22) et npm.
+
 ```sh
 npm install
-npm run dev        # http://localhost:5173
-npm test           # lance toute la suite de tests (Vitest) avec la couverture
+npm run dev        # http://localhost:5173 (règles sur /, jeu sur /jeu/)
 npm run build      # dist/
+npm run preview    # sert dist/ sur http://localhost:4173
 ```
 
 La caméra et le PIN demandent HTTPS ou `localhost`. Pour tester sur un autre appareil, utilise le site publié.
+
+## Tester
+
+| Commande | Ce que ça fait | Durée |
+| --- | --- | --- |
+| `npm test` | Tests unitaires et de vues (Vitest, jsdom) avec la couverture. Échoue si un seuil baisse. | environ 10 s |
+| `npm run test:e2e` | Parcours complets dans Chromium (Playwright), contre l'app construite. | environ 10 s (plus le build) |
+| `npm run verify` | `test`, puis `build`, puis `test:e2e`. **À lancer avant de dire « fini ».** | environ 1 min |
+| `npm run demo` | Deux parties à regarder, jouées par des robots (voir plus bas). Hors `verify`. | environ 1 min 10 |
+
+### Première fois : installer Chromium
+
+Les tests e2e et la démo ont besoin du navigateur de Playwright :
+
+```sh
+npx playwright install chromium
+```
+
+Sous Linux, ajoute `--with-deps` (c'est ce que fait la CI).
+
+### Tests unitaires (Vitest)
+
+Les tests sont à côté du code : `src/**/*.test.js` et `.test.jsx`. Les aides partagées (état de partie, fausse base, faux PeerJS, rendu des vues) sont dans `src/testing/`. Réutilise-les, ne les recopie pas (voir `CODING_STANDARDS.md`).
+
+```sh
+npm test                                       # tout, avec la couverture et les seuils
+npx vitest                                     # mode veille : relance les tests touchés à chaque sauvegarde
+npx vitest run src/game/engine.test.js         # un seul fichier
+npx vitest run -t "Chasseur"                   # les tests dont le nom contient « Chasseur »
+```
+
+- **Seuils de couverture** (dans `vite.config.js`, seul endroit où ils sont réglés) : `src/game/**` 90 % des lignes et 80 % des branches, `src/views/**` 70 % des lignes. On peut monter un seuil, jamais le baisser. `npx vitest` seul n'applique pas les seuils (pas de couverture). Seul `npm test` les vérifie.
+- **Garde-fous du dépôt** (`src/texte.test.js`) : aucun tiret cadratin dans le texte suivi par Git, aucune attente fixe dans les tests (`waitForTimeout`, `setTimeout(…, 500)`). Attends une condition (`vi.waitFor`, `findBy*`, un locator Playwright). Une absence à prouver se marque `// attente-negative: <raison>`.
+- Ce test lit `git ls-files` : un fichier neuf doit être ajouté à l'index (`git add`) pour être vérifié.
+- **Nouveau rôle ou pouvoir :** ajoute-le dans `ROLE_POWERS` (`src/game/rules.js`). `engine.test.js` échoue si un rôle de `game.md` n'a ni entrée ni exemption.
+
+### Tests de bout en bout (Playwright)
+
+Les parcours sont dans `e2e/parcours.spec.js`. `e2e/fixtures.js` coupe Internet (tout ce qui n'est pas `localhost` est refusé) et simule le serveur PeerJS. La caméra et le micro sont faux : aucun appareil requis.
+
+```sh
+npm run test:e2e                               # tout
+npx playwright test -g "voter"                 # un parcours par son nom
+npx playwright test --headed                   # avec une vraie fenêtre
+npx playwright test --ui                       # interface Playwright (pas à pas, chronologie)
+npx playwright show-trace test-results/<dossier>/trace.zip   # rejouer un échec
+```
+
+- Playwright construit l'app et lance `vite preview` sur le port 4173 (`webServer` dans `playwright.config.js`).
+- **Piège :** en local, si un `vite preview` tourne déjà sur 4173, Playwright le réutilise **sans reconstruire**. Tu testes alors un vieux `dist/`. Arrête-le, ou lance `npm run build` avant.
+- Un test qui échoue est rejoué une fois. La trace est gardée à l'échec, dans `test-results/` (ignoré par Git). En CI, le rapport HTML est publié comme artefact `playwright-report`.
+
+### La démo (`npm run demo`)
+
+Deux parties complètes, jouées par des robots à travers l'interface, dans de vraies fenêtres côte à côte : salle de jeu, tableau du MJ, écran de la maison. La première a un MJ, la seconde n'en a pas (la fausse horloge saute d'une cloche à l'autre). **Espace**, ou le bouton « Pause » de chaque fenêtre, met en pause les gestes et l'horloge.
+
+```sh
+npm run demo                                   # les deux parties
+npm run demo -- -g "sans MJ"                   # une seule
+DEMO_SCENARIO=7 npm run demo                   # un autre scénario (numéro de scenarios.md)
+DEMO_HEADLESS=1 npm run demo                   # sans fenêtre : sert à vérifier que la démo passe
+```
+
+| Variable | Rôle | Défaut |
+| --- | --- | --- |
+| `DEMO_SCENARIO` | Numéro du scénario de `scenarios.md`. S'il a deux effectifs (« 14 à 15 joueurs »), le plus petit. | `14` |
+| `DEMO_DELAY` | Millisecondes entre deux gestes. | `50` |
+| `DEMO_MANCHE` | Durée minimale d'une manche, en secondes (`0` : aussi vite que possible). | `0` |
+| `DEMO_HEADLESS` | `1` : joue sans fenêtre. | fenêtres |
+| `DEMO_HOLD` | `1` : garde les fenêtres ouvertes à la fin. | fermées |
+| `DEMO_LOG` | Non vide : affiche chaque clic et chaque saisie. Sert à trouver le geste qui bloque. | muet |
+
+- Les gestes échouent au bout de 10 s (`actionTimeout`), pour qu'un geste raté ne fige pas la démo sans un mot.
+- À la fin, la démo garde la partie dans `e2e/demo/sorties/` : `<partie>-recap.md` (même fichier que « Exporter le récap pour l'IA ») et `<partie>-partie.json` (l'état complet). Ce sont des parties de démo (joueurs J1 à J8), pas de vraies parties : ne mets jamais là un export réel (rôles secrets).
+- Même piège du port 4173 que pour l'e2e. La démo réutilise toujours un `preview` déjà lancé.
+- Le code est dans `e2e/demo/demo.js` (outils) et `e2e/demo/demo.spec.js` (les deux parties).
+
+### Si une démo ou un e2e échoue
+
+1. Relance en `DEMO_HEADLESS=1 DEMO_LOG=1` (démo) ou avec `--headed` (e2e) pour voir le dernier geste.
+2. Vérifie que `dist/` est à jour (voir le piège du port 4173).
+3. Une règle de résolution changée dans `Resolve.jsx` doit l'être aussi dans `src/game/auto.js` (partie sans MJ). La démo « sans MJ » casse sinon.
+4. Un changement de scénario change les effectifs et les horaires de cloche. Ne mets pas d'horaire en dur dans la démo : lis-les dans l'état (`ringNextBell`).
+
+### CI
+
+`.github/workflows/ci.yml` lance deux jobs sur chaque PR et chaque push sur `main` : `tests` (Vitest avec seuils, build, rapport de tests et de couverture posté en commentaire de PR par `scripts/ci-report.mjs`) et `e2e` (Playwright). La démo n'est pas dans la CI.
 
 ## Déployer
 

@@ -15,6 +15,8 @@ npm run verify    # test + build + e2e, à lancer avant de dire « fini »
 npm run demo      # à regarder : une partie avec MJ, une sans MJ, jouées par des robots dans 3 fenêtres. Espace = pause. Hors verify (e2e/demo/)
 ```
 
+Première fois : `npx playwright install chromium`. Un test seul : `npx vitest run <fichier>` ou `-t "nom"` (sans couverture ni seuils), `npx playwright test -g "nom"`, `npm run demo -- -g "sans MJ"`. Démo : `DEMO_SCENARIO=<n>` (numéro de `scenarios.md`), `DEMO_HEADLESS=1` (sans fenêtre, pour vérifier), `DEMO_LOG=1` (trace des gestes). Piège : un `vite preview` déjà lancé sur 4173 est réutilisé sans reconstruire, donc l'e2e et la démo testent un vieux `dist/`. Tout est détaillé dans le README, section « Tester ».
+
 Pas de lint. La CI (`.github/workflows/ci.yml`) lance les tests, le build et l'e2e, et poste un rapport de tests et de couverture en commentaire de PR (`scripts/ci-report.mjs`). Un push sur `main` déploie via `.github/workflows/pages.yml`.
 
 ## Architecture
