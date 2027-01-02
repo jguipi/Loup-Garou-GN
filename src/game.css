@@ -3,7 +3,10 @@ html:has(.game) { background: #080b1a; } /* le confessionnal pose un fond clair 
 body:has(.game) { background: radial-gradient(ellipse at top, #24234b, #080b1a) fixed; }
 .game { --bg: #080b1a; --panel: #141a3a; --line: #323955; --text: #e7e9f5; --muted: #a3a9c8; --gold: #f0c978; --blood: #e0525a; --teal: #59d3c3;
   max-width: 1300px; margin: 0 auto; padding: 20px; color: var(--text); font: 16px/1.5 system-ui, sans-serif; min-height: 100vh; }
-.game-loading { color: #e7e9f5; padding: 40px; }
+.game-loading { color: #e7e9f5; padding: 40px; display: flex; align-items: center; gap: 12px; }
+.spinner { width: 20px; height: 20px; border: 3px solid #e7e9f533; border-top-color: #e7e9f5; border-radius: 50%; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
 .game h1, .game h2, .game h3 { font-family: Georgia, serif; margin: 0 0 10px; color: var(--text); }
 .game h1 { color: var(--gold); font-size: 28px; letter-spacing: normal; font-weight: 700; }
 .game h2 { font-size: 21px; font-weight: 700; }

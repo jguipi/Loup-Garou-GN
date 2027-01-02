@@ -1,7 +1,9 @@
 // Partie sans MJ (bêta) : l'app résout la manche à la cloche, dans l'ordre des règles.
 import { describe, test, expect } from "vitest";
 import { announcements, currentQuest, inbox, isActive, liveEvents, lives, player, publicView, questTask, rumors } from "./engine.js";
-import { autoDue, autoResolve } from "./auto.js";
+import { readFileSync } from "node:fs";
+import { autoDue, autoResolve, autoSkip, needsGmToPlay } from "./auto.js";
+import { parseScenarios } from "./rules.js";
 import { byRole, env, mkGame, run, toManche } from "../testing/engine.js";
 
 const ROLES = ["Loup simple", "Loup simple", "Salvateur", "Soldat", "Voyante", "Idiot"];
@@ -307,5 +309,95 @@ describe("autoDue", () => {
     expect(autoDue(mkGame(ROLES, { bells }), at("20:46"))).toBe(false);
     expect(autoDue(run(s, { type: "pause" }), at("20:46"))).toBe(false);
     expect(autoDue(run(s, { type: "conclude", winner: "wolf", notes: "" }), at("20:46"))).toBe(false);
+  });
+});
+
+describe("correctifs de la revue", () => {
+  const lovers = () => {
+    let s = game(["Loup simple", "Loup simple", "Cupidon", "Soldat", "Voyante", "Idiot", "Chasseur"]);
+    s = run(s, { type: "action", actor: id(s, 2), power: "cupidon", targets: [id(s, 3), id(s, 4)] });
+    s = autoResolve(s, env);
+    return run(run(s, { type: "record", kind: "loss", target: id(s, 4) }), { type: "record", kind: "loss", target: id(s, 4), cause: "hunter" });
+  };
+
+  test("le lien des amoureux ne joue qu'une fois, pas à chaque manche", () => {
+    let s = autoResolve(lovers(), env); // manche 2 : l'amoureux meurt, l'autre perd 1 vie
+    expect(lives(s, id(s, 3))).toBe(1);
+    s = autoResolve(s, env);
+    s = autoResolve(s, env);
+    expect(lives(s, id(s, 3))).toBe(1);
+  });
+
+  test("le lien des amoureux passe même si l'autre a déjà perdu une vie cette manche", () => {
+    let s = lovers();
+    s = autoResolve(attack(attack(s, 0, 3), 1, 3), env);
+    expect(lives(s, id(s, 3))).toBe(0); // attaque + lien
+  });
+
+  test("le lien évité par une immunité n'est pas rejoué plus tard", () => {
+    let s = lovers();
+    s = run(s, { type: "record", kind: "avoided", target: id(s, 3), detail: "Immunité (bonus de quête) : Lien des amoureux" });
+    s = autoResolve(s, env);
+    expect(lives(s, id(s, 3))).toBe(2);
+  });
+
+  test("l'Infect ne convertit pas un joueur éliminé dans la même manche", () => {
+    let s = game(["Infect Père des Loups", "Loup simple", "Voyante", "Soldat", "Idiot", "Salvateur"]);
+    s = run(s, { type: "record", kind: "loss", target: id(s, 2) });
+    s = autoResolve(s, env);
+    s = run(run(s, { type: "action", actor: id(s, 1), power: "attaque", targets: [id(s, 2)] }), { type: "action", actor: id(s, 0), power: "infect", targets: [id(s, 2)] });
+    s = autoResolve(s, env);
+    expect(isActive(s, id(s, 2))).toBe(false);
+    expect(player(s, id(s, 2))).toMatchObject({ camp: "village", role: "Voyante" });
+    expect(inbox(s, id(s, 2))).toHaveLength(0);
+  });
+
+  test("l'Enfant sauvage déjà éliminé ne devient pas loup", () => {
+    let s = game(["Loup simple", "Loup simple", "Enfant sauvage", "Soldat", "Voyante", "Idiot"]);
+    s = run(s, { type: "action", actor: id(s, 2), power: "modele", targets: [id(s, 3)] });
+    s = run(run(s, { type: "record", kind: "loss", target: id(s, 2) }), { type: "record", kind: "loss", target: id(s, 2), cause: "hunter" });
+    s = autoResolve(attack(attack(s, 0, 3), 1, 3), env);
+    s = autoResolve(attack(attack(s, 0, 3), 1, 3), env);
+    expect(player(s, id(s, 2)).camp).toBe("village");
+  });
+
+  test("conseil final : exactement la moitié des vies perdues, les loups gagnent, avec le bon texte", () => {
+    let s = game();
+    s = run(run(s, { type: "record", kind: "loss", target: id(s, 0) }), { type: "record", kind: "loss", target: id(s, 1) });
+    while (!s.conclusion.winner) s = autoResolve(s, env);
+    expect(s.conclusion).toMatchObject({ winner: "wolf", notes: "Les loups n'ont pas perdu plus de la moitié de leurs vies : victoire des loups." });
+  });
+
+  test("cloche sonnée en retard : les suivantes glissent du même retard", () => {
+    const bells = ["19:00", "19:30", "19:50", "20:10", "20:20"].map((t, i) => ({ id: "b" + i, label: "C" + i, at: `2026-12-31T${t}:00Z` }));
+    const s = autoResolve(game(ROLES, { bells }), { ...env, now: () => "2026-12-31T20:30:30Z" }); // b1 (19:30) sonne avec 1 h de retard
+    const at = (st, k) => Date.parse(st.config.bells[k].at);
+    expect(at(s, 2) - Date.parse(bells[2].at)).toBeGreaterThanOrEqual(60 * 60000);
+    expect(at(s, 3) - at(s, 2)).toBe(20 * 60000); // la durée prévue des manches est gardée
+    expect(at(s, 1)).toBe(Date.parse(bells[1].at)); // la cloche déjà sonnée ne bouge pas
+  });
+
+  test("cloche à l'heure : rien ne bouge", () => {
+    const bells = ["20:00", "20:30", "20:50", "21:10", "21:20"].map((t, i) => ({ id: "b" + i, label: "C" + i, at: `2026-12-31T${t}:00Z` }));
+    const s = autoResolve(game(ROLES, { bells }), { ...env, now: () => "2026-12-31T20:30:30Z" }); // 30 s de retard : sous le seuil
+    expect(s.config.bells.map((b) => b.at)).toEqual(bells.map((b) => b.at));
+  });
+
+  test("autoSkip : la manche passe sans effet et la partie continue, jusqu'à la fin", () => {
+    let s = attack(attack(game(), 0, 4), 1, 4);
+    s = autoSkip(s, env);
+    expect(lives(s, id(s, 4))).toBe(2); // aucune attaque appliquée
+    expect(s.phase).toBe("2");
+    expect(s.control.resolving).toBe(false);
+    while (!s.conclusion.winner) s = autoSkip(s, env);
+    expect(texts(s)).toContain("la résolution a échoué");
+  });
+
+  test("sans MJ, un scénario dont tous les loups dépendent d'un humain n'est pas jouable", () => {
+    expect(needsGmToPlay(["Loup dormant", "Loup dormant", "Voyante"])).toBe(true);
+    expect(needsGmToPlay(["Loup simple", "Loup dormant", "Voyante"])).toBe(false);
+    expect(needsGmToPlay(["Joueur de flûte", "Voyante"])).toBe(false);
+    const list = parseScenarios(readFileSync(new URL("../../public/scenarios.md", import.meta.url), "utf8"));
+    expect(list.filter((sc) => needsGmToPlay(sc.roles)).map((sc) => sc.num)).toEqual(["18"]);
   });
 });

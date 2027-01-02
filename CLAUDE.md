@@ -12,6 +12,7 @@ npm run dev       # Vite sur :5173. Les règles sont sur / et le jeu sur /jeu/
 npm test          # vitest + couverture (tests à côté du code, src/**/*.test.js)
 npm run build     # dist/ (base './', marche sous /Loup-Garou-GN/)
 npm run verify    # test + build + e2e, à lancer avant de dire « fini »
+npm run demo      # à regarder : une partie avec MJ, une sans MJ, jouées par des robots dans 3 fenêtres. Espace = pause. Hors verify (e2e/demo/)
 ```
 
 Pas de lint. La CI (`.github/workflows/ci.yml`) lance les tests, le build et l'e2e, et poste un rapport de tests et de couverture en commentaire de PR (`scripts/ci-report.mjs`). Un push sur `main` déploie via `.github/workflows/pages.yml`.

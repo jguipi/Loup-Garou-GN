@@ -9,7 +9,7 @@ const fail = (message) => { throw new GameError(message); };
 export const defaultEnv = { now: () => new Date().toISOString(), id: () => crypto.randomUUID(), rng: Math.random };
 
 // auto : partie sans MJ (bêta). L'app résout les manches à la cloche, voir auto.js. quests : les quêtes du scénario qu'elle tire au sort.
-export function newState({ code, gm, bells, ballots = 2, confessionLimit = 2, confessionSeconds = 15, symbol = "", auto = false, scenario = "", quests = [], players }, env = defaultEnv) {
+export function newState({ code, gm, bells, ballots = 1, confessionLimit = 2, confessionSeconds = 15, symbol = "", auto = false, scenario = "", quests = [], players }, env = defaultEnv) {
   return {
     version: 2,
     config: { code, gm, bells, ballots, confessionLimit, confessionSeconds, symbol, auto, scenario, quests, started: env.now() },
@@ -66,7 +66,9 @@ export function powerLeft(state, actor, power) {
     game: () => true,
   }[power.quota.per];
   const granted = liveEvents(state).filter((e) => e.kind === "grant" && e.target === actor && e.data?.power === power.key).length;
-  return power.quota.max + granted - mine.filter(scope).length;
+  // L'Infect convertit « au lieu d'une attaque » : chaque conversion use une carte Attaque.
+  const swapped = power.key === "attaque" ? liveEvents(state).filter((e) => e.actor === actor && e.data?.power === "infect").length : 0;
+  return power.quota.max + granted - mine.filter(scope).length - swapped;
 }
 
 // L'autre amoureux de ce joueur (désigné par Cupidon), ou null.
@@ -261,15 +263,16 @@ export function resolveView(state, phase = state.phase) {
   if (loves) {
     const [a, b] = loves.data.targets;
     for (const [dead, other] of [[a, b], [b, a]]) {
-      const alreadyHit = ev.some((e) => e.target === other && e.kind === "loss" && /amoureux/i.test(e.detail));
+      // Le lien ne joue qu'une fois par partie, même si le mort l'est depuis des manches (évité par une immunité : compte aussi).
+      const alreadyHit = liveEvents(state).some((e) => e.target === other && ["loss", "avoided"].includes(e.kind) && /amoureux/i.test(e.detail));
       if (lives(state, dead) === 0 && lives(state, other) > 0 && !alreadyHit)
-        chain.push({ text: `${player(state, dead).name} est éliminé(e). Son amoureux(se) ${player(state, other).name} perd 1 vie.`, cmd: { type: "record", kind: "loss", target: other, detail: "Lien des amoureux" } });
+        chain.push({ text: `${player(state, dead).name} est éliminé(e). Son amoureux(se) ${player(state, other).name} perd 1 vie.`, cmd: { type: "record", kind: "loss", target: other, cause: "lovers", detail: "Lien des amoureux" } });
     }
   }
   const model = liveEvents(state).find((e) => e.data?.power === "modele");
   if (model && lives(state, model.data.targets[0]) === 0) {
     const child = player(state, model.actor);
-    if (child.camp !== "wolf") chain.push({ text: `Le modèle de ${child.name} est éliminé. L'Enfant sauvage devient loup.`, cmd: { type: "setCamp", id: child.id, camp: "wolf" } });
+    if (child.camp !== "wolf" && lives(state, child.id) > 0) chain.push({ text: `Le modèle de ${child.name} est éliminé. L'Enfant sauvage devient loup.`, cmd: { type: "setCamp", id: child.id, camp: "wolf" } });
   }
   const fire = ev.find((e) => e.data?.power === "embrasement");
   if (fire) {
@@ -404,6 +407,7 @@ const COMMANDS = {
     const [min, max] = Array.isArray(power.targets) ? power.targets : [power.targets, power.targets];
     if (targets.length < min || targets.length > max || new Set(targets).size !== targets.length) fail(`Choisis ${min === max ? min : `${min} à ${max}`} joueur(s) différents.`);
     targets.forEach((id) => { if (!isActive(state, id)) fail(`${needPlayer(state, id).name} est déjà éliminé(e).`); });
+    if (key === "infect" && availablePowers(state, actor).find((x) => x.key === "attaque")?.left <= 0) fail("Convertir remplace une carte Attaque : tu n'en as plus.");
     if (key === "embrasement" && Number(state.phase) < 2) fail("L'Embrasement se lance à partir de la manche 2.");
     if (power.choices && !power.choices.some(([v]) => v === choice)) fail("Fais un choix.");
     if (power.text && !String(text || "").trim()) fail("Écris ta question.");
@@ -577,7 +581,7 @@ const COMMANDS = {
     if (kind === "loss") {
       if (!isActive(state, target)) fail("Ce joueur est déjà éliminé.");
       const lost = liveEvents(state).some((e) => e.target === target && e.phase === state.phase && e.kind === "loss");
-      if (lost && cause !== "hunter" && cause !== "fire") fail("Une seule vie perdue par manche. Seuls le tir du Chasseur et l'Embrasement peuvent dépasser cette limite.");
+      if (lost && !["hunter", "fire", "lovers"].includes(cause)) fail("Une seule vie perdue par manche. Seuls le tir du Chasseur, l'Embrasement et le lien des amoureux peuvent dépasser cette limite.");
       delta = -1;
       if (cause === "hunter") reason = "Tir du Chasseur" + (reason ? " : " + reason : "");
     }

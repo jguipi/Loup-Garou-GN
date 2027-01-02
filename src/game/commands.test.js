@@ -548,3 +548,41 @@ describe("cloches, manches, pause", () => {
     assert.strictEqual(run(s, { type: "resume" }), s);
   });
 });
+
+describe("Infect : convertir remplace une attaque", () => {
+  const infect = () => mkGame(["Infect Père des Loups", "Loup simple", "Voyante", "Soldat", "Idiot", "Salvateur"], { env });
+  const play = (s, power, to) => run(s, { type: "action", actor: s.players[0].id, power, targets: [s.players[to].id] });
+  const cards = (s) => availablePowers(s, s.players[0].id).find((p) => p.key === "attaque").left;
+  test("chaque conversion use une carte Attaque", () => {
+    let s = play(infect(), "infect", 2);
+    assert.equal(cards(s), 2);
+    s = play(play(toManche(s, "2"), "attaque", 3), "attaque", 4);
+    assert.equal(cards(s), 0);
+  });
+  test("sans carte Attaque restante, pas de conversion", () => {
+    let s = infect();
+    for (const ph of ["1", "2", "3"]) { s = play(s, "attaque", 2 + Number(ph)); if (ph !== "3") s = toManche(s, String(Number(ph) + 1)); }
+    refused(s, { type: "action", actor: s.players[0].id, power: "infect", targets: [s.players[2].id] }, /remplace une carte Attaque/);
+  });
+});
+
+test("bellTimes : après minuit c'est le lendemain, et une partie sans MJ lancée en retard commence maintenant", async () => {
+  const { bellTimes } = await import("./rules.js");
+  const now = new Date(2026, 11, 31, 22, 0);
+  const local = (iso) => new Date(iso);
+  const after = bellTimes(["23:00", "23:50", "00:20"], false, now).map(local);
+  assert.equal(after[2].getDate(), 1);
+  assert.ok(after[0] < after[1] && after[1] < after[2]);
+  const late = bellTimes(["20:30", "20:45"], true, now).map(local); // 1 h 30 de retard
+  assert.equal(late[0].getTime(), now.getTime());
+  assert.equal(late[1].getTime() - late[0].getTime(), 15 * 60000);
+  assert.equal(bellTimes(["20:30"], false, now).map(local)[0].getHours(), 20); // avec MJ : inchangé
+});
+
+test("par défaut : 1 bulletin par joueur et par manche", async () => {
+  const { newState } = await import("./engine.js");
+  let s = newState({ code: "ABCD", gm: {}, bells: [], players: ["Voyante", "Salvateur", "Reclus"].map((role, i) => ({ name: "J" + i, role })) }, env);
+  s = run(s, { type: "vote", actor: s.players[0].id, target: s.players[1].id });
+  refused(s, { type: "vote", actor: s.players[0].id, target: s.players[2].id }, /plus de bulletin/);
+  assert.equal(ballotsLeft(toManche(s, "2"), s.players[0].id), 1); // un bulletin neuf à la manche suivante
+});

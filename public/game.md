@@ -323,7 +323,7 @@ Il faut donc annoncer clairement les périodes pendant lesquelles les actions pe
 
 ## 7. Le vote continu du village
 
-Le vote se fait sur l'écran de la salle de jeu, onglet « Voter ». Chaque joueur actif reçoit plusieurs bulletins de vote (2 par manche, réglable par le maître du jeu). Sans l'application, on installe une urne avec un panneau :
+Le vote se fait sur l'écran de la salle de jeu, onglet « Voter ». Chaque joueur actif reçoit plusieurs bulletins de vote (1 par manche, réglable par le maître du jeu). Sans l'application, on installe une urne avec un panneau :
 
 **VOTE DU VILLAGE**
 
@@ -936,5 +936,6 @@ Ce qui n'existe pas dans cette version :
 - Les missions individuelles : ni mission secrète, ni mission de fantôme. Seules les quêtes de groupe restent.
 - Les corrections : une erreur ne peut pas être réparée.
 - Les rôles qui dépendent d'un humain, sans effet : Lavandière, Détective, Empathe, Montreur d'ours, Gitane, Maire, Saint, Loup dormant.
+- Le scénario 18 (Le réveil) : ses deux loups sont dormants et ne se réveillent jamais sans maître du jeu. L'application ne le propose pas.
 - Un converti (Infect, Enfant sauvage) devient un Loup simple : 3 cartes Attaque au lieu de 2.
 

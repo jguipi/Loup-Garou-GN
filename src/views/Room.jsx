@@ -54,6 +54,7 @@ function RoomInner({ host, sync }) {
       </header>
 
       <Timeline tl={timeline(state)} />
+      {c.auto && <AutoError />}
       {c.auto && <p className="warn">Partie sans MJ (bêta) : cette fonction est en test. Si quelque chose ne va pas, note-le et dis-le à l'organisateur.</p>}
       {ending && <Ending ending={ending} />}
       {ending && c.auto && <EndingText store={host} state={state} />}
@@ -82,6 +83,22 @@ function RoomInner({ host, sync }) {
         </>
       )}
     </main>
+  );
+}
+
+// Partie sans MJ : la résolution d'une cloche a planté. Sans ça, la partie resterait bloquée sans un mot.
+function AutoError() {
+  const { autoError, retryAuto, skipAuto } = useSession();
+  if (!autoError) return null;
+  return (
+    <section className="panel" role="alert">
+      <h2>La résolution de la manche a échoué</h2>
+      <p className="error">{autoError}</p>
+      <div className="row">
+        <button onClick={retryAuto}>Réessayer</button>
+        <button className="secondary" onClick={() => { if (window.confirm("Passer la manche sans aucun effet (attaques, votes, pouvoirs) ?")) skipAuto(); }}>Passer la manche sans effet</button>
+      </div>
+    </section>
   );
 }
 

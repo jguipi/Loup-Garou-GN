@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { go, useSession } from "../session.jsx";
 import { newState, GameError } from "../game/engine.js";
 import { hashSecret } from "../game/crypto.js";
-import { DEFAULT_TIMES, SOLO_ROLES, defaultCamp, wolfCount } from "../game/rules.js";
+import { DEFAULT_TIMES, SOLO_ROLES, bellTimes, defaultCamp, wolfCount } from "../game/rules.js";
 import { NEEDS_GM } from "../game/auto.js";
 import { loadAll, standings } from "../game/leaderboard.js";
 import ScenarioPicker from "./ScenarioPicker.jsx";
@@ -15,13 +15,6 @@ const LABELS = [
   "Intervention 5 : conseil final",
 ];
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[b % 31]).join("");
-
-function todayAt(time) {
-  const [h, m] = time.split(":").map(Number);
-  const d = new Date();
-  d.setHours(h, m, 0, 0);
-  return d.toISOString();
-}
 
 export default function Setup() {
   const { host, roles, scenarios, startNewGame } = useSession();
@@ -96,7 +89,7 @@ export default function Setup() {
       if (host && !window.confirm("Une partie existe déjà dans ce navigateur. La remplacer ? Sauvegarde-la d'abord si besoin.")) return;
       const state = newState({
         code: newCode(), gm: auto ? null : await hashSecret(password), auto, symbol, scenario, quests: auto ? hidden.quests : [],
-        bells: times.map((t, i) => ({ id: "b" + (i + 1), label: LABELS[i], at: todayAt(t) })),
+        bells: bellTimes(times, auto).map((at, i) => ({ id: "b" + (i + 1), label: LABELS[i], at })),
         players: auto
           ? shuffled(hidden.roles).map((role, i) => ({ name: filled[i].name.trim(), role })) // tirage au lancement : personne ne voit qui a quoi
           : filled.map((p) => ({ name: p.name.trim(), role: p.role })),

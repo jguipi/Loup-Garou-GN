@@ -126,7 +126,7 @@ export const mergeRecords = (base, later) =>
 
 // Le fichier publié avec le site, lu depuis /jeu/. Absent ou illisible (hors ligne, dev) : pas de parties publiées.
 export async function loadPublished() {
-  try { return parseExport(await (await fetch("../classement.json")).text()); } catch { return []; }
+  try { return parseExport(await (await fetch("../classement.json", { signal: AbortSignal.timeout(8000) })).text()); } catch { return []; } // réseau lent : on n'attend pas plus de 8 s
 }
 // Ce que montre la page : les parties publiées, plus celles de cet ordinateur (qui priment).
 export const loadAll = async () => mergeRecords(await loadPublished(), await loadRecords());

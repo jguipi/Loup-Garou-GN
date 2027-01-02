@@ -10,6 +10,12 @@ import {
 // Rôles dont le pouvoir dépend d'un humain : sans MJ, ils n'ont aucun effet. Le Setup prévient.
 export const NEEDS_GM = ["Lavandière", "Détective", "Empathe", "Montreur d'ours", "Gitane", "Maire", "Saint", "Loup dormant"];
 
+// Sans MJ, un scénario dont tous les loups dépendent d'un humain n'a pas de jeu (scénario 18 : deux Loups dormants qui ne se réveillent jamais).
+export const needsGmToPlay = (roles) => {
+  const wolves = roles.filter((r) => defaultCamp(r) === "wolf");
+  return wolves.length > 0 && wolves.every((r) => NEEDS_GM.includes(r));
+};
+
 export function autoDue(state, now = Date.now()) {
   const bell = nextBell(state);
   return !!(state.config.auto && bell && !state.conclusion.winner && !state.control.pausedAt && new Date(bell.at).getTime() <= now);
@@ -20,6 +26,7 @@ const names = (list) => list.map((p) => p.name).join(", ");
 
 // Sonne la cloche, résout la manche, puis ouvre la suivante ou conclut la partie.
 export function autoResolve(state, env = defaultEnv) {
+  const rung = nextBell(state);
   let s = settleQuest(apply(state, { type: "ring" }, env), env); // votes secrets de la quête : ceux reçus avant la cloche comptent
   const phase = s.phase;
   const before = new Map(s.players.map((p) => [p.id, lives(s, p.id)]));
@@ -32,10 +39,11 @@ export function autoResolve(state, env = defaultEnv) {
   const bonus = reward?.to && quest.bonus ? { ...quest.bonus, to: reward.to } : null;
   const advantage = reward?.advantage ? reward : null;
   const immune = bonus?.bonus === "Immunité" && isActive(s, bonus.to) ? bonus.to : null;
-  const loss = (target, extra = {}) => (target === immune ? avoided(target, "Immunité (bonus de quête)") : go({ type: "record", kind: "loss", target, ...extra }));
+  const loss = (target, extra = {}) => (target === immune ? avoided(target, "Immunité (bonus de quête)" + (extra.detail ? " : " + extra.detail : "")) : go({ type: "record", kind: "loss", target, ...extra }));
   const avoided = (target, detail) => go({ type: "record", kind: "avoided", target, detail });
   // Un converti devient un Loup simple : il reçoit le symbole et ses cartes Attaque (3, pas 2, simplification de la bêta).
   const convert = (id) => {
+    if (!isActive(s, id) || player(s, id).camp === "wolf") return; // un éliminé ou un loup n'est pas converti
     go({ type: "setCamp", id, camp: "wolf" });
     if (defaultCamp(player(s, id).role) !== "wolf") go({ type: "setRole", id, role: "Loup simple" });
     tell(id, "Tu as été converti(e) : tu es maintenant un loup. Ta carte a changé.", `convert-${id}`);
@@ -170,10 +178,26 @@ export function autoResolve(state, env = defaultEnv) {
 
   const check = winCheck(s);
   if (!check.winner && phase !== "4") {
-    s = proposeQuest(s, phase, env);
-    return apply(s, { type: "openManche", phase: String(Number(phase) + 1) }, env);
+    return openNext(proposeQuest(s, phase, env), phase, rung, env);
   }
   return conclude(s, check, env);
+}
+
+// Ouvre la manche suivante. Cloche sonnée en retard (ordinateur endormi, onglet fermé) : les suivantes glissent du même retard,
+// sinon les manches restantes se résoudraient à la seconde, sans que personne puisse jouer.
+const LATE_MS = 60000;
+function openNext(s, phase, rung, env) {
+  const late = rung ? new Date(env.now()) - new Date(rung.at) : 0;
+  if (late > LATE_MS) s = apply(s, { type: "shiftBells", minutes: late / 60000 }, env);
+  return apply(s, { type: "openManche", phase: String(Number(phase) + 1) }, env);
+}
+
+// Secours quand la résolution plante : la cloche sonne, la manche passe sans effet, la partie continue.
+export function autoSkip(state, env = defaultEnv) {
+  const phase = state.phase, rung = nextBell(state);
+  const s = apply(apply(state, { type: "ring" }, env), { type: "announce", text: `${PHASES[phase]} : la résolution a échoué, la manche passe sans effet.` }, env);
+  const check = winCheck(s);
+  return phase === "4" || check.winner ? conclude(s, check, env) : openNext(s, phase, rung, env);
 }
 
 const RUMOR = "📜 Rumeur : ";
@@ -199,7 +223,7 @@ function conclude(s, check, env) {
       const lost = wolves.reduce((n, p) => n + MAX_LIVES - lives(s, p.id), 0);
       [winner, text] = lost * 2 > wolves.length * MAX_LIVES
         ? ["village", "Les loups ont perdu plus de la moitié de leurs vies : victoire du village."]
-        : ["wolf", "Les loups ont gardé plus de la moitié de leurs vies : victoire des loups."];
+        : ["wolf", "Les loups n'ont pas perdu plus de la moitié de leurs vies : victoire des loups."];
     } else {
       const active = s.players.filter((p) => isActive(s, p.id)).length;
       [winner, text] = active * 2 > s.players.length

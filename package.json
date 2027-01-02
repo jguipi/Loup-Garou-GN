@@ -10,7 +10,8 @@
     "test": "vitest run --coverage",
     "test:e2e": "playwright test",
     "classement": "node scripts/classement.mjs",
-    "verify": "npm test && npm run build && npm run test:e2e"
+    "verify": "npm test && npm run build && npm run test:e2e",
+    "demo": "playwright test -c playwright.demo.config.js"
   },
   "dependencies": {
     "peerjs": "^1.5.4",

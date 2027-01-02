@@ -49,6 +49,21 @@ export const DEFAULT_TIMES = {
   small: ["20:30", "20:45", "21:00", "21:15", "21:30"],
 };
 
+// Heures « HH:MM » du jour en dates ISO. Une heure plus petite que la précédente tombe après minuit : le lendemain.
+// startNow (partie sans MJ) : lancée après l'heure du début, tout glisse pour que le jeu commence maintenant.
+export function bellTimes(times, startNow = false, now = new Date()) {
+  let prev = 0;
+  const at = times.map((t) => {
+    const [h, m] = t.split(":").map(Number);
+    const d = new Date(now);
+    d.setHours(h, m, 0, 0);
+    while (d.getTime() < prev) d.setDate(d.getDate() + 1);
+    return (prev = d.getTime());
+  });
+  const late = startNow ? Math.max(0, now.getTime() - at[0]) : 0;
+  return at.map((ms) => new Date(ms + late).toISOString());
+}
+
 // Pouvoirs joués par le joueur. targets = nombre de cibles (n ou [min, max]).
 // quota.per : manche | game | pair (1 fois par paire de manches). info : le MJ doit répondre.
 const P = (key, label, targets, quota, extra = {}) => ({ key, label, targets, quota, ...extra });

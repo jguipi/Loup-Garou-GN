@@ -54,7 +54,7 @@ export default function Resolve({ store, state }) {
               {e.data.power === "tir" && <Life target={t} cause="hunter" label="Perd 1 vie (Chasseur)" />}
               {e.data.power === "corbeau" && <button className="tiny" onClick={() => run({ type: "record", kind: "vote", target: t, weight: 2, detail: "Corbeau : 2 bulletins" })}>+2 bulletins</button>}
               {e.data.power === "charme" && e.data.targets.map((id) => <button className="tiny" key={id} onClick={() => run({ type: "setFlag", id, flag: "charmed", value: true })}>Charmer {name(state, id)}</button>)}
-              {e.data.power === "infect" && <button className="tiny" onClick={() => run({ type: "setCamp", id: t, camp: "wolf" })}>Convertir en loup</button>}
+              {e.data.power === "infect" && <button className="tiny" disabled={!isActive(state, t)} onClick={() => run({ type: "setCamp", id: t, camp: "wolf" })}>Convertir en loup</button>}
               <Void e={e} />
             </li>
           );
