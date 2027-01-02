@@ -83,3 +83,18 @@ test("faits marquants : l'onglet n'existe que si une partie en a", async () => {
   expect(screen.getByRole("heading", { name: /12\. Sans voyante/ })).toBeTruthy();
   await assertAccessible(container);
 });
+
+test("exporter : copie le contenu du classement", async () => {
+  const user = userEvent.setup();
+  const write = vi.fn().mockResolvedValue();
+  await mount(async () => {
+    const lb = await import("../game/leaderboard.js");
+    const game = { id: "x-2", date: "2026-12-31T21:30:00.000Z", result: "wolf", players: [{ name: "Gab", role: "Salvateur", wolf: false, won: false }] };
+    await lb.importRecords({ text: async () => lb.exportFile([game]) });
+  });
+  Object.defineProperty(navigator, "clipboard", { value: { writeText: write }, configurable: true });
+  await user.click(await screen.findByRole("button", { name: /Copier le contenu/ }));
+  expect(write).toHaveBeenCalledOnce();
+  expect(JSON.parse(write.mock.calls[0][0]).games.some((g) => g.id === "x-2")).toBe(true);
+  expect((await screen.findByRole("status")).textContent).toBe("Copié.");
+});

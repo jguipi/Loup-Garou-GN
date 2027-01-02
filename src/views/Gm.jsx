@@ -12,7 +12,7 @@ import { downloadBackup, downloadFile } from "../game/backup.js";
 import { getClipFile, listClips } from "../confessional/lib/recordingsApi.js";
 import { montageManifest, montageReadme } from "../game/montage.js";
 import { loadLastExport, recordExport, unexportedClips, wipeEverything, wipeVideos } from "../game/cleanup.js";
-import { clearRecords, exportFile, importRecords, loadAll } from "../game/leaderboard.js";
+import { clearRecords, exportFile, gameRecord, importRecords, loadAll, publishUrl } from "../game/leaderboard.js";
 import { createClipsArchive } from "../confessional/lib/zip.js";
 import { Hearts, Msg, Timeline, formatClock, useAction } from "./shared.jsx";
 import Resolve from "./Resolve.jsx";
@@ -363,6 +363,7 @@ function Finish({ store, state }) {
   const [info, setInfo] = useState(ended?.info || "");
   const [reveal, setReveal] = useState(ended?.reveal ?? true);
   const early = state.phase !== "4";
+  const record = ended && gameRecord(state), publishLink = record && publishUrl(record);
   const end = () => {
     if (!ended && early && !window.confirm(`Le conseil final n'a pas eu lieu (on est en ${PHASES[state.phase]}). Terminer la partie quand même ?`)) return;
     run({ type: "endGame", message: msg, info, reveal }, ended ? "Texte mis à jour." : "Partie terminée.");
@@ -379,6 +380,7 @@ function Finish({ store, state }) {
       </div>
       <div className="row">
         <button disabled={!state.conclusion.winner} onClick={end}>{ended ? "Mettre à jour le texte" : "Terminer la partie"}</button>
+        {ended && publishLink && <a className="button secondary" href={publishLink} target="_blank" rel="noopener noreferrer">Publier dans le classement</a>}
         {ended && <button className="secondary" onClick={() => run({ type: "reopenGame" }, "Partie rouverte. Votes et actions restent fermés.")}>Rouvrir la partie</button>}
       </div>
       <p className="muted">Ferme les votes et les actions. Le message et les informations sont publics, n'y mets aucun secret.</p>
@@ -419,7 +421,7 @@ function LeaderboardFiles() {
           <input type="file" accept="application/json" hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) attempt(async () => `${await importRecords(file)} partie(s) lue(s), ajoutées à cet ordinateur.`); }} />
         </label>
       </div>
-      <p className="muted">L'export contient toutes les parties (publiées et de cet ordinateur). L'import ajoute les parties absentes, sans doublon. Pour publier sur le site : lance le workflow « Classement » sur GitHub (colle le contenu du fichier), ou <code>npm run classement -- fichier.json</code> puis commit.</p>
+      <p className="muted">L'export contient toutes les parties (publiées et de cet ordinateur). L'import ajoute les parties absentes, sans doublon. Pour publier sur le site : bouton « Publier dans le classement » à la fin de la partie (ouvre une issue GitHub, un workflow fait le reste), ou le workflow « Classement » à la main (colle le contenu du fichier), ou <code>npm run classement -- fichier.json</code> puis commit.</p>
       <Msg message={message} />
     </section>
   );

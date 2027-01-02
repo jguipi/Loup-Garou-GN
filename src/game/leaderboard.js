@@ -110,6 +110,15 @@ export function parseExport(raw) {
   if (!ok) throw new Error("Ce fichier n'est pas un classement.");
   return data.games;
 }
+// Lien « nouvelle issue » GitHub avec la partie déjà dans le texte : pas de jeton, pas de serveur. Le workflow Classement
+// (déclencheur issues) la fusionne et ouvre une pull request. null si le lien serait trop long pour GitHub (~8 000 caractères).
+export const REPO_URL = "https://github.com/jguipi/Loup-Garou-GN";
+export function publishUrl(record) {
+  const json = JSON.stringify({ version: 1, games: [record] });
+  const body = `\`\`\`json\n${json}\n\`\`\`\n\nUne partie à publier dans le classement. Les noms des joueurs seront publics : vérifie-les avant d'envoyer.`;
+  const url = `${REPO_URL}/issues/new?title=${encodeURIComponent(`Classement : ${record.id}`)}&body=${encodeURIComponent(body)}`;
+  return url.length <= 7500 ? url : null;
+}
 export const exportFile = (games) => JSON.stringify({ version: 1, games }, null, 2) + "\n";
 // Fusion par identifiant de partie : dans `later`, une ligne remplace celle de `base`. Rejouer la même fusion ne change rien.
 export const mergeRecords = (base, later) =>

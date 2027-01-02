@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { go } from "../session.jsx";
 import { RESULTS } from "../game/rules.js";
-import { history, loadAll, powerLabel, resultShares, standings } from "../game/leaderboard.js";
+import { downloadFile } from "../game/backup.js";
+import { exportFile, history, loadAll, powerLabel, resultShares, standings } from "../game/leaderboard.js";
 import { BarList, COLORS, FormStrip, SplitBar, Tile } from "./charts.jsx";
 import { Powers, Scenarios } from "./Dashboards.jsx";
 
@@ -9,6 +10,7 @@ import { Powers, Scenarios } from "./Dashboards.jsx";
 export default function Leaderboard() {
   const [records, setRecords] = useState(null);
   const [tab, setTab] = useState("classement");
+  const [copied, setCopied] = useState("");
   const [picked, setPicked] = useState(null); // nom du joueur dont on montre les statistiques
   useEffect(() => {
     const load = () => loadAll().then(setRecords);
@@ -26,6 +28,7 @@ export default function Leaderboard() {
   const rows = standings(records);
   const pct = (s) => Math.round((100 * s.wins) / s.games);
   const shares = resultShares(records);
+  const copy = async () => { try { await navigator.clipboard.writeText(exportFile(records)); setCopied("Copié."); } catch { setCopied("Copie impossible : utilise le fichier."); } };
   const one = rows.find((s) => s.name === picked);
   return (
     <main className="game">
@@ -33,6 +36,13 @@ export default function Leaderboard() {
         <div><h1>Classement</h1><p className="muted">{records.length} partie{records.length > 1 ? "s" : ""} terminée{records.length > 1 ? "s" : ""}. Mis à jour à la fin de chaque partie.</p></div>
         <div className="row"><a href="../">Page d'accueil</a><a href="#/">Menu du jeu</a><button className="secondary" onClick={() => go("#/salle")}>Salle de jeu</button></div>
       </header>
+      {rows.length > 0 && (
+        <div className="row">
+          <button className="secondary" onClick={() => downloadFile(exportFile(records), "application/json", `classement-${new Date().toISOString().slice(0, 10)}.json`)}>Exporter le classement (fichier)</button>
+          <button className="secondary" onClick={copy}>Copier le contenu (pour le workflow GitHub)</button>
+          {copied && <span role="status" className="muted">{copied}</span>}
+        </div>
+      )}
       {rows.length > 0 && <nav className="tabs" aria-label="Tableaux de bord">{[["classement", "Classement"], ["pouvoirs", "Rôles et pouvoirs"], ["scenarios", "Scénarios"], ...(records.some((g) => g.highlights?.length) ? [["faits", "Faits marquants"]] : [])].map(([k, l]) => <button key={k} className={tab === k ? "active" : "secondary"} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}</nav>}
       {tab === "pouvoirs" && rows.length > 0 && <Powers records={records} players={rows} />}
       {tab === "faits" && [...records].reverse().filter((g) => g.highlights?.length).map((g) => (

@@ -56,6 +56,7 @@ describe("onglet Fin de partie", () => {
     await user.click(screen.getByRole("button", { name: "Terminer la partie" }));
     expect(confirm).toHaveBeenCalledTimes(2);
     expect(await screen.findByRole("heading", { name: /Partie terminée/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Publier dans le classement" }).href).toMatch(/\/issues\/new\?title=Classement/);
     expect(screen.getByRole("heading", { name: "Récap de la partie" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Rouvrir la partie" }));
     expect(await screen.findByRole("heading", { name: "Terminer la partie" })).toBeTruthy();

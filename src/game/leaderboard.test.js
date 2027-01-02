@@ -143,3 +143,14 @@ describe("ce que la partie a fait", () => {
     expect(powerLabel("bloque")).toBe("Bloquer un pouvoir");
   });
 });
+
+test("publishUrl : issue GitHub avec la partie dans un bloc json, ou null si trop long", async () => {
+  const { publishUrl } = await import("./leaderboard.js");
+  const game = { id: "T-1", date: "2027-01-01T20:00:00.000Z", result: "wolf", players: [{ name: "Gab", role: "Salvateur", wolf: false, won: false }] };
+  const url = new URL(publishUrl(game));
+  expect(url.pathname).toBe("/jguipi/Loup-Garou-GN/issues/new");
+  expect(url.searchParams.get("title")).toBe("Classement : T-1");
+  const json = url.searchParams.get("body").match(/```json\n([\s\S]*?)\n```/)[1];
+  expect(JSON.parse(json)).toEqual({ version: 1, games: [game] });
+  expect(publishUrl({ ...game, players: Array.from({ length: 400 }, (_, i) => ({ name: `Joueur ${i}`, role: "Voyante", wolf: false, won: false })) })).toBeNull();
+});

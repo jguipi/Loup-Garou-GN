@@ -1,8 +1,13 @@
 name: Classement
-# À lancer à la main (Actions, « Run workflow ») par un admin : colle le contenu d'un export de classement,
-# le workflow le fusionne dans public/classement.json et ouvre une pull request. Le merge déploie le site.
+# Deux façons de publier une partie. Dans les deux cas, le workflow fusionne dans public/classement.json et ouvre une pull request.
+# Le merge déploie le site.
+#  1. Automatique : le bouton « Publier dans le classement » (Tableau du MJ, Fin de partie) ouvre une issue « Classement : <id> »
+#     avec la partie en JSON. Seuls le propriétaire et les collaborateurs du dépôt comptent : l'issue d'un inconnu est ignorée.
+#  2. À la main (Actions, « Run workflow ») : colle le contenu d'un export de classement.
 # Réglage requis : Settings, Actions, General, « Allow GitHub Actions to create and approve pull requests ».
 on:
+  issues:
+    types: [opened]
   workflow_dispatch:
     inputs:
       json:
@@ -11,26 +16,41 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 jobs:
   merge:
     runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (startsWith(github.event.issue.title, 'Classement :') &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      # Passé par une variable d'environnement : jamais collé dans le script.
-      - name: Fusionner l'export
+      # Le texte (saisi ou issue) passe par une variable d'environnement : jamais collé dans le script.
+      - name: Lire l'export
         env:
           EXPORT: ${{ inputs.json }}
+          BODY: ${{ github.event.issue.body }}
         run: |
-          printf '%s' "$EXPORT" > "$RUNNER_TEMP/export.json"
-          node scripts/classement.mjs "$RUNNER_TEMP/export.json" | tee "$RUNNER_TEMP/resume.txt"
+          if [ "$GITHUB_EVENT_NAME" = "issues" ]; then
+            node -e 'const m = process.env.BODY.match(/```json\s*([\s\S]*?)```/); if (!m) { console.error("Aucun bloc json dans l'"'"'issue."); process.exit(1); } process.stdout.write(m[1]);' > "$RUNNER_TEMP/export.json"
+          else
+            printf '%s' "$EXPORT" > "$RUNNER_TEMP/export.json"
+          fi
+      - name: Fusionner l'export
+        run: node scripts/classement.mjs "$RUNNER_TEMP/export.json" | tee "$RUNNER_TEMP/resume.txt"
       - name: Ouvrir la pull request
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- public/classement.json; then echo "Rien de nouveau : aucune pull request."; exit 0; fi
+          if git diff --quiet -- public/classement.json; then
+            echo "Rien de nouveau : aucune pull request."
+            if [ "$GITHUB_EVENT_NAME" = "issues" ]; then gh issue close "${{ github.event.issue.number }}" --comment "Cette partie est déjà dans le classement publié."; fi
+            exit 0
+          fi
           branch="classement-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -38,5 +58,14 @@ jobs:
           git add public/classement.json
           git commit -m "Classement : nouvelles parties"
           git push origin "$branch"
-          gh pr create --base main --head "$branch" --title "Classement : nouvelles parties" \
-            --body "$(cat "$RUNNER_TEMP/resume.txt")"$'\n\nVérifie les noms des joueurs avant de fusionner : le fichier est public.'
+          url=$(gh pr create --base main --head "$branch" --title "Classement : nouvelles parties" \
+            --body "$(cat "$RUNNER_TEMP/resume.txt")"$'\n\nVérifie les noms des joueurs avant de fusionner : le fichier est public.')
+          echo "$url"
+          if [ "$GITHUB_EVENT_NAME" = "issues" ]; then
+            gh issue close "${{ github.event.issue.number }}" --comment "Pull request ouverte : $url"
+          fi
+      - name: Prévenir si l'issue est refusée
+        if: failure() && github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue comment "${{ github.event.issue.number }}" --body "Le workflow n'a pas pu lire cette partie (voir l'onglet Actions). Le JSON doit être dans un bloc json et valide."
