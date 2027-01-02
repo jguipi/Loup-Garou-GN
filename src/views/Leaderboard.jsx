@@ -16,6 +16,12 @@ export default function Leaderboard() {
     window.addEventListener("leaderboard", load);
     return () => window.removeEventListener("leaderboard", load);
   }, []);
+  useEffect(() => {
+    if (!picked) return;
+    const esc = (e) => e.key === "Escape" && setPicked(null);
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [picked]);
   if (!records) return <p className="game-loading">Chargement…</p>;
   const rows = standings(records);
   const pct = (s) => Math.round((100 * s.wins) / s.games);
@@ -27,8 +33,15 @@ export default function Leaderboard() {
         <div><h1>Classement</h1><p className="muted">{records.length} partie{records.length > 1 ? "s" : ""} terminée{records.length > 1 ? "s" : ""}. Mis à jour à la fin de chaque partie.</p></div>
         <div className="row"><a href="#/">Accueil</a><button className="secondary" onClick={() => go("#/salle")}>Salle de jeu</button></div>
       </header>
-      {rows.length > 0 && <nav className="tabs" aria-label="Tableaux de bord">{[["classement", "Classement"], ["pouvoirs", "Rôles et pouvoirs"], ["scenarios", "Scénarios"]].map(([k, l]) => <button key={k} className={tab === k ? "active" : "secondary"} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}</nav>}
+      {rows.length > 0 && <nav className="tabs" aria-label="Tableaux de bord">{[["classement", "Classement"], ["pouvoirs", "Rôles et pouvoirs"], ["scenarios", "Scénarios"], ...(records.some((g) => g.highlights?.length) ? [["faits", "Faits marquants"]] : [])].map(([k, l]) => <button key={k} className={tab === k ? "active" : "secondary"} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}</nav>}
       {tab === "pouvoirs" && rows.length > 0 && <Powers records={records} players={rows} />}
+      {tab === "faits" && [...records].reverse().filter((g) => g.highlights?.length).map((g) => (
+        <section className="panel" key={g.id}>
+          <h2>{g.scenario || "Partie"} · {new Date(g.date).toLocaleDateString("fr-FR")}</h2>
+          <p className="muted">{RESULTS[g.result]}</p>
+          <ul>{g.highlights.map((h) => <li key={h}>{h}</li>)}</ul>
+        </section>
+      ))}
       {tab === "scenarios" && rows.length > 0 && <Scenarios records={records} />}
       {tab === "classement" && rows.length > 0 && (
         <section className="panel">
@@ -68,8 +81,9 @@ export default function Leaderboard() {
         </section>
       )}
       {tab === "classement" && one && (
-        <section className="panel" aria-label={`Statistiques de ${one.name}`}>
-          <div className="bar"><h2>{one.name}</h2><button className="secondary tiny" onClick={() => setPicked(null)}>Fermer</button></div>
+        <div className="modal-back" onClick={() => setPicked(null)}>
+        <section className="modal" role="dialog" aria-modal="true" aria-label={`Statistiques de ${one.name}`} onClick={(e) => e.stopPropagation()}>
+          <div className="bar"><h2>{one.name}</h2><button className="secondary tiny" autoFocus onClick={() => setPicked(null)}>Fermer</button></div>
           <div className="tiles">
             <Tile label="Parties" value={one.games} /><Tile label="Victoires" value={one.wins} />
             <Tile label="% victoires" value={`${pct(one)} %`} /><Tile label="Fois loup" value={one.wolf} />
@@ -96,6 +110,7 @@ export default function Leaderboard() {
             </div>
           </div>
         </section>
+        </div>
       )}
       {tab === "classement" && records.length > 0 && (
         <section className="panel">

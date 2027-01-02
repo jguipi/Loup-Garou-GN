@@ -265,7 +265,8 @@ li input[type=checkbox]{margin-right:8px;accent-color:var(--gold)}
 }
 .play-btn{display:inline-block;margin-top:18px;padding:14px 28px;border-radius:999px;background:#f0c978;color:#1a1200;font:700 18px system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 24px #0008}
 .play-btn:hover,.play-btn:focus-visible{background:#ffdf9a;outline:3px solid #59d3c3;outline-offset:3px}
-.mj-link{position:absolute;top:16px;right:20px;z-index:3;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(8,11,26,.7);backdrop-filter:blur(8px);color:var(--text,#fff);font:600 14px var(--sans);text-decoration:none}
+.top-links{position:absolute;top:16px;right:20px;z-index:3;display:flex;gap:10px}
+.mj-link{padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(8,11,26,.7);backdrop-filter:blur(8px);color:var(--text,#fff);font:600 14px var(--sans);text-decoration:none}
 .mj-link:hover,.mj-link:focus-visible{border-color:#59d3c3;outline:none}
 @media print{.play-btn{display:none!important}}
 </style>
@@ -274,7 +275,7 @@ li input[type=checkbox]{margin-right:8px;accent-color:var(--gold)}
 
 <header class="hero">
   <svg id="scene" viewBox="0 0 1600 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
-  <a class="mj-link" href="jeu/#/mj">🔒 Tableau MJ</a>
+  <div class="top-links"><a class="mj-link" href="jeu/#/classement">🏆 Classement</a><a class="mj-link" href="jeu/#/mj">🔒 Tableau MJ</a></div>
   <div class="hero-text">
     <div class="kicker">Soirée du Nouvel An</div>
     <h1 id="h-title">Loup-Garou</h1>

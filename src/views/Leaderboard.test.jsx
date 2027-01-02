@@ -31,10 +31,12 @@ test("après une partie : victoires, défaites, fois loup, rôles, et mise à jo
 
   // Un clic sur un joueur ouvre ses statistiques : rôles joués, camp au départ, dernières parties.
   await userEvent.setup().click(within(row).getByRole("button", { name: "Alice" }));
-  const detail = await screen.findByRole("region", { name: "Statistiques de Alice" });
+  const detail = await screen.findByRole("dialog", { name: "Statistiques de Alice" });
   expect(within(detail).getByRole("list", { name: "Rôles joués" }).textContent).toContain("Voyante");
   expect(within(detail).getByRole("list", { name: "Dernières parties" }).textContent).toBe("D"); // une défaite
   await assertAccessible(container);
+  await userEvent.setup().keyboard("{Escape}");
+  expect(screen.queryByRole("dialog")).toBeNull();
 
   // Une 2e partie se termine plus tard : la page se met à jour sans rechargement.
   const second = app.engine.newState({ code: "ZZZZ", gm: {}, bells: [], players: [{ name: "Alice", role: "Loup simple" }, { name: "Zoé", role: "Voyante" }] });
@@ -65,5 +67,19 @@ test("tableaux de bord : rôles et pouvoirs, puis scénarios", async () => {
   const card = screen.getByRole("region", { name: "8. Brouillard" });
   expect(card.textContent).toContain("1 partie");
   expect(card.textContent).toContain("Alice ×1");
+  await assertAccessible(container);
+});
+
+test("faits marquants : l'onglet n'existe que si une partie en a", async () => {
+  const user = userEvent.setup();
+  const { container } = await mount(async () => {
+    const lb = await import("../game/leaderboard.js");
+    const game = { id: "x-1", date: "2026-12-31T21:30:00.000Z", result: "flute", scenario: "12. Sans voyante", highlights: ["Gab a protégé Karima."],
+      players: [{ name: "Gab", role: "Salvateur", wolf: false, won: false }] };
+    await lb.importRecords({ text: async () => lb.exportFile([game]) });
+  });
+  await user.click(await screen.findByRole("button", { name: "Faits marquants" }));
+  expect(screen.getByText("Gab a protégé Karima.")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: /12\. Sans voyante/ })).toBeTruthy();
   await assertAccessible(container);
 });

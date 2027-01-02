@@ -26,7 +26,7 @@ export default function Home() {
 
   return (
     <main className="game home">
-      <h1>Loup-Garou : la nuit des secrets</h1>
+      <header className="bar"><h1>Loup-Garou : la nuit des secrets</h1><a href="#/classement">Classement</a></header>
       <p className="muted">Un jeu qui se déroule en arrière-plan de la soirée.</p>
       {host && <Current host={host} sync={sync} />}
       <section className="panel">
