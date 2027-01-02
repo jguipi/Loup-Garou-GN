@@ -39,6 +39,14 @@ _Avoid_: pour une réparation d'erreur (voir Correction)
 Une action du MJ qui répare une erreur : annuler un événement, changer le rôle ou le camp d'un joueur, ajuster une vie, accorder une action en plus, ajouter un joueur en retard.
 _Avoid_: intervention, triche
 
+**Fin de partie**:
+Le moment où le MJ termine la partie pour de bon (onglet Fin de partie). Les votes et actions se ferment. Le résultat, un message de victoire et des informations s'affichent dans la salle de jeu et sur l'écran de la maison. Rouvrable.
+_Avoid_: clôture, conclusion (réservé au résultat et aux notes du récap)
+
+**Classement**:
+La page `#/classement`, ouverte à tous. Elle garde, sur l'ordinateur hôte, les victoires, défaites, fois loup et rôles joués de chaque joueur, partie après partie. Elle se met à jour à la fin d'une partie.
+_Avoid_: leaderboard, scores
+
 **Résolution**:
 Les 7 étapes dans l'ordre des règles. L'app rassemble les actions, le MJ confirme chaque perte de vie.
 

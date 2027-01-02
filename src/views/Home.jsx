@@ -62,6 +62,7 @@ export default function Home() {
         <div className="row">
           <a className="button secondary" href="../">Règles, fiches et cartes</a>
           <button className="secondary" onClick={() => go("#/ecran")}>Écran de la maison</button>
+          <button className="secondary" onClick={() => go("#/classement")}>Classement</button>
           <button className="secondary" onClick={() => go("#/confessionnal")}>Confessionnal libre</button>
         </div>
       </section>

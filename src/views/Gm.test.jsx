@@ -27,6 +27,41 @@ describe("entrée du MJ", () => {
   });
 });
 
+describe("victoire atteinte", () => {
+  test("un bandeau propose de terminer la partie, sur n'importe quel onglet", async () => {
+    const { user } = await mount(async (seed) => {
+      for (const n of ["Ana", "Bob"]) for (let i = 0; i < 2; i++) await seed.dispatch({ type: "record", kind: "loss", target: idOf(seed, n), cause: "hunter" });
+    });
+    await openGm(user, "Journal");
+    expect(screen.getByText(/Plus aucun loup actif/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Terminer la partie" }));
+    await waitFor(() => expect(screen.queryByText(/Plus aucun loup actif/)).toBeNull());
+    await user.click(screen.getByRole("button", { name: "Fin de partie" }));
+    expect(await screen.findByRole("heading", { name: /Partie terminée/ })).toBeTruthy();
+  });
+});
+
+describe("onglet Fin de partie", () => {
+  test("avertit si le conseil final n'est pas atteint, demande confirmation, puis termine avec un récap", async () => {
+    const { user } = await mount();
+    await openGm(user, "Fin de partie");
+    expect(screen.getByText(/conseil final n'a pas encore été atteint/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Terminer la partie" }).disabled).toBe(true); // pas de résultat
+    await user.selectOptions(screen.getByLabelText("Résultat annoncé par le MJ"), "village");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Terminer la partie" }).disabled).toBe(false));
+    await user.type(screen.getByLabelText(/Message de victoire/), "Bravo le village");
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    await user.click(screen.getByRole("button", { name: "Terminer la partie" }));
+    expect(screen.queryByRole("heading", { name: /Partie terminée/ })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Terminer la partie" }));
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(await screen.findByRole("heading", { name: /Partie terminée/ })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Récap de la partie" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Rouvrir la partie" }));
+    expect(await screen.findByRole("heading", { name: "Terminer la partie" })).toBeTruthy();
+  });
+});
+
 describe("Corrections, onglet Joueurs", () => {
   test("−1 vie puis +1 vie changent les cœurs, +1 vie à 2 vies est refusé en français", async () => {
     const { user } = await mount();

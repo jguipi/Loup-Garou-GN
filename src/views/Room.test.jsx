@@ -41,10 +41,21 @@ describe("partie sans MJ (bêta)", () => {
     expect(screen.getByText("Alice : Voyante")).toBeTruthy();
   });
 
+  test("à la fin, les joueurs écrivent le message de victoire et les informations de l'écran", async () => {
+    const { host } = await room({ config: { auto: true } });
+    const user = userEvent.setup();
+    await host.dispatch({ type: "conclude", winner: "village", notes: "Le village gagne.", solos: [] });
+    await user.type(await screen.findByLabelText("Message de victoire"), "Bravo le village");
+    await user.click(screen.getByRole("button", { name: "Afficher" }));
+    await waitFor(() => expect(host.getState().ending).toMatchObject({ message: "Bravo le village", info: "Le village gagne.", reveal: true }));
+    expect(screen.getAllByText("Bravo le village").length).toBeGreaterThan(0);
+  });
+
   test("avec un MJ, la fin ne révèle rien toute seule", async () => {
     const { host } = await room();
     await host.dispatch({ type: "conclude", winner: "wolf", notes: "", solos: [] });
     expect(screen.queryByText("Qui était qui")).toBeNull();
+    expect(screen.queryByLabelText("Message de victoire")).toBeNull(); // le message de fin est écrit par le MJ
   });
 });
 

@@ -6,10 +6,11 @@ import Setup from "./views/Setup.jsx";
 import Room from "./views/Room.jsx";
 import Gm from "./views/Gm.jsx";
 import Screen from "./views/Screen.jsx";
+import Leaderboard from "./views/Leaderboard.jsx";
 import Confessional from "./confessional/Confessional.jsx";
 import "./game.css";
 
-const ROUTES = { "#/": Home, "#/nouvelle": Setup, "#/salle": Room, "#/mj": Gm, "#/ecran": Screen, "#/confessionnal": Confessional };
+const ROUTES = { "#/": Home, "#/nouvelle": Setup, "#/salle": Room, "#/mj": Gm, "#/ecran": Screen, "#/classement": Leaderboard, "#/confessionnal": Confessional };
 
 function App() {
   const View = ROUTES[useHash()] || Home;

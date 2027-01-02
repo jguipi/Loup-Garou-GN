@@ -1,0 +1,42 @@
+name: Classement
+# À lancer à la main (Actions, « Run workflow ») par un admin : colle le contenu d'un export de classement,
+# le workflow le fusionne dans public/classement.json et ouvre une pull request. Le merge déploie le site.
+# Réglage requis : Settings, Actions, General, « Allow GitHub Actions to create and approve pull requests ».
+on:
+  workflow_dispatch:
+    inputs:
+      json:
+        description: "Contenu du fichier exporté (Tableau du MJ, Fin de partie, Exporter le classement). 65 000 caractères au plus."
+        required: true
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      # Passé par une variable d'environnement : jamais collé dans le script.
+      - name: Fusionner l'export
+        env:
+          EXPORT: ${{ inputs.json }}
+        run: |
+          printf '%s' "$EXPORT" > "$RUNNER_TEMP/export.json"
+          node scripts/classement.mjs "$RUNNER_TEMP/export.json" | tee "$RUNNER_TEMP/resume.txt"
+      - name: Ouvrir la pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- public/classement.json; then echo "Rien de nouveau : aucune pull request."; exit 0; fi
+          branch="classement-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add public/classement.json
+          git commit -m "Classement : nouvelles parties"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "Classement : nouvelles parties" \
+            --body "$(cat "$RUNNER_TEMP/resume.txt")"$'\n\nVérifie les noms des joueurs avant de fusionner : le fichier est public.'

@@ -40,6 +40,28 @@ body:has(.game) { background: radial-gradient(ellipse at top, #24234b, #080b1a) 
 .chip { border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; font-size: 14px; color: var(--muted); background: var(--bg); }
 .chip.on { color: var(--teal); border-color: var(--teal); }
 .chip.hot { color: #ffb7bb; border-color: var(--blood); }
+.ending { border-color: var(--gold); }
+.ending-message { font: 700 1.6em Georgia, serif; margin: 6px 0; }
+.ending-info { white-space: pre-line; }
+.screen .ending h2 { font-size: 44px; }
+.screen .ending-message { font-size: 40px; }
+.screen .ending-info, .screen .ending li, .screen .ending p { font-size: 26px; }
+.timeline { display: flex; gap: 28px; list-style: none; padding: 0 4px; margin: 0 0 14px; overflow-x: auto; }
+.timeline li { position: relative; flex: 1 0 140px; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+.timeline li:not(:last-child)::after { content: "➜"; position: absolute; right: -24px; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--line); }
+.timeline li.done { opacity: .6; }
+.timeline li.done small::before { content: "✓ "; }
+.timeline li.done::after, .timeline li.now::after { color: var(--teal); }
+.timeline li.now { color: var(--teal); border-color: var(--teal); }
+.timeline li small { white-space: nowrap; }
+@media (max-width: 600px) { /* liste compacte : une ligne par étape, l'étape en cours en grand */
+  .timeline { flex-direction: column; gap: 16px; overflow: visible; }
+  .timeline li { flex: none; padding: 5px 10px; min-width: 0; }
+  .timeline li:not(.now) { flex-direction: row; gap: 8px; align-items: center; }
+  .timeline li:not(.now) span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .timeline li:not(:last-child)::after { right: auto; left: 50%; top: auto; bottom: -17px; font-size: 13px; transform: translateX(-50%) rotate(90deg); }
+}
+.timeline li em { font-style: normal; font-weight: 700; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .player-card { display: grid; gap: 4px; justify-items: center; padding: 18px 10px; font-size: 18px; min-height: 100px; }
 :where(.game) button.player-card { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-top: 4px solid var(--teal); border-radius: 14px; }
@@ -114,3 +136,46 @@ body:has(.game) { background: radial-gradient(ellipse at top, #24234b, #080b1a) 
 .charm-overlay.love { background: radial-gradient(ellipse at center, #8f2a5a, #2a0a1a); }
 .charm-overlay.love .charm-note { text-shadow: 0 0 30px #ff8fc0; font-size: clamp(40px, 14vw, 90px); }
 .charm-banner.love { background: #7a1f4d; border-color: #ff8fc0; }
+
+.table-wrap { overflow-x: auto; }
+.leaderboard { border-collapse: collapse; width: 100%; font-size: 15px; }
+.leaderboard th, .leaderboard td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.leaderboard thead th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+
+/* Graphiques : palette validée sur le fond des panneaux (blue, orange, aqua du jeu de référence, toutes paires). */
+.game { --c1: #338ced; --c2: #e76624; --c3: #00a888; --c-lost: #7a81a6; }
+.tiles { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.tile { flex: 1 1 120px; border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; background: var(--bg); }
+.tile small { display: block; color: var(--muted); }
+.tile strong { font: 700 32px Georgia, serif; }
+.barlist { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.barlist li, .splitbar-bar span, .formstrip li { position: relative; }
+.barlist li { display: grid; grid-template-columns: minmax(70px, 30%) 1fr; gap: 10px; align-items: center; }
+.barlist-name { overflow-wrap: anywhere; }
+.barlist-track { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.barlist-bar { display: flex; gap: 2px; height: 16px; min-width: 0; }
+.barlist-bar i { background: var(--c1); min-width: 2px; }
+.barlist-bar i.lost { background: var(--c-lost); }
+.barlist-bar i:last-child { border-radius: 0 4px 4px 0; }
+.splitbar { margin: 0 0 14px; }
+.splitbar-bar { display: flex; gap: 2px; height: 28px; }
+.splitbar-bar span { display: grid; place-items: center; color: #08102a; font-size: 13px; font-weight: 700; border-radius: 4px; min-width: 2px; }
+.splitbar figcaption { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; color: var(--muted); font-size: 14px; }
+.splitbar figcaption i, .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.formstrip { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.formstrip span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; font-weight: 700; }
+.formstrip .won { background: var(--c1); color: #08102a; }
+.formstrip .lost { background: transparent; color: var(--muted); border: 2px solid var(--c-lost); }
+[data-tip]:hover::after, [data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 4px); z-index: 2; width: max-content; max-width: 260px; padding: 6px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); color: var(--text); font-size: 13px; font-weight: 400; pointer-events: none; }
+.linklike { background: none; border: 0; padding: 0; color: var(--gold); text-decoration: underline; cursor: pointer; font: inherit; }
+@media (max-width: 600px) { /* le détail du joueur montre déjà ses rôles */
+  .leaderboard .roles { display: none; }
+  .leaderboard th, .leaderboard td { padding: 6px 5px; font-size: 13px; }
+  .leaderboard thead th { white-space: normal; }
+}
+.heatmap { border-collapse: separate; border-spacing: 2px; font-size: 13px; }
+.heatmap th[scope=row] { text-align: left; padding-right: 10px; font-weight: 600; white-space: nowrap; }
+.heatmap th[scope=col] { height: 120px; vertical-align: bottom; color: var(--muted); font-weight: 400; }
+.heatmap th[scope=col] span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+.heatmap td { position: relative; min-width: 30px; height: 28px; text-align: center; border-radius: 4px; font-weight: 700; }
+.heatmap td[data-tip]:hover::after, .heatmap td[data-tip]:focus-visible::after { left: 50%; transform: translateX(-50%); }

@@ -1,0 +1,108 @@
+import React, { useEffect, useState } from "react";
+import { go } from "../session.jsx";
+import { RESULTS } from "../game/rules.js";
+import { history, loadAll, powerLabel, resultShares, standings } from "../game/leaderboard.js";
+import { BarList, COLORS, FormStrip, SplitBar, Tile } from "./charts.jsx";
+import { Powers, Scenarios } from "./Dashboards.jsx";
+
+// Page ouverte à tous, sans mot de passe. Elle se met à jour quand une partie se termine.
+export default function Leaderboard() {
+  const [records, setRecords] = useState(null);
+  const [tab, setTab] = useState("classement");
+  const [picked, setPicked] = useState(null); // nom du joueur dont on montre les statistiques
+  useEffect(() => {
+    const load = () => loadAll().then(setRecords);
+    load();
+    window.addEventListener("leaderboard", load);
+    return () => window.removeEventListener("leaderboard", load);
+  }, []);
+  if (!records) return <p className="game-loading">Chargement…</p>;
+  const rows = standings(records);
+  const pct = (s) => Math.round((100 * s.wins) / s.games);
+  const shares = resultShares(records);
+  const one = rows.find((s) => s.name === picked);
+  return (
+    <main className="game">
+      <header className="bar">
+        <div><h1>Classement</h1><p className="muted">{records.length} partie{records.length > 1 ? "s" : ""} terminée{records.length > 1 ? "s" : ""}. Mis à jour à la fin de chaque partie.</p></div>
+        <div className="row"><a href="#/">Accueil</a><button className="secondary" onClick={() => go("#/salle")}>Salle de jeu</button></div>
+      </header>
+      {rows.length > 0 && <nav className="tabs" aria-label="Tableaux de bord">{[["classement", "Classement"], ["pouvoirs", "Rôles et pouvoirs"], ["scenarios", "Scénarios"]].map(([k, l]) => <button key={k} className={tab === k ? "active" : "secondary"} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}</nav>}
+      {tab === "pouvoirs" && rows.length > 0 && <Powers records={records} players={rows} />}
+      {tab === "scenarios" && rows.length > 0 && <Scenarios records={records} />}
+      {tab === "classement" && rows.length > 0 && (
+        <section className="panel">
+          <div className="tiles">
+            <Tile label="Parties" value={records.length} />
+            <Tile label="Joueurs" value={rows.length} />
+            <Tile label="Victoires du village" value={`${Math.round((100 * shares.village) / records.length)} %`} />
+          </div>
+          <div className="columns">
+            <div>
+              <h2>Qui a le plus gagné</h2>
+              <BarList label="Victoires par joueur" rows={rows.slice(0, 10).map((s) => ({ key: s.name, label: s.name, total: s.wins, tip: `${s.name} : ${s.wins} victoire${s.wins > 1 ? "s" : ""} sur ${s.games} (${pct(s)} %)` }))} />
+            </div>
+            <div>
+              <h2>Qui gagne les parties</h2>
+              <SplitBar label="Issue des parties" parts={[
+                { label: "Village", value: shares.village, color: COLORS.village },
+                { label: "Loups", value: shares.wolf, color: COLORS.wolf },
+                { label: "Solitaire", value: shares.solo, color: COLORS.solo },
+              ]} />
+            </div>
+          </div>
+        </section>
+      )}
+      {rows.length === 0 ? <p className="panel">Aucune partie terminée pour l'instant.</p> : tab === "classement" && (
+        <section className="panel table-wrap">
+          <table className="leaderboard">
+            <thead><tr><th>#</th><th>Joueur</th><th>Parties</th><th>Victoires</th><th>Défaites</th><th>% vict.</th><th>Fois loup</th><th className="roles">Rôles joués</th></tr></thead>
+            <tbody>{rows.map((s, i) => (
+              <tr key={s.name}>
+                <td>{i + 1}</td><th scope="row"><button className="linklike" aria-pressed={picked === s.name} onClick={() => setPicked(picked === s.name ? null : s.name)}>{s.name}</button></th><td>{s.games}</td><td>{s.wins}</td><td>{s.losses}</td>
+                <td>{pct(s)} %</td><td>{s.wolf}</td>
+                <td className="roles">{Object.entries(s.roles).sort((a, b) => b[1].games - a[1].games).map(([role, r]) => `${role} ×${r.games}${r.wins ? ` (${r.wins} V)` : ""}`).join(", ")}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </section>
+      )}
+      {tab === "classement" && one && (
+        <section className="panel" aria-label={`Statistiques de ${one.name}`}>
+          <div className="bar"><h2>{one.name}</h2><button className="secondary tiny" onClick={() => setPicked(null)}>Fermer</button></div>
+          <div className="tiles">
+            <Tile label="Parties" value={one.games} /><Tile label="Victoires" value={one.wins} />
+            <Tile label="% victoires" value={`${pct(one)} %`} /><Tile label="Fois loup" value={one.wolf} />
+            {one.tracked > 0 && <Tile label="Survie" value={`${Math.round((100 * one.survived) / one.tracked)} %`} />}
+            {one.shots.total > 0 && <Tile label="Tirs sur un loup" value={`${one.shots.wolves}/${one.shots.total}`} />}
+            {one.votes.total > 0 && <Tile label="Votes sur un loup" value={`${one.votes.wolves}/${one.votes.total}`} />}
+            {(one.powers.bloque > 0 || one.blocked > 0) && <Tile label="Blocages faits / subis" value={`${one.powers.bloque || 0} / ${one.blocked}`} />}
+          </div>
+          <div className="columns">
+            <div>
+              <h3>Rôles joués</h3>
+              <BarList label="Rôles joués" rows={Object.entries(one.roles).sort((a, b) => b[1].games - a[1].games).map(([role, r]) => ({ key: role, label: role, total: r.games, wins: r.wins, tip: `${role} : ${r.games} partie${r.games > 1 ? "s" : ""}, ${r.wins} victoire${r.wins > 1 ? "s" : ""}` }))} />
+              <p className="muted"><i className="swatch" style={{ background: "var(--c1)" }} />Victoires <i className="swatch" style={{ background: "var(--c-lost)" }} />Défaites</p>
+            </div>
+            <div>
+              {Object.keys(one.powers).length > 0 && <>
+                <h3>Pouvoirs joués</h3>
+                <BarList label="Pouvoirs joués" rows={Object.entries(one.powers).sort((a, b) => b[1] - a[1]).map(([key, n]) => ({ key, label: powerLabel(key), total: n, tip: `${powerLabel(key)} : ${n} fois` }))} />
+              </>}
+              <h3>Camp au départ</h3>
+              <SplitBar label="Camp au départ" parts={[{ label: "Village", value: one.games - one.wolf, color: COLORS.village }, { label: "Loups", value: one.wolf, color: COLORS.wolf }]} />
+              <h3>Dernières parties</h3>
+              <FormStrip games={history(records, one.name).slice(-10)} />
+            </div>
+          </div>
+        </section>
+      )}
+      {tab === "classement" && records.length > 0 && (
+        <section className="panel">
+          <h2>Dernières parties</h2>
+          <ul className="feed">{records.slice(-5).reverse().map((g) => <li key={g.id}><time>{new Date(g.date).toLocaleDateString("fr-CA")}</time> {RESULTS[g.result]} · {g.players.length} joueurs</li>)}</ul>
+        </section>
+      )}
+    </main>
+  );
+}

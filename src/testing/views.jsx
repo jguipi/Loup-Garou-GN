@@ -20,7 +20,8 @@ export const PLAYERS = [
 // `players: null` : aucune partie sauvegardée (Setup, écran de la maison sans code).
 export async function mountView(loadView, { players = PLAYERS, config = {}, prepare } = {}) {
   stubBrowserStorage();
-  vi.stubGlobal("fetch", async (url) => ({ text: async () => readFileSync(resolve("public", String(url).split("/").pop()), "utf8") }));
+  // classement.json : toujours vide ici, pour que les tests ne dépendent pas des vraies parties publiées.
+  vi.stubGlobal("fetch", async (url) => ({ text: async () => String(url).endsWith("classement.json") ? '{"version":1,"games":[]}' : readFileSync(resolve("public", String(url).split("/").pop()), "utf8") }));
   const app = await freshApp();
   if (players) {
     const seed = app.store.createHostStore(app.engine.newState({ code: "ABCD", gm: {}, bells: [], players, ...config }));

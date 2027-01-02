@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "games": [
+    {
+      "id": "2026-12-31-1",
+      "date": "2026-12-31T20:00:00.000Z",
+      "result": "wolf",
+      "scenario": "8. Brouillard",
+      "players": [
+        {
+          "name": "Camille",
+          "role": "Ivrogne",
+          "wolf": false,
+          "won": false
+        },
+        {
+          "name": "Glo",
+          "role": "Voyante",
+          "wolf": false,
+          "won": false
+        },
+        {
+          "name": "Gab",
+          "role": "Loup simple",
+          "wolf": true,
+          "won": true
+        },
+        {
+          "name": "Sami",
+          "role": "Loup simple",
+          "wolf": true,
+          "won": true
+        },
+        {
+          "name": "Karima",
+          "role": "Chasseur",
+          "wolf": false,
+          "won": false
+        },
+        {
+          "name": "Nico",
+          "role": "Reclus",
+          "wolf": false,
+          "won": false
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-2",
+      "date": "2026-12-31T21:30:00.000Z",
+      "result": "flute",
+      "scenario": "12. Sans voyante",
+      "players": [
+        {
+          "name": "Gab",
+          "role": "Salvateur",
+          "wolf": false,
+          "won": false
+        },
+        {
+          "name": "Sami",
+          "role": "Loup simple",
+          "wolf": true,
+          "won": false
+        },
+        {
+          "name": "Nico",
+          "role": "Loup simple",
+          "wolf": true,
+          "won": false
+        },
+        {
+          "name": "Camille",
+          "role": "Corbeau",
+          "wolf": false,
+          "won": false
+        },
+        {
+          "name": "Karima",
+          "role": "Joueur de flûte",
+          "wolf": false,
+          "won": true
+        },
+        {
+          "name": "Glo",
+          "role": "Sorcière",
+          "wolf": false,
+          "won": false
+        }
+      ]
+    }
+  ]
+}

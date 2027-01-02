@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { go, useNow, useSession, useStatus } from "../session.jsx";
 import { useGame } from "../game/store.js";
-import { announcements, confessionsOf, isActive, lives, liveEvents, nextBell, soloNames } from "../game/engine.js";
-import { PHASES, RESULTS } from "../game/rules.js";
+import { announcements, confessionsOf, lives, liveEvents, endingView, nextBell, timeline } from "../game/engine.js";
+import { PHASES } from "../game/rules.js";
 import { verifySecret, hashSecret } from "../game/crypto.js";
-import { Hearts, beep, formatClock } from "./shared.jsx";
+import { Ending, Hearts, Msg, Timeline, beep, formatClock, useAction } from "./shared.jsx";
 import PlayerScreen from "./Player.jsx";
 
 export default function Room() {
@@ -21,7 +21,7 @@ function Countdown({ state, now }) {
   useEffect(() => {
     if (bell && !state.control.pausedAt && at <= now && alerted.current !== bell.id) { alerted.current = bell.id; beep(); }
   }, [now, bell?.id]);
-  if (state.conclusion.winner && state.config.auto) return <span className="chip">🏁 Partie terminée</span>;
+  if (endingView(state)) return <span className="chip">🏁 Partie terminée</span>;
   if (state.control.resolving) return <span className="chip hot">🔔 {state.config.auto ? "Résolution de la manche" : "Le MJ résout la manche"}</span>;
   if (!bell) return <span className="chip">Plus de cloche prévue</span>;
   const left = at - ref;
@@ -35,6 +35,7 @@ function RoomInner({ host, sync }) {
   const [who, setWho] = useState(null);      // joueur connecté
   const [asking, setAsking] = useState(null); // joueur qui saisit son PIN
   const c = { ...state.control, auto: state.config.auto };
+  const ending = endingView(state);
   const total = liveEvents(state).filter((e) => e.kind === "confession").length;
 
   return (
@@ -49,11 +50,13 @@ function RoomInner({ host, sync }) {
             <span className={`chip ${c.confessionalOpen ? "on" : ""}`}>{c.confessionalOpen ? "Confessionnal ouvert" : "Confessionnal fermé"}</span>
           </div>
         </div>
-        <div className="row"><span className="muted">{c.auto ? "Sans MJ (bêta)" : `MJ : ${status}`} · code {state.config.code} · 🎥 {total}</span><a href="#/">Accueil</a></div>
+        <div className="row"><span className="muted">{c.auto ? "Sans MJ (bêta)" : `MJ : ${status}`} · code {state.config.code} · 🎥 {total}</span><a href="#/classement">Classement</a><a href="#/">Accueil</a></div>
       </header>
 
+      <Timeline tl={timeline(state)} />
       {c.auto && <p className="warn">Partie sans MJ (bêta) : cette fonction est en test. Si quelque chose ne va pas, note-le et dis-le à l'organisateur.</p>}
-      {c.auto && state.conclusion.winner && <Ending state={state} />}
+      {ending && <Ending ending={ending} />}
+      {ending && c.auto && <EndingText store={host} state={state} />}
       {who ? (
         <PlayerScreen store={host} state={state} id={who} onExit={() => setWho(null)} />
       ) : asking ? (
@@ -81,18 +84,19 @@ function RoomInner({ host, sync }) {
   );
 }
 
-// Fin d'une partie sans MJ : l'app annonce le résultat et révèle les rôles.
-function Ending({ state }) {
-  const { winner, notes } = state.conclusion;
-  const solos = soloNames(state);
+// Partie sans MJ : les joueurs écrivent eux-mêmes le message de victoire et les informations de l'écran.
+function EndingText({ store, state }) {
+  const [run, message] = useAction(store);
+  const [msg, setMsg] = useState(state.ending?.message || "");
+  const [info, setInfo] = useState(state.ending?.info ?? state.conclusion.notes);
   return (
-    <section className="panel">
-      <h2>🏁 {RESULTS[winner]}</h2>
-      <p>{notes}</p>
-      {solos.length > 0 && <p>Victoire solitaire : {solos.join(", ")}.</p>}
-      <h3>Qui était qui</h3>
-      <ul className="feed">{state.players.map((p) => <li key={p.id}>{p.name} : {p.role}{isActive(state, p.id) ? "" : " (éliminé)"}</li>)}</ul>
-    </section>
+    <form className="panel" onSubmit={(e) => { e.preventDefault(); run({ type: "endGame", message: msg, info, reveal: true }, "Affiché sur les écrans."); }}>
+      <h2>Message de fin</h2>
+      <label>Message de victoire<input value={msg} maxLength={500} onChange={(e) => setMsg(e.target.value)} placeholder="Ex. : Le village a tenu bon. Bravo à tous !" /></label>
+      <label>Informations à l'écran<textarea rows={3} maxLength={2000} value={info} onChange={(e) => setInfo(e.target.value)} /></label>
+      <button>Afficher</button>
+      <Msg message={message} />
+    </form>
   );
 }
 

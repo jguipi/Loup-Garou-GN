@@ -174,6 +174,8 @@ describe("lancer la partie : refus", () => {
 
 describe("partie sans MJ (bêta)", () => {
   const toggle = () => screen.getByRole("checkbox", { name: /Jouer sans maître du jeu/ });
+  const nameBoxes = () => screen.getAllByRole("textbox", { name: /^Nom du joueur/ });
+  const launch = (user) => user.click(screen.getByRole("button", { name: "Lancer la partie" }));
 
   test("affiche l'avertissement bêta et cache le mot de passe", async () => {
     const { user } = await mount();
@@ -182,20 +184,56 @@ describe("partie sans MJ (bêta)", () => {
     expect(screen.queryByLabelText("Mot de passe")).toBeNull();
   });
 
-  test("avertit pour un rôle qui a besoin d'un MJ", async () => {
+  test("les rôles ne sont jamais affichés : ni liste de rôles, ni mélange, ni ligne à retirer", async () => {
     const { user } = await mount();
     await user.click(toggle());
-    await fillPlayers(user, NAMES_6, ["Loup simple", "Loup simple", "Voyante", "Salvateur", "Gitane", "Maire"]);
-    expect(screen.getByText(/ces rôles n'ont aucun effet : Gitane, Maire/)).toBeTruthy();
+    await pickScenario(user, "7. Huis clos (6 joueurs)");
+    expect(screen.queryAllByRole("combobox", { name: /Rôle du joueur/ })).toHaveLength(0);
+    expect(screen.queryByRole("button", { name: /Mélanger/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Retirer le joueur/ })).toBeNull();
+    expect(screen.getByText(/resteront cachés/)).toBeTruthy();
+    expect(screen.queryByText(/les règles prévoient/)).toBeNull();
   });
 
-  test("lance la partie sans mot de passe : config.auto, pas de hachage MJ", async () => {
+  test("avertit pour les rôles d'un scénario qui ont besoin d'un MJ", async () => {
+    const { user } = await mount();
+    await user.click(toggle());
+    await user.click(await screen.findByRole("button", { name: /Charger un scénario/ }));
+    expect(screen.getAllByText(/Sans MJ, sans effet :/).length).toBeGreaterThan(0);
+    await user.click(screen.getByRole("button", { name: "Choisir 4. Contagion (14 joueurs)" }));
+    expect(screen.getByText(/ces rôles n'ont aucun effet : .*Gitane/)).toBeTruthy();
+  });
+
+  test("lance sans mot de passe : rôles tirés au sort parmi ceux du scénario, config.auto, pas de hachage MJ", async () => {
     const { user, session } = await mount();
     await user.click(toggle());
-    await fillPlayers(user, NAMES_6, ["Loup simple", "Loup simple", ...VILLAGE_6]);
-    await user.click(screen.getByRole("button", { name: "Lancer la partie" }));
+    await pickScenario(user, "7. Huis clos (6 joueurs)");
+    for (const [i, name] of NAMES_6.entries()) await user.type(nameBoxes()[i], name);
+    await launch(user);
     await waitFor(() => expect(session().host).toBeTruthy());
-    expect(session().host.getState().config).toMatchObject({ auto: true, gm: null });
+    const state = session().host.getState();
+    expect(state.config).toMatchObject({ auto: true, gm: null, scenario: "7. Huis clos" }); // gardé pour les statistiques par scénario
+    expect(state.players.map((p) => p.name)).toEqual(NAMES_6);
+    expect(state.players.map((p) => p.role).sort()).toEqual(["Chasseur", "Ivrogne", "Loup simple", "Loup simple", "Salvateur", "Voyante"]);
+  });
+
+  test("refus : pas de scénario, ou un nombre de joueurs qui ne colle pas", async () => {
+    const { user } = await mount();
+    await user.click(toggle());
+    for (const [i, name] of NAMES_6.entries()) await user.type(nameBoxes()[i], name);
+    await launch(user);
+    expect((await screen.findByRole("alert")).textContent).toMatch(/Choisis un scénario/);
+    await pickScenario(user, "14. Première nuit à huit (8 joueurs)");
+    await launch(user);
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/8 rôles : il faut 8 joueurs \(tu en as 6\)/));
+  });
+
+  test("décocher la case n'affiche pas les rôles déjà tirés", async () => {
+    const { user } = await mount();
+    await user.click(toggle());
+    await pickScenario(user, "7. Huis clos (6 joueurs)");
+    await user.click(toggle());
+    expect(rolesShown()).toEqual(["", "", "", "", "", ""]);
   });
 });
 
@@ -204,4 +242,34 @@ test("Setup passe la vérification d'accessibilité", async () => {
   await user.click(await screen.findByRole("button", { name: /Charger un scénario/ }));
   await screen.findByRole("dialog", { name: "Choisir un scénario" });
   await assertAccessible(container, HEADING_ORDER);
+});
+
+describe("joueurs déjà venus", () => {
+  const record = (id, names) => ({ id, date: id, result: "village", players: names.map((name) => ({ name, role: "Voyante", wolf: false, won: true })) });
+  const mountKnown = async () => ({ user: userEvent.setup(), ...(await mountView(() => import("./Setup.jsx"), {
+    prepare: async (seed, app) => { await app.db.kvPut("leaderboard", [record("1", ["Ana", "Bob"]), record("2", ["Bob", "Cléo"])]); },
+  })) });
+
+  test("propose les noms du classement, les plus réguliers d'abord, et un clic remplit la première case vide", async () => {
+    const { user } = await mountKnown();
+    const group = await screen.findByRole("group", { name: "Joueurs déjà venus" });
+    expect(within(group).getAllByRole("button").map((b) => b.textContent)).toEqual(["+ Bob", "+ Ana", "+ Cléo"]);
+    await user.type(nameBox(1), "Ana");
+    expect(within(group).queryByRole("button", { name: "+ Ana" })).toBeNull(); // déjà saisi
+    await user.click(within(group).getByRole("button", { name: "+ Bob" }));
+    expect(nameBox(2).value).toBe("Bob");
+    expect(nameBox(1).value).toBe("Ana");
+  });
+
+  test("s'il n'y a plus de case vide, ajoute un joueur", async () => {
+    const { user } = await mountKnown();
+    await fillPlayers(user, ["A", "B", "C", "D", "E", "F"]);
+    await user.click(await screen.findByRole("button", { name: "+ Cléo" }));
+    expect(nameBox(7).value).toBe("Cléo");
+  });
+
+  test("sans classement, rien n'est proposé", async () => {
+    await mount();
+    expect(screen.queryByRole("group", { name: "Joueurs déjà venus" })).toBeNull();
+  });
 });
