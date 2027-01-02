@@ -4,7 +4,7 @@ import { SYMBOLS, suggestSymbol } from "./symbols.js";
 test("la liste est propre : textes uniques, sans tiret cadratin, des trois sortes", () => {
   const texts = SYMBOLS.map((s) => s.text);
   expect(new Set(texts).size).toBe(texts.length);
-  for (const text of texts) expect(text).not.toContain("—");
+  for (const text of texts) expect(text).not.toContain("\u2014"); // tiret cadratin, écrit échappé : le dépôt n'en contient aucun
   expect(new Set(SYMBOLS.map((s) => s.kind))).toEqual(new Set(["geste", "phrase", "objet"]));
 });
 
