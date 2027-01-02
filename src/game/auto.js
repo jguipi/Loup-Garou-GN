@@ -153,7 +153,8 @@ export function autoResolve(state, env = defaultEnv) {
     for (const d of dead) tell(g.id, `${d.name} vient d'être éliminé(e). Son rôle : ${d.role}.`, `fossoyeur-${phase}-${d.id}`);
 
   // Annonces publiques : le bilan (jamais un rôle), puis une rumeur de cette manche tirée au sort.
-  // Les autres rumeurs de la manche sont écartées : la manche suivante repart avec une boîte vide (game.md section 13).
+  // Ensuite la boîte est vidée : toutes les rumeurs sont effacées (void), la manche suivante repart à zéro (game.md section 13).
+  // Le texte lu reste dans son annonce publique.
   const hurt = s.players.filter((p) => lives(s, p.id) > 0 && lives(s, p.id) < before.get(p.id));
   const bilan = [
     dead.length ? `Éliminé(e)s : ${names(dead)}.` : "",
@@ -165,6 +166,7 @@ export function autoResolve(state, env = defaultEnv) {
   go({ type: "announce", text: `${PHASES[phase]} résolue. ${bilan}` });
   const fresh = rumors(s).filter((r) => r.phase === phase);
   if (fresh.length) go({ type: "announce", text: RUMOR + pick(fresh, env).detail });
+  for (const r of rumors(s)) go({ type: "void", ref: r.id });
 
   const check = winCheck(s);
   if (!check.winner && phase !== "4") {

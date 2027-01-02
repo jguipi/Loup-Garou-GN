@@ -1,6 +1,6 @@
 // Partie sans MJ (bêta) : l'app résout la manche à la cloche, dans l'ordre des règles.
 import { describe, test, expect } from "vitest";
-import { announcements, currentQuest, inbox, isActive, liveEvents, lives, player, publicView, questTask } from "./engine.js";
+import { announcements, currentQuest, inbox, isActive, liveEvents, lives, player, publicView, questTask, rumors } from "./engine.js";
 import { autoDue, autoResolve } from "./auto.js";
 import { byRole, env, mkGame, run, toManche } from "../testing/engine.js";
 
@@ -153,15 +153,17 @@ describe("la partie", () => {
     expect(JSON.stringify(publicView(s))).not.toMatch(/Voyante|Loup|LOUP|answer|Enquête/);
   });
 
-  test("rumeurs : une seule lue par cloche, tirée parmi celles de la manche, les autres écartées", () => {
+  test("rumeurs : une seule lue par cloche, tirée parmi celles de la manche, puis la boîte est effacée", () => {
     const rumor = (s, text) => run(s, { type: "rumor", text });
     const read = (s) => announcements(s).map((e) => e.detail).filter((t) => t.startsWith("📜"));
     let s = autoResolve(rumor(rumor(game(), "Vieille A"), "Vieille B"), env);
     expect(read(s)).toHaveLength(1);
+    expect(rumors(s)).toEqual([]); // effacées, même celle qui n'a pas été lue
     s = autoResolve(s, env);
-    expect(read(s)).toHaveLength(1); // boîte vide : la rumeur restante de la manche 1 n'est jamais lue
+    expect(read(s)).toHaveLength(1); // boîte vide : rien à lire
     s = autoResolve(rumor(s, "Nouvelle"), env);
     expect(read(s).at(-1)).toBe("📜 Rumeur : Nouvelle");
+    expect(rumors(s)).toEqual([]);
   });
 });
 

@@ -293,7 +293,7 @@ function Rumor({ run, auto, ghost }) {
   const [text, setText] = useState("");
   return (
     <form onSubmit={async (e) => { e.preventDefault(); if (await run({ type: "rumor", text }, "Rumeur déposée. Personne ne sait qui l'a écrite.")) setText(""); }}>
-      <p>Écris une rumeur anonyme. Elle peut être vraie ou fausse. {auto ? "À la cloche, une rumeur de la manche est tirée au sort et lue. Les autres sont effacées." : "Le MJ en lit une de temps en temps."}</p>
+      <p>Écris une rumeur anonyme. Elle peut être vraie ou fausse. {auto ? "À la cloche, une rumeur de la manche est tirée au sort et lue. Puis toutes les rumeurs de la manche sont effacées." : "Le MJ en lit une de temps en temps."}</p>
       {ghost && <p className="warn">👻 Fantôme : ne révèle ni ton rôle ni une information secrète.</p>}
       <textarea rows={4} maxLength={280} value={text} onChange={(e) => setText(e.target.value)} placeholder="Je pense que ___ est un loup." />
       <button disabled={!text.trim()}>Déposer dans la boîte</button>
