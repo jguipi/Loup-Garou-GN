@@ -123,6 +123,10 @@ td[align=right],th[align=right]{text-align:right}
 #live.off i{background:#f87171;box-shadow:0 0 10px #f87171;animation:none}
 #live.flash{color:#fff;border-color:var(--gold)}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 20px 60px}
+.boot{display:flex;align-items:center;justify-content:center;gap:12px;min-height:40vh;color:var(--muted)}
+.boot-spinner{width:22px;height:22px;border:3px solid #e7e9f533;border-top-color:var(--text);border-radius:50%;animation:boot-spin .9s linear infinite}
+@keyframes boot-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.boot-spinner{animation-duration:3s}}
 
 /* ---------- svg animation ---------- */
 .star{animation:tw 3s ease-in-out infinite}
@@ -300,7 +304,7 @@ li input[type=checkbox]{margin-right:8px;accent-color:var(--gold)}
 <div class="layout">
   <div class="ptitle" id="ptitle"></div>
   <nav id="toc"></nav>
-  <main id="content"></main>
+  <main id="content"><p class="boot" role="status"><span class="boot-spinner" aria-hidden="true"></span>Chargement des règles…</p></main>
 </div>
 <main id="print-all"></main>
 
@@ -711,10 +715,13 @@ const live=$('#live'),liveT=$('#live-t');
 async function poll(first){
   try{
     let changed=false;
-    for(const k in FILES){
-      const r=await fetch(FILES[k]+'?t='+Date.now(),{cache:'no-store'});
+    // En parallèle : le premier affichage n'attend pas chaque fichier l'un après l'autre.
+    const texts=await Promise.all(Object.entries(FILES).map(async([k,f])=>{
+      const r=await fetch(f+'?t='+Date.now(),{cache:'no-store'});
       if(!r.ok)throw new Error(r.status);
-      const t=await r.text();
+      return [k,await r.text()];
+    }));
+    for(const [k,t] of texts){
       if(cache[k]!==t){cache[k]=t;changed=true}
     }
     $('#printallbtn').disabled=PRINT_TABS.some(k=>cache[k]==null);

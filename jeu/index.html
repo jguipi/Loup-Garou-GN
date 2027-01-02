@@ -5,9 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#080b1a" />
     <title>Loup-Garou : la nuit des secrets</title>
+    <!-- Écran de chargement visible avant le script : React le remplace au premier rendu. -->
+    <style>
+      html:has(.boot) { background: #080b1a; }
+      body:has(.boot) { margin: 0; background: radial-gradient(ellipse at top, #24234b, #080b1a) fixed; min-height: 100vh; }
+      .boot { color: #e7e9f5; font: 16px/1.5 system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+      .boot-spinner { width: 28px; height: 28px; border: 3px solid #e7e9f533; border-top-color: #e7e9f5; border-radius: 50%; animation: boot-spin 0.9s linear infinite; }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .boot-spinner { animation-duration: 3s; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot" role="status"><span class="boot-spinner" aria-hidden="true"></span>Chargement du jeu…</div></div>
     <script type="module" src="../src/main.jsx"></script>
   </body>
 </html>
