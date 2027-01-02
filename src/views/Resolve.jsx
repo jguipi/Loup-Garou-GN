@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { isActive, liveEvents, player, resolveView, soloHints, suggestInvestigation, winHint } from "../game/engine.js";
+import React, { useEffect, useState } from "react";
+import { finalCount, isActive, liveEvents, player, resolveView, soloHints, suggestInvestigation, winHint } from "../game/engine.js";
 import { PHASES } from "../game/rules.js";
 import { downloadBackup } from "../game/backup.js";
 import { Msg, useAction } from "./shared.jsx";
@@ -10,9 +10,11 @@ const pow = (state, e) => `${e.actorName} : ${e.detail}${e.data?.targets?.length
 // Résolution d'une manche, dans l'ordre des règles. Rien ne s'applique tout seul : le MJ clique.
 export default function Resolve({ store, state }) {
   const [phase, setPhase] = useState(state.phase);
+  useEffect(() => setPhase(state.phase), [state.phase]); // « Ouvrir la manche suivante » : l'onglet suit, sinon les boutons rejouent la manche d'avant
   const [run, message] = useAction(store);
   const view = resolveView(state, phase);
   const hint = winHint(state);
+  const count = state.phase === "4" && !hint ? finalCount(state).text : ""; // conseil final sans gagnant : décompte des vies des loups
   const solo = soloHints(state);
   const next = String(Number(state.phase) + 1);
   const Void = ({ e }) => <button className="tiny secondary" onClick={() => run({ type: "void", ref: e.id })}>Annuler</button>;
@@ -29,6 +31,7 @@ export default function Resolve({ store, state }) {
       </div>
       <Msg message={message} />
       {hint && <p className="warn">Indice de fin : {hint} (à confirmer par le MJ)</p>}
+      {count && <p className="warn">Décompte du conseil final : {count} (à confirmer par le MJ)</p>}
       {solo.map((s) => <p className="warn" key={s}>Victoire solitaire : {s} (à cocher dans l'onglet Fin)</p>)}
 
       <Step n="1" title="Protections">
@@ -54,7 +57,7 @@ export default function Resolve({ store, state }) {
               {e.data.power === "tir" && <Life target={t} cause="hunter" label="Perd 1 vie (Chasseur)" />}
               {e.data.power === "corbeau" && <button className="tiny" onClick={() => run({ type: "record", kind: "vote", target: t, weight: 2, detail: "Corbeau : 2 bulletins" })}>+2 bulletins</button>}
               {e.data.power === "charme" && e.data.targets.map((id) => <button className="tiny" key={id} onClick={() => run({ type: "setFlag", id, flag: "charmed", value: true })}>Charmer {name(state, id)}</button>)}
-              {e.data.power === "infect" && <button className="tiny" onClick={() => run({ type: "setCamp", id: t, camp: "wolf" })}>Convertir en loup</button>}
+              {e.data.power === "infect" && <button className="tiny" disabled={!isActive(state, t)} onClick={() => run({ type: "setCamp", id: t, camp: "wolf" })}>Convertir en loup</button>}
               <Void e={e} />
             </li>
           );

@@ -2,21 +2,25 @@ import React, { useEffect, useState } from "react";
 import { go } from "../session.jsx";
 import { RESULTS } from "../game/rules.js";
 import { downloadFile } from "../game/backup.js";
-import { exportFile, history, loadAll, powerLabel, resultShares, standings } from "../game/leaderboard.js";
+import { exportFile, history, loadPublished, loadRecords, mergeRecords, powerLabel, resultShares, standings } from "../game/leaderboard.js";
 import { BarList, COLORS, FormStrip, SplitBar, Tile } from "./charts.jsx";
 import { Powers, Scenarios } from "./Dashboards.jsx";
+import { Loading } from "./shared.jsx";
 
 // Page ouverte à tous, sans mot de passe. Elle se met à jour quand une partie se termine.
 export default function Leaderboard() {
   const [records, setRecords] = useState(null);
+  const [fetching, setFetching] = useState(true); // le fichier des parties publiées (réseau) arrive parfois après les parties de cet ordinateur
   const [tab, setTab] = useState("classement");
   const [copied, setCopied] = useState("");
   const [picked, setPicked] = useState(null); // nom du joueur dont on montre les statistiques
   useEffect(() => {
-    const load = () => loadAll().then(setRecords);
+    let published = [], gone = false;
+    const load = async () => { const local = await loadRecords().catch(() => []); if (!gone) setRecords(mergeRecords(published, local)); };
     load();
+    loadPublished().then((list) => { published = list; setFetching(false); return load(); });
     window.addEventListener("leaderboard", load);
-    return () => window.removeEventListener("leaderboard", load);
+    return () => { gone = true; window.removeEventListener("leaderboard", load); };
   }, []);
   useEffect(() => {
     if (!picked) return;
@@ -24,8 +28,8 @@ export default function Leaderboard() {
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, [picked]);
-  if (!records) return <p className="game-loading">Chargement…</p>;
-  const rows = standings(records);
+  const rows = records ? standings(records) : [];
+  if (!records || (fetching && rows.length === 0)) return <Loading>Chargement du classement…</Loading>;
   const pct = (s) => Math.round((100 * s.wins) / s.games);
   const shares = resultShares(records);
   const copy = async () => { try { await navigator.clipboard.writeText(exportFile(records)); setCopied("Copié."); } catch { setCopied("Copie impossible : utilise le fichier."); } };
@@ -36,6 +40,7 @@ export default function Leaderboard() {
         <div><h1>Classement</h1><p className="muted">{records.length} partie{records.length > 1 ? "s" : ""} terminée{records.length > 1 ? "s" : ""}. Mis à jour à la fin de chaque partie.</p></div>
         <div className="row"><a href="../">Page d'accueil</a><a href="#/">Menu du jeu</a><button className="secondary" onClick={() => go("#/salle")}>Salle de jeu</button></div>
       </header>
+      {fetching && <Loading>Chargement des parties publiées…</Loading>}
       {rows.length > 0 && (
         <div className="row">
           <button className="secondary" onClick={() => downloadFile(exportFile(records), "application/json", `classement-${new Date().toISOString().slice(0, 10)}.json`)}>Exporter le classement (fichier)</button>

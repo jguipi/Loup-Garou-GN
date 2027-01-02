@@ -1,0 +1,935 @@
+{
+  "version": 2,
+  "config": {
+    "code": "J5DG",
+    "gm": {
+      "salt": "9n8g/wU/94N4C1DNNziKDA==",
+      "hash": "0nghCebFZAM4A1zf1ziFDlMni/ZZvNaY0R89Bd+u1tg="
+    },
+    "bells": [
+      {
+        "id": "b1",
+        "label": "Intervention 1 : le jeu commence",
+        "at": "2027-01-03T01:29:00.000Z"
+      },
+      {
+        "id": "b2",
+        "label": "Intervention 2 : fin de la manche 1, deadline de la meute",
+        "at": "2027-01-03T01:44:00.000Z"
+      },
+      {
+        "id": "b3",
+        "label": "Intervention 3 : fin de la manche 2",
+        "at": "2027-01-03T01:59:00.000Z"
+      },
+      {
+        "id": "b4",
+        "label": "Intervention 4 : fin de la manche 3",
+        "at": "2027-01-03T02:14:00.000Z"
+      },
+      {
+        "id": "b5",
+        "label": "Intervention 5 : conseil final",
+        "at": "2027-01-03T02:29:00.000Z"
+      }
+    ],
+    "ballots": 1,
+    "confessionLimit": 2,
+    "confessionSeconds": 15,
+    "symbol": "",
+    "auto": false,
+    "scenario": "7. Huis clos",
+    "quests": [],
+    "started": "2027-01-03T01:29:30.217Z"
+  },
+  "phase": "3",
+  "control": {
+    "voteOpen": false,
+    "actionsOpen": false,
+    "confessionalOpen": true,
+    "resolving": false,
+    "pausedAt": null,
+    "brouillard": 0
+  },
+  "rung": [
+    "b1",
+    "b2",
+    "b3",
+    "b4"
+  ],
+  "players": [
+    {
+      "id": "c79701f9-3bc7-431b-890f-7c3baf311669",
+      "name": "J1",
+      "role": "Salvateur",
+      "camp": "village",
+      "notes": "",
+      "mission": "",
+      "pin": {
+        "salt": "kEGyriaI5qLEPrtNCDa6jQ==",
+        "hash": "oD5cQpohZ8ieNmuZdsXYF6MHzoYKDSkh4YPXNWOTAbM="
+      },
+      "noVote": false,
+      "charmed": false,
+      "fakeSymbol": false
+    },
+    {
+      "id": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "name": "J2",
+      "role": "Ivrogne",
+      "camp": "village",
+      "notes": "",
+      "mission": "",
+      "pin": {
+        "salt": "C5v2kPtbBChk4xJxUJa4/w==",
+        "hash": "R2PtM6fn4db0SJrv1ZG8HPbpbb6X7dFqAyCqvTGWU6A="
+      },
+      "noVote": false,
+      "charmed": false,
+      "fakeSymbol": false
+    },
+    {
+      "id": "ffb3c5b5-95d5-42c4-9910-7915db2f0b59",
+      "name": "J3",
+      "role": "Loup simple",
+      "camp": "wolf",
+      "notes": "",
+      "mission": "",
+      "pin": {
+        "salt": "D2snEAIOqhEtJ0GEq5Iu9A==",
+        "hash": "Oj/zRBQeymabHPHiXorXcjW+K1MWn7eY8D31DDhSFE0="
+      },
+      "noVote": false,
+      "charmed": false,
+      "fakeSymbol": false
+    },
+    {
+      "id": "171e653b-439b-45cb-944a-c4361655445b",
+      "name": "J4",
+      "role": "Chasseur",
+      "camp": "village",
+      "notes": "",
+      "mission": "",
+      "pin": {
+        "salt": "l9SzcgqSoPFXgNCoEoX22A==",
+        "hash": "5mljhDOuECFKaM+FVufGy+1YMuoMHm1SppQIYNmFTms="
+      },
+      "noVote": false,
+      "charmed": false,
+      "fakeSymbol": false
+    },
+    {
+      "id": "57e68a97-8a86-4c3e-8ee0-4c689884e6f9",
+      "name": "J5",
+      "role": "Voyante",
+      "camp": "village",
+      "notes": "",
+      "mission": "",
+      "pin": {
+        "salt": "YZIEuFSjJk2/e+W++JwsaA==",
+        "hash": "jrJloHbaoT4wI7Pu+M4t//cXPmHlVi46ptz+mS7ymbk="
+      },
+      "noVote": false,
+      "charmed": false,
+      "fakeSymbol": false
+    },
+    {
+      "id": "bd119eb8-d047-4b2d-8fc1-6864cd56ae99",
+      "name": "J6",
+      "role": "Loup simple",
+      "camp": "wolf",
+      "notes": "",
+      "mission": "",
+      "pin": {
+        "salt": "WjPDz1mQextfeJiSQlcssA==",
+        "hash": "cl0e360VSlFKKpnoep9Zm55JUNXwg5D372z8M33x7ho="
+      },
+      "noVote": false,
+      "charmed": false,
+      "fakeSymbol": false
+    }
+  ],
+  "events": [
+    {
+      "id": "5e2db266-c39a-4aaa-a6e9-5f5b815cd780",
+      "time": "2027-01-03T01:29:31.271Z",
+      "phase": "1",
+      "kind": "vote",
+      "actor": "c79701f9-3bc7-431b-890f-7c3baf311669",
+      "target": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "actorName": "J1",
+      "targetName": "J2",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "541f5e6a-8b22-48b5-9e72-9c5e33c13603",
+      "time": "2027-01-03T01:29:31.752Z",
+      "phase": "1",
+      "kind": "protection",
+      "actor": "c79701f9-3bc7-431b-890f-7c3baf311669",
+      "target": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "actorName": "J1",
+      "targetName": "J2",
+      "detail": "Protéger un joueur",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "power": "salvateur",
+        "targets": [
+          "66d9a8f9-1087-474b-873a-6e93d31e07a1"
+        ]
+      }
+    },
+    {
+      "id": "9bc0a75e-165b-4802-9498-39c091b6feef",
+      "time": "2027-01-03T01:29:32.801Z",
+      "phase": "1",
+      "kind": "vote",
+      "actor": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "target": "c79701f9-3bc7-431b-890f-7c3baf311669",
+      "actorName": "J2",
+      "targetName": "J1",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "d3759b38-049d-47ee-b78d-76a0fc496218",
+      "time": "2027-01-03T01:29:33.284Z",
+      "phase": "1",
+      "kind": "power",
+      "actor": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "target": "ffb3c5b5-95d5-42c4-9910-7915db2f0b59",
+      "actorName": "J2",
+      "targetName": "J3",
+      "detail": "Sonder un joueur",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "power": "voyante",
+        "targets": [
+          "ffb3c5b5-95d5-42c4-9910-7915db2f0b59"
+        ]
+      }
+    },
+    {
+      "id": "e89b8bd5-1424-4b6f-bdb2-369ca722219f",
+      "time": "2027-01-03T01:29:34.253Z",
+      "phase": "1",
+      "kind": "vote",
+      "actor": "ffb3c5b5-95d5-42c4-9910-7915db2f0b59",
+      "target": "c79701f9-3bc7-431b-890f-7c3baf311669",
+      "actorName": "J3",
+      "targetName": "J1",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "66e72600-2770-45dc-8af2-109a8df49069",
+      "time": "2027-01-03T01:29:34.734Z",
+      "phase": "1",
+      "kind": "attack",
+      "actor": "ffb3c5b5-95d5-42c4-9910-7915db2f0b59",
+      "target": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "actorName": "J3",
+      "targetName": "J2",
+      "detail": "Carte Attaque",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "power": "attaque",
+        "targets": [
+          "66d9a8f9-1087-474b-873a-6e93d31e07a1"
+        ]
+      }
+    },
+    {
+      "id": "214eb342-aa9f-49ef-97ab-db37293de97a",
+      "time": "2027-01-03T01:29:35.120Z",
+      "phase": "1",
+      "kind": "power",
+      "actor": "ffb3c5b5-95d5-42c4-9910-7915db2f0b59",
+      "target": null,
+      "actorName": "J3",
+      "targetName": "",
+      "detail": "Papier de meute",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "power": "meute",
+        "found": [
+          "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+          "171e653b-439b-45cb-944a-c4361655445b",
+          "57e68a97-8a86-4c3e-8ee0-4c689884e6f9"
+        ]
+      }
+    },
+    {
+      "id": "85381309-90d2-41b2-afb7-8df3120414c0",
+      "time": "2027-01-03T01:29:35.351Z",
+      "phase": "1",
+      "kind": "rumor",
+      "actor": null,
+      "target": null,
+      "actorName": "Anonyme",
+      "targetName": "",
+      "detail": "J1 parle beaucoup pour ne rien dire.",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "1f9c43bf-caa9-416e-96a8-141ffeafa0d7",
+      "time": "2027-01-03T01:29:36.287Z",
+      "phase": "1",
+      "kind": "vote",
+      "actor": "171e653b-439b-45cb-944a-c4361655445b",
+      "target": "c79701f9-3bc7-431b-890f-7c3baf311669",
+      "actorName": "J4",
+      "targetName": "J1",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "bdf866a8-6c9c-4ed7-b51e-e3787493c125",
+      "time": "2027-01-03T01:29:37.352Z",
+      "phase": "1",
+      "kind": "vote",
+      "actor": "57e68a97-8a86-4c3e-8ee0-4c689884e6f9",
+      "target": "c79701f9-3bc7-431b-890f-7c3baf311669",
+      "actorName": "J5",
+      "targetName": "J1",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "205a8396-2927-4292-a8b4-80c25565f39b",
+      "time": "2027-01-03T01:29:37.851Z",
+      "phase": "1",
+      "kind": "power",
+      "actor": "57e68a97-8a86-4c3e-8ee0-4c689884e6f9",
+      "target": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "actorName": "J5",
+      "targetName": "J2",
+      "detail": "Sonder un joueur",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "power": "voyante",
+        "targets": [
+          "66d9a8f9-1087-474b-873a-6e93d31e07a1"
+        ]
+      }
+    },
+    {
+      "id": "32010667-4bdf-48cf-9bc2-ecd261e6f64f",
+      "time": "2027-01-03T01:29:38.818Z",
+      "phase": "1",
+      "kind": "vote",
+      "actor": "bd119eb8-d047-4b2d-8fc1-6864cd56ae99",
+      "target": "c79701f9-3bc7-431b-890f-7c3baf311669",
+      "actorName": "J6",
+      "targetName": "J1",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "865483ac-f59a-4141-a0cb-b0119b44b066",
+      "time": "2027-01-03T01:29:39.320Z",
+      "phase": "1",
+      "kind": "attack",
+      "actor": "bd119eb8-d047-4b2d-8fc1-6864cd56ae99",
+      "target": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "actorName": "J6",
+      "targetName": "J2",
+      "detail": "Carte Attaque",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "power": "attaque",
+        "targets": [
+          "66d9a8f9-1087-474b-873a-6e93d31e07a1"
+        ]
+      }
+    },
+    {
+      "id": "ea511c47-ca1c-485b-8192-76efc80a4532",
+      "time": "2027-01-03T01:29:39.718Z",
+      "phase": "1",
+      "kind": "power",
+      "actor": "bd119eb8-d047-4b2d-8fc1-6864cd56ae99",
+      "target": null,
+      "actorName": "J6",
+      "targetName": "",
+      "detail": "Papier de meute",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "power": "meute",
+        "found": [
+          "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+          "ffb3c5b5-95d5-42c4-9910-7915db2f0b59",
+          "171e653b-439b-45cb-944a-c4361655445b"
+        ]
+      }
+    },
+    {
+      "id": "b215794a-0842-4652-8849-91f97dc73ba3",
+      "time": "2027-01-03T01:29:39.951Z",
+      "phase": "1",
+      "kind": "bell",
+      "actor": null,
+      "target": null,
+      "actorName": "Inconnu / MJ",
+      "targetName": "",
+      "detail": "Cloche : Intervention 2 : fin de la manche 1, deadline de la meute",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "bell": "b2"
+      }
+    },
+    {
+      "id": "8b476628-f874-45fc-be04-23310992dbeb",
+      "time": "2027-01-03T01:29:40.035Z",
+      "phase": "1",
+      "kind": "loss",
+      "actor": null,
+      "target": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "actorName": "Inconnu / MJ",
+      "targetName": "J2",
+      "detail": "",
+      "delta": -1,
+      "weight": 1,
+      "data": {
+        "cause": "attack",
+        "by": "ffb3c5b5-95d5-42c4-9910-7915db2f0b59"
+      }
+    },
+    {
+      "id": "bc85aeae-9269-4b99-b665-be34fdb0b53b",
+      "time": "2027-01-03T01:29:40.204Z",
+      "phase": "1",
+      "kind": "loss",
+      "actor": null,
+      "target": "c79701f9-3bc7-431b-890f-7c3baf311669",
+      "actorName": "Inconnu / MJ",
+      "targetName": "J1",
+      "detail": "Le plus voté perd 1 vie",
+      "delta": -1,
+      "weight": 1,
+      "data": {
+        "cause": "vote"
+      }
+    },
+    {
+      "id": "e3a9ac62-80f7-47bb-ac65-798c8a6d7c22",
+      "time": "2027-01-03T01:29:42.085Z",
+      "phase": "2",
+      "kind": "bell",
+      "actor": null,
+      "target": null,
+      "actorName": "Inconnu / MJ",
+      "targetName": "",
+      "detail": "Ouverture : Manche 2",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "open": "2"
+      }
+    },
+    {
+      "id": "51c04bac-679c-478f-884b-86af085330e5",
+      "time": "2027-01-03T01:29:42.552Z",
+      "phase": "2",
+      "kind": "vote",
+      "actor": "c79701f9-3bc7-431b-890f-7c3baf311669",
+      "target": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "actorName": "J1",
+      "targetName": "J2",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "2d420908-08dd-43cf-b1b1-8288caa6c20a",
+      "time": "2027-01-03T01:29:42.951Z",
+      "phase": "2",
+      "kind": "protection",
+      "actor": "c79701f9-3bc7-431b-890f-7c3baf311669",
+      "target": "ffb3c5b5-95d5-42c4-9910-7915db2f0b59",
+      "actorName": "J1",
+      "targetName": "J3",
+      "detail": "Protéger un joueur",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "power": "salvateur",
+        "targets": [
+          "ffb3c5b5-95d5-42c4-9910-7915db2f0b59"
+        ]
+      }
+    },
+    {
+      "id": "5647a509-7c0d-4de9-aa1f-63309ba183c8",
+      "time": "2027-01-03T01:29:43.501Z",
+      "phase": "2",
+      "kind": "vote",
+      "actor": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "target": "c79701f9-3bc7-431b-890f-7c3baf311669",
+      "actorName": "J2",
+      "targetName": "J1",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "eef73896-2a18-48ce-9049-561fd01278da",
+      "time": "2027-01-03T01:29:43.884Z",
+      "phase": "2",
+      "kind": "power",
+      "actor": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "target": "171e653b-439b-45cb-944a-c4361655445b",
+      "actorName": "J2",
+      "targetName": "J4",
+      "detail": "Sonder un joueur",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "power": "voyante",
+        "targets": [
+          "171e653b-439b-45cb-944a-c4361655445b"
+        ]
+      }
+    },
+    {
+      "id": "b4c8d556-6609-4327-94e6-d05580b713c8",
+      "time": "2027-01-03T01:29:44.351Z",
+      "phase": "2",
+      "kind": "vote",
+      "actor": "ffb3c5b5-95d5-42c4-9910-7915db2f0b59",
+      "target": "c79701f9-3bc7-431b-890f-7c3baf311669",
+      "actorName": "J3",
+      "targetName": "J1",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "b13f17e2-8192-483a-8e3d-760869ef895e",
+      "time": "2027-01-03T01:29:44.834Z",
+      "phase": "2",
+      "kind": "attack",
+      "actor": "ffb3c5b5-95d5-42c4-9910-7915db2f0b59",
+      "target": "171e653b-439b-45cb-944a-c4361655445b",
+      "actorName": "J3",
+      "targetName": "J4",
+      "detail": "Carte Attaque",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "power": "attaque",
+        "targets": [
+          "171e653b-439b-45cb-944a-c4361655445b"
+        ]
+      }
+    },
+    {
+      "id": "de0157b2-bb61-41a4-8bcb-3b376c4060ec",
+      "time": "2027-01-03T01:29:45.268Z",
+      "phase": "2",
+      "kind": "vote",
+      "actor": "171e653b-439b-45cb-944a-c4361655445b",
+      "target": "c79701f9-3bc7-431b-890f-7c3baf311669",
+      "actorName": "J4",
+      "targetName": "J1",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "561d75a1-fb04-4c66-ada3-52dbe08dc0e7",
+      "time": "2027-01-03T01:29:45.817Z",
+      "phase": "2",
+      "kind": "vote",
+      "actor": "57e68a97-8a86-4c3e-8ee0-4c689884e6f9",
+      "target": "c79701f9-3bc7-431b-890f-7c3baf311669",
+      "actorName": "J5",
+      "targetName": "J1",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "577d657c-082d-448a-aa27-1af4f11670af",
+      "time": "2027-01-03T01:29:46.320Z",
+      "phase": "2",
+      "kind": "power",
+      "actor": "57e68a97-8a86-4c3e-8ee0-4c689884e6f9",
+      "target": "ffb3c5b5-95d5-42c4-9910-7915db2f0b59",
+      "actorName": "J5",
+      "targetName": "J3",
+      "detail": "Sonder un joueur",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "power": "voyante",
+        "targets": [
+          "ffb3c5b5-95d5-42c4-9910-7915db2f0b59"
+        ]
+      }
+    },
+    {
+      "id": "814bbf45-fe5f-4c3b-84a1-76e389361ab0",
+      "time": "2027-01-03T01:29:46.751Z",
+      "phase": "2",
+      "kind": "vote",
+      "actor": "bd119eb8-d047-4b2d-8fc1-6864cd56ae99",
+      "target": "c79701f9-3bc7-431b-890f-7c3baf311669",
+      "actorName": "J6",
+      "targetName": "J1",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "ffc7e250-57f9-49e6-bbf7-2e5a5048396b",
+      "time": "2027-01-03T01:29:47.235Z",
+      "phase": "2",
+      "kind": "attack",
+      "actor": "bd119eb8-d047-4b2d-8fc1-6864cd56ae99",
+      "target": "ffb3c5b5-95d5-42c4-9910-7915db2f0b59",
+      "actorName": "J6",
+      "targetName": "J3",
+      "detail": "Carte Attaque",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "power": "attaque",
+        "targets": [
+          "ffb3c5b5-95d5-42c4-9910-7915db2f0b59"
+        ]
+      }
+    },
+    {
+      "id": "e83c20f2-1333-43f3-a126-e0d4e75aabe9",
+      "time": "2027-01-03T01:29:47.451Z",
+      "phase": "2",
+      "kind": "bell",
+      "actor": null,
+      "target": null,
+      "actorName": "Inconnu / MJ",
+      "targetName": "",
+      "detail": "Cloche : Intervention 3 : fin de la manche 2",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "bell": "b3"
+      }
+    },
+    {
+      "id": "28685bdc-c982-42c8-a562-f39f3f8da961",
+      "time": "2027-01-03T01:29:47.516Z",
+      "phase": "2",
+      "kind": "loss",
+      "actor": null,
+      "target": "171e653b-439b-45cb-944a-c4361655445b",
+      "actorName": "Inconnu / MJ",
+      "targetName": "J4",
+      "detail": "",
+      "delta": -1,
+      "weight": 1,
+      "data": {
+        "cause": "attack",
+        "by": "ffb3c5b5-95d5-42c4-9910-7915db2f0b59"
+      }
+    },
+    {
+      "id": "c9aee13d-ecdc-4556-9429-d7128eca3f20",
+      "time": "2027-01-03T01:29:47.601Z",
+      "phase": "2",
+      "kind": "loss",
+      "actor": null,
+      "target": "ffb3c5b5-95d5-42c4-9910-7915db2f0b59",
+      "actorName": "Inconnu / MJ",
+      "targetName": "J3",
+      "detail": "",
+      "delta": -1,
+      "weight": 1,
+      "data": {
+        "cause": "attack",
+        "by": "bd119eb8-d047-4b2d-8fc1-6864cd56ae99"
+      }
+    },
+    {
+      "id": "d6712334-6677-4e6f-bcf5-df5cab318a3b",
+      "time": "2027-01-03T01:29:47.685Z",
+      "phase": "2",
+      "kind": "loss",
+      "actor": null,
+      "target": "c79701f9-3bc7-431b-890f-7c3baf311669",
+      "actorName": "Inconnu / MJ",
+      "targetName": "J1",
+      "detail": "Le plus voté perd 1 vie",
+      "delta": -1,
+      "weight": 1,
+      "data": {
+        "cause": "vote"
+      }
+    },
+    {
+      "id": "df5526bd-c94b-4e2d-a460-e4fe9f3b1f1c",
+      "time": "2027-01-03T01:29:49.568Z",
+      "phase": "3",
+      "kind": "bell",
+      "actor": null,
+      "target": null,
+      "actorName": "Inconnu / MJ",
+      "targetName": "",
+      "detail": "Ouverture : Manche 3",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "open": "3"
+      }
+    },
+    {
+      "id": "e006fc59-74d6-47a4-8c7b-3f6d13792686",
+      "time": "2027-01-03T01:29:50.552Z",
+      "phase": "3",
+      "kind": "vote",
+      "actor": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "target": "ffb3c5b5-95d5-42c4-9910-7915db2f0b59",
+      "actorName": "J2",
+      "targetName": "J3",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "603898f2-18fa-49c9-ac2e-e0a464bb6147",
+      "time": "2027-01-03T01:29:50.950Z",
+      "phase": "3",
+      "kind": "power",
+      "actor": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "target": "bd119eb8-d047-4b2d-8fc1-6864cd56ae99",
+      "actorName": "J2",
+      "targetName": "J6",
+      "detail": "Sonder un joueur",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "power": "voyante",
+        "targets": [
+          "bd119eb8-d047-4b2d-8fc1-6864cd56ae99"
+        ]
+      }
+    },
+    {
+      "id": "d65c5d9c-2949-4652-83be-930fce94cee1",
+      "time": "2027-01-03T01:29:51.417Z",
+      "phase": "3",
+      "kind": "vote",
+      "actor": "ffb3c5b5-95d5-42c4-9910-7915db2f0b59",
+      "target": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "actorName": "J3",
+      "targetName": "J2",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "a020f6db-13a8-4654-a771-1391cadb81d4",
+      "time": "2027-01-03T01:29:51.834Z",
+      "phase": "3",
+      "kind": "attack",
+      "actor": "ffb3c5b5-95d5-42c4-9910-7915db2f0b59",
+      "target": "bd119eb8-d047-4b2d-8fc1-6864cd56ae99",
+      "actorName": "J3",
+      "targetName": "J6",
+      "detail": "Carte Attaque",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "power": "attaque",
+        "targets": [
+          "bd119eb8-d047-4b2d-8fc1-6864cd56ae99"
+        ]
+      }
+    },
+    {
+      "id": "6074969c-d8da-4780-9de1-f583ac1efbe0",
+      "time": "2027-01-03T01:29:52.285Z",
+      "phase": "3",
+      "kind": "vote",
+      "actor": "171e653b-439b-45cb-944a-c4361655445b",
+      "target": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "actorName": "J4",
+      "targetName": "J2",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "6ba0a998-3b2d-4acc-b169-b24c3a131e86",
+      "time": "2027-01-03T01:29:52.834Z",
+      "phase": "3",
+      "kind": "vote",
+      "actor": "57e68a97-8a86-4c3e-8ee0-4c689884e6f9",
+      "target": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "actorName": "J5",
+      "targetName": "J2",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "2aa37230-b485-41f0-aefc-bacd034799e9",
+      "time": "2027-01-03T01:29:53.251Z",
+      "phase": "3",
+      "kind": "power",
+      "actor": "57e68a97-8a86-4c3e-8ee0-4c689884e6f9",
+      "target": "bd119eb8-d047-4b2d-8fc1-6864cd56ae99",
+      "actorName": "J5",
+      "targetName": "J6",
+      "detail": "Sonder un joueur",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "power": "voyante",
+        "targets": [
+          "bd119eb8-d047-4b2d-8fc1-6864cd56ae99"
+        ]
+      }
+    },
+    {
+      "id": "c2197487-4ff2-4029-99a5-406b32365cb4",
+      "time": "2027-01-03T01:29:53.700Z",
+      "phase": "3",
+      "kind": "vote",
+      "actor": "bd119eb8-d047-4b2d-8fc1-6864cd56ae99",
+      "target": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "actorName": "J6",
+      "targetName": "J2",
+      "detail": "",
+      "delta": 0,
+      "weight": 1
+    },
+    {
+      "id": "a51723da-3502-43fa-b132-bbb7bc2d0474",
+      "time": "2027-01-03T01:29:54.100Z",
+      "phase": "3",
+      "kind": "attack",
+      "actor": "bd119eb8-d047-4b2d-8fc1-6864cd56ae99",
+      "target": "57e68a97-8a86-4c3e-8ee0-4c689884e6f9",
+      "actorName": "J6",
+      "targetName": "J5",
+      "detail": "Carte Attaque",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "power": "attaque",
+        "targets": [
+          "57e68a97-8a86-4c3e-8ee0-4c689884e6f9"
+        ]
+      }
+    },
+    {
+      "id": "7a62711c-b5c5-40ba-8d0d-05d2f46f99ae",
+      "time": "2027-01-03T01:29:54.350Z",
+      "phase": "3",
+      "kind": "bell",
+      "actor": null,
+      "target": null,
+      "actorName": "Inconnu / MJ",
+      "targetName": "",
+      "detail": "Cloche : Intervention 4 : fin de la manche 3",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "bell": "b4"
+      }
+    },
+    {
+      "id": "249b36ae-50d2-4bf9-b4d5-a79379601ada",
+      "time": "2027-01-03T01:29:54.517Z",
+      "phase": "3",
+      "kind": "loss",
+      "actor": null,
+      "target": "bd119eb8-d047-4b2d-8fc1-6864cd56ae99",
+      "actorName": "Inconnu / MJ",
+      "targetName": "J6",
+      "detail": "",
+      "delta": -1,
+      "weight": 1,
+      "data": {
+        "cause": "attack",
+        "by": "ffb3c5b5-95d5-42c4-9910-7915db2f0b59"
+      }
+    },
+    {
+      "id": "218429cb-fbdb-44e4-b70b-40efc6d038b0",
+      "time": "2027-01-03T01:29:54.600Z",
+      "phase": "3",
+      "kind": "loss",
+      "actor": null,
+      "target": "57e68a97-8a86-4c3e-8ee0-4c689884e6f9",
+      "actorName": "Inconnu / MJ",
+      "targetName": "J5",
+      "detail": "",
+      "delta": -1,
+      "weight": 1,
+      "data": {
+        "cause": "attack",
+        "by": "bd119eb8-d047-4b2d-8fc1-6864cd56ae99"
+      }
+    },
+    {
+      "id": "67a49cd2-9340-4ae5-8869-14c8c3b2c59f",
+      "time": "2027-01-03T01:29:54.767Z",
+      "phase": "3",
+      "kind": "loss",
+      "actor": null,
+      "target": "66d9a8f9-1087-474b-873a-6e93d31e07a1",
+      "actorName": "Inconnu / MJ",
+      "targetName": "J2",
+      "detail": "Le plus voté perd 1 vie",
+      "delta": -1,
+      "weight": 1,
+      "data": {
+        "cause": "vote"
+      }
+    },
+    {
+      "id": "f570a573-a2cf-45ab-ba9e-9b2a051d309b",
+      "time": "2027-01-03T01:29:55.852Z",
+      "phase": "3",
+      "kind": "bell",
+      "actor": null,
+      "target": null,
+      "actorName": "Inconnu / MJ",
+      "targetName": "",
+      "detail": "Fin de la partie",
+      "delta": 0,
+      "weight": 1,
+      "data": {
+        "end": true
+      }
+    }
+  ],
+  "conclusion": {
+    "winner": "wolf",
+    "notes": "",
+    "solos": []
+  },
+  "ending": {
+    "message": "Merci d'avoir joué !",
+    "info": "",
+    "reveal": true
+  }
+}

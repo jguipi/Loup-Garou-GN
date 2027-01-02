@@ -172,6 +172,36 @@ describe("lancer la partie : refus", () => {
   });
 });
 
+test("avec MJ, le bouton suggère un symbole qui remplit le champ, un autre à chaque clic", async () => {
+  const { user } = await mount();
+  const field = screen.getByRole("textbox", { name: /Symbole de meute/ });
+  expect(field.value).toBe("");
+  await user.click(screen.getByRole("button", { name: /Suggérer un symbole/ }));
+  const first = field.value;
+  expect(first).toMatch(/^(Geste|Phrase de code|Objet caché) : /);
+  await user.click(screen.getByRole("button", { name: /Suggérer un symbole/ }));
+  expect(field.value).not.toBe(first);
+  await user.clear(field);
+  await user.type(field, "mon propre symbole"); // il reste modifiable à la main
+  expect(field.value).toBe("mon propre symbole");
+});
+
+test("les heures des interventions partent de l'heure actuelle, et suivent le nombre de joueurs tant qu'on n'y touche pas", async () => {
+  const { user } = await mount();
+  const minutes = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+  const first = () => screen.getByLabelText(/Intervention 1/).value;
+  const now = new Date().getHours() * 60 + new Date().getMinutes();
+  expect(Math.abs(minutes(first()) - now) % 1440).toBeLessThanOrEqual(1);
+  expect(minutes(screen.getByLabelText(/Intervention 2/).value) - minutes(first())).toBe(15);
+  await pickScenario(user, "14. Première nuit à huit (8 joueurs)"); // 7 joueurs et plus : 15, 20, 20, 20 minutes
+  expect((minutes(screen.getByLabelText(/Intervention 3/).value) - minutes(first()) + 1440) % 1440).toBe(35);
+  await user.clear(screen.getByLabelText(/Intervention 1/));
+  await user.type(screen.getByLabelText(/Intervention 1/), "18:00"); // une heure choisie à la main reste la référence
+  await pickScenario(user, "7. Huis clos (6 joueurs)");
+  expect(first()).toBe("18:00");
+  expect(screen.getByLabelText(/Intervention 2/).value).toBe("18:15");
+});
+
 describe("partie sans MJ (bêta)", () => {
   const toggle = () => screen.getByRole("checkbox", { name: /Jouer sans maître du jeu/ });
   const nameBoxes = () => screen.getAllByRole("textbox", { name: /^Nom du joueur/ });
@@ -215,6 +245,25 @@ describe("partie sans MJ (bêta)", () => {
     expect(state.config).toMatchObject({ auto: true, gm: null, scenario: "7. Huis clos" }); // gardé pour les statistiques par scénario
     expect(state.players.map((p) => p.name)).toEqual(NAMES_6);
     expect(state.players.map((p) => p.role).sort()).toEqual(["Chasseur", "Ivrogne", "Loup simple", "Loup simple", "Salvateur", "Voyante"]);
+    // Les quêtes du scénario d'abord, puis les autres en réserve, sans doublon (auto.js en propose 2)
+    const quests = state.config.quests;
+    expect(quests[0]).toMatchObject({ name: "Dessin dans le dos", scenario: true });
+    expect(quests.slice(1).every((q) => q.scenario === false)).toBe(true);
+    expect(new Set(quests.map((q) => q.name)).size).toBe(quests.length);
+    expect(quests.length).toBeGreaterThan(2);
+  });
+
+  test("le symbole de meute est tiré au sort, sans objet caché, et n'est pas demandé", async () => {
+    const { user, session } = await mount();
+    await user.click(toggle());
+    expect(screen.queryByLabelText(/Symbole de meute/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Suggérer un symbole/ })).toBeNull();
+    await pickScenario(user, "7. Huis clos (6 joueurs)");
+    for (const [i, name] of NAMES_6.entries()) await user.type(nameBoxes()[i], name);
+    await launch(user);
+    await waitFor(() => expect(session().host).toBeTruthy());
+    const { symbol } = session().host.getState().config;
+    expect(symbol).toMatch(/^(Geste|Phrase de code) : /);
   });
 
   test("refus : pas de scénario, ou un nombre de joueurs qui ne colle pas", async () => {

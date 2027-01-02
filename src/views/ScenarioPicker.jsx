@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { NEEDS_GM } from "../game/auto.js";
+import { NEEDS_GM, needsGmToPlay } from "../game/auto.js";
 
 // « Loup simple », « Loup simple » -> [["Loup simple", 2]]
 const counted = (roles) => [...roles.reduce((m, r) => m.set(r, (m.get(r) || 0) + 1), new Map())];
@@ -12,7 +12,8 @@ export default function ScenarioPicker({ scenarios, auto = false, onPick, onClos
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
-  const shown = scenarios.map((sc, index) => ({ sc, index })).filter(({ sc }) => !count || sc.roles.length === Number(count));
+  const playable = scenarios.map((sc, index) => ({ sc, index })).filter(({ sc }) => !(auto && needsGmToPlay(sc.roles))); // sans MJ, pas de scénario dont les loups ne jouent jamais
+  const shown = playable.filter(({ sc }) => !count || sc.roles.length === Number(count));
 
   return (
     <div className="modal-back" onClick={onClose}>
@@ -24,7 +25,7 @@ export default function ScenarioPicker({ scenarios, auto = false, onPick, onClos
         <label>Nombre de joueurs
           <select value={count} onChange={(e) => setCount(e.target.value)}>
             <option value="">Tous</option>
-            {[...new Set(scenarios.map((s) => s.roles.length))].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n} joueurs</option>)}
+            {[...new Set(playable.map(({ sc }) => sc.roles.length))].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n} joueurs</option>)}
           </select>
         </label>
         <div className="sc-grid">

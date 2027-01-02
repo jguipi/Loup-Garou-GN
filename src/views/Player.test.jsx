@@ -54,6 +54,43 @@ describe("rôle caché", () => {
     expect(screen.getByText(/Symbole de meute/).textContent).toContain("🌙");
   });
 
+  test("un loup peut changer un symbole impossible à faire, une seule fois, et l'autre loup reçoit le nouveau", async () => {
+    const user = userEvent.setup();
+    const { host } = await player("Eve", { config: { symbol: "Geste : se gratter le coude droit en terminant une phrase." } });
+    await user.click(screen.getByRole("button", { name: /Découvrir mon rôle/ }));
+    await user.click(screen.getByRole("button", { name: "Ce symbole est impossible à faire" }));
+    await user.click(screen.getByRole("button", { name: "Garder" })); // on peut renoncer
+    await user.click(screen.getByRole("button", { name: "Ce symbole est impossible à faire" }));
+    await user.click(screen.getByRole("button", { name: "Changer le symbole" }));
+    const now = host.getState().config.symbol;
+    expect(now).not.toContain("coude droit");
+    expect(screen.getByText(/Symbole de meute/).textContent).toContain(now);
+    expect(screen.getByText(/déjà été changé/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Ce symbole est impossible à faire" })).toBeNull();
+    const felix = host.getState().players.find((p) => p.name === "Félix");
+    expect((await import("../game/engine.js")).inbox(host.getState(), felix.id).some((e) => e.detail.includes(now))).toBe(true);
+  });
+
+  test("le village n'a pas de bouton de changement, ni de symbole", async () => {
+    const user = userEvent.setup();
+    await player("Alice", { config: { symbol: "🌙" } });
+    await user.click(screen.getByRole("button", { name: /Découvrir mon rôle/ }));
+    expect(screen.queryByRole("button", { name: /impossible à faire/ })).toBeNull();
+  });
+
+  test("le papier de meute explique ce que veut dire un nom touché, et rappelle le dernier envoi", async () => {
+    const user = userEvent.setup();
+    await player("Eve");
+    await tab(user, "Mon pouvoir");
+    expect(screen.getByText(/Toucher un nom veut dire « je pense que c'est un loup »/)).toBeTruthy();
+    expect(screen.getByText(/Tu ne perds jamais de vie à cause du papier/)).toBeTruthy();
+    const paper = within(screen.getByText(/Papier de meute/).closest("fieldset"));
+    await user.click(paper.getByRole("button", { name: "Alice" }));
+    expect(screen.getByText(/Choisis : Alice \(1\/3\)/)).toBeTruthy();
+    await user.click(paper.getByRole("button", { name: "Envoyer le papier" }));
+    expect(await screen.findByText(/Ton dernier papier envoyé : Alice/)).toBeTruthy();
+  });
+
   test("le Loup dormant voit une carte de Voyante, sans camp de loups ni symbole", async () => {
     const user = userEvent.setup();
     await player("Eve", { config: { symbol: "🌙" }, players: PLAYERS.map((p) => (p.name === "Eve" ? { ...p, role: "Loup dormant" } : p)) });
@@ -95,7 +132,8 @@ describe("amoureux", () => {
     await loseBothLives(host, idOf(host, "Alice"));
     await act(async () => {});
     expect(screen.queryByText(/Amoureux\(se\)/)).toBeNull();
-    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.queryByRole("alertdialog", { name: "Tu es amoureux(se)" })).toBeNull();
+    expect(screen.getByRole("alertdialog", { name: "Tu es un fantôme" })).toBeTruthy();
   });
 
   test("un joueur qui n'est pas désigné ne voit rien", async () => {
@@ -131,10 +169,11 @@ describe("charme", () => {
 
     await loseBothLives(host, id);
     await act(async () => {});
-    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.queryByRole("alertdialog", { name: "Tu es charmé(e)" })).toBeNull();
     expect(screen.queryByText(/sous le charme/)).toBeNull();
+    await user.click(within(screen.getByRole("alertdialog", { name: "Tu es un fantôme" })).getByRole("button", { name: "Compris" }));
     await user.click(screen.getByRole("button", { name: /Découvrir mon rôle/ }));
-    expect(screen.getByText(/Tu es un fantôme/)).toBeTruthy();
+    expect(screen.getByText(/Tu es un fantôme\./)).toBeTruthy();
   });
 
   test("un joueur déjà éliminé puis charmé ne voit rien", async () => {
@@ -212,6 +251,74 @@ describe("refus des règles", () => {
     await user.click(screen.getByRole("button", { name: "Déposer dans la boîte" }));
     expect(await screen.findByText("Rumeur déposée. Personne ne sait qui l'a écrite.")).toBeTruthy();
     expect(JSON.stringify(host.getState().events.filter((e) => e.kind === "rumor"))).not.toContain(idOf(host, "Alice"));
+  });
+});
+
+describe("fantôme", () => {
+  test("à la mort : une fenêtre dit ce qu'il peut et ne peut plus faire, puis un bandeau reste", async () => {
+    const user = userEvent.setup();
+    const { host } = await player("Bob");
+    await loseBothLives(host, idOf(host, "Bob"));
+    const dialog = within(await screen.findByRole("alertdialog", { name: "Tu es un fantôme" }));
+    expect(dialog.getByText("Voter.")).toBeTruthy();
+    expect(dialog.getByText("Enregistrer des confessions (onglet Confession).")).toBeTruthy();
+    expect(dialog.getByText(/mission de fantôme/)).toBeTruthy(); // avec un MJ
+    await user.click(dialog.getByRole("button", { name: "Compris" }));
+    await tab(user, "Rumeur");
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.getByText(/Fantôme · tu ne votes plus/)).toBeTruthy();
+    expect(screen.getByText(/ne révèle ni ton rôle/)).toBeTruthy();
+  });
+
+  test("onglets Voter et Mon pouvoir : explications au lieu de boutons grisés", async () => {
+    const user = userEvent.setup();
+    const { host } = await player("Bob");
+    await loseBothLives(host, idOf(host, "Bob"));
+    await user.click(await screen.findByRole("button", { name: "Compris" }));
+    await tab(user, "Voter");
+    expect(screen.getByText(/tu ne votes plus\. Tu peux encore parler/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Voter / })).toBeNull();
+    await tab(user, "Mon pouvoir");
+    expect(screen.getByText(/ton pouvoir de rôle est éteint\./)).toBeTruthy();
+    expect(screen.queryByRole("group", { name: /Protéger un joueur/ })).toBeNull();
+  });
+
+  test("le Chasseur éliminé garde son tir, signalé comme exception", async () => {
+    const user = userEvent.setup();
+    const { host } = await player("Bob", { players: PLAYERS.map((p) => (p.name === "Bob" ? { ...p, role: "Chasseur" } : p)) });
+    await loseBothLives(host, idOf(host, "Bob"));
+    expect(within(await screen.findByRole("alertdialog")).getByText(/Exception pour ton rôle : Tir du Chasseur/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Compris" }));
+    await tab(user, "Mon pouvoir");
+    expect(screen.getByText(/éteint, sauf ce qui suit/)).toBeTruthy();
+    expect(screen.getByRole("group", { name: /Tir du Chasseur/ }).disabled).toBe(false);
+  });
+
+  test("sans MJ : pas de mission de fantôme", async () => {
+    const { host } = await player("Bob", { config: { auto: true } });
+    await loseBothLives(host, idOf(host, "Bob"));
+    const dialog = within(await screen.findByRole("alertdialog", { name: "Tu es un fantôme" }));
+    expect(dialog.queryByText(/mission/)).toBeNull();
+  });
+});
+
+describe("quête sans MJ", () => {
+  test("quête échouée : un loup choisit en secret l'avantage et sa cible", async () => {
+    const user = userEvent.setup();
+    const quests = [{ name: "Dessin dans le dos", kind: "coopérative", duration: "5 minutes", howNoGm: "Un mot." }];
+    const { host } = await player("Eve", { config: { auto: true, quests } });
+    await act(async () => {
+      for (const cmd of [{ type: "ring" }, { type: "proposeQuest", names: ["Dessin dans le dos"] }, { type: "openManche", phase: "2" },
+        { type: "pickQuest", name: "Dessin dans le dos" }, { type: "questResult", success: false }]) await host.dispatch(cmd);
+    });
+    await tab(user, "Mon pouvoir");
+    const form = within(screen.getByRole("group", { name: "🐺 Avantage des loups" }));
+    expect(form.getByRole("button", { name: "Valider" }).disabled).toBe(true);
+    await user.click(form.getByRole("button", { name: "Mouchard" }));
+    expect(form.queryByRole("button", { name: "Eve" })).toBeNull();
+    await user.click(form.getByRole("button", { name: "Alice" }));
+    await user.click(form.getByRole("button", { name: "Valider" }));
+    expect(host.getState().events.find((e) => e.data?.step === "vote")).toMatchObject({ actor: idOf(host, "Eve"), target: idOf(host, "Alice"), data: { choice: "Mouchard" } });
   });
 });
 

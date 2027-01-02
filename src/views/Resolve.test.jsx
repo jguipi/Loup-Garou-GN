@@ -110,3 +110,22 @@ test("la résolution passe la vérification d'accessibilité, avec des votes et 
   await openGm(user, "Résolution");
   await assertAccessible(container, HEADING_ORDER);
 });
+
+describe("l'onglet suit la partie", () => {
+  test("quand le MJ ouvre la manche suivante, l'onglet passe sur elle (sinon ses boutons rejouent la manche d'avant)", async () => {
+    const { user, host } = await mount();
+    await openGm(user, "Résolution");
+    expect(screen.getByLabelText("Manche").value).toBe("1");
+    await host.dispatch({ type: "ring" });
+    await host.dispatch({ type: "openManche", phase: "2" });
+    await waitFor(() => expect(screen.getByLabelText("Manche").value).toBe("2"));
+  });
+
+  test("au conseil final sans gagnant, le décompte est proposé", async () => {
+    const { user, host } = await mount();
+    await openGm(user, "Résolution");
+    expect(screen.queryByText(/Décompte du conseil final/)).toBeNull();
+    for (const phase of ["2", "3", "4"]) { await host.dispatch({ type: "ring" }); await host.dispatch({ type: "openManche", phase }); }
+    expect((await screen.findByText(/Décompte du conseil final/)).textContent).toMatch(/Plus de la moitié des joueurs sont encore actifs/);
+  });
+});

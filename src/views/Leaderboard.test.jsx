@@ -98,3 +98,11 @@ test("exporter : copie le contenu du classement", async () => {
   expect(JSON.parse(write.mock.calls[0][0]).games.some((g) => g.id === "x-2")).toBe(true);
   expect((await screen.findByRole("status")).textContent).toBe("Copié.");
 });
+
+test("réseau lent : un écran de chargement, puis le classement sans attendre le fichier publié", async () => {
+  try {
+    await mount(() => { const real = fetch; vi.stubGlobal("fetch", (url) => (String(url).endsWith("classement.json") ? new Promise(() => {}) : real(url))); }); // le fichier publié n'arrive jamais
+    expect(await screen.findByText("Chargement du classement…")).toBeTruthy();
+    expect(screen.queryByText("Aucune partie terminée pour l'instant.")).toBeNull(); // pas de « vide » trompeur tant que ça charge
+  } finally { vi.unstubAllGlobals(); }
+});

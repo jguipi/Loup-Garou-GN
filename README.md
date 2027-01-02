@@ -41,7 +41,7 @@ Adresse de base : `https://jguipi.github.io/Loup-Garou-GN/`. En local : `http://
 
 ## Partie sans MJ (bêta)
 
-Case « Jouer sans maître du jeu » au lancement. Pas de mot de passe ni de tableau du MJ. On choisit un scénario et on tape les noms : les rôles sont tirés au sort et cachés, même pour celui qui crée la partie. À chaque cloche, l'ordinateur partagé résout la manche seul (`src/game/auto.js`), annonce le bilan et une rumeur, puis révèle les rôles à la fin. Pas de quêtes, de Vif d'or ni de corrections. Certains rôles n'ont aucun effet sans MJ : la liste est dans `game.md`, section 20. Fonction en test.
+Case « Jouer sans maître du jeu » au lancement. Pas de mot de passe ni de tableau du MJ. On choisit un scénario et on tape les noms : les rôles sont tirés au sort et cachés, même pour celui qui crée la partie. À chaque cloche, l'ordinateur partagé résout la manche seul (`src/game/auto.js`), annonce le bilan et une rumeur tirée parmi celles de la manche (puis toutes les rumeurs de la manche sont effacées, par des événements `void`), puis révèle les rôles à la fin. Après les manches 1 à 3 (seulement la manche 2 à moins de 7 joueurs), il propose aussi 2 quêtes (celles du scénario d'abord), avec leur ligne « Sans MJ » de `scenarios.md`. Le groupe choisit et note le résultat sur la salle, les choix secrets (bonus, avantage des loups, vote de l'équipe gagnante d'un duel) se font dans l'onglet Mon pouvoir, et l'app applique la récompense à la manche suivante. Pas de Vif d'or ni de corrections. Certains rôles n'ont aucun effet sans MJ : la liste est dans `game.md`, section 20. Fonction en test.
 
 ## Lancer
 

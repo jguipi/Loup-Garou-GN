@@ -1,10 +1,11 @@
-import React, { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { loadSavedGame, createHostStore } from "./game/store.js";
 import { startHost } from "./game/sync.js";
 import { requestPersistence } from "./game/db.js";
 import { parseRoles, parseScenarios } from "./game/rules.js";
 import { nextBell } from "./game/engine.js";
-import { autoDue, autoResolve } from "./game/auto.js";
+import { autoDue, autoResolve, autoSkip } from "./game/auto.js";
+import { Loading } from "./views/shared.jsx";
 import { gameRecord, syncGame } from "./game/leaderboard.js";
 
 // Un appareil « hôte » garde la partie dans son navigateur et accepte le MJ à distance.
@@ -16,6 +17,8 @@ export function SessionProvider({ children }) {
   const [roles, setRoles] = useState({});
   const [scenarios, setScenarios] = useState([]);
   const [sync, setSync] = useState(null);
+  const [autoError, setAutoError] = useState(null); // résolution automatique qui a planté : montrée dans la salle
+  const failed = useRef(null); // la cloche qui a planté n'est pas retentée chaque seconde
 
   useEffect(() => {
     loadSavedGame().then((saved) => setHost(saved ? createHostStore(saved) : null));
@@ -45,24 +48,33 @@ export function SessionProvider({ children }) {
   }, [host]);
 
   // Partie sans MJ (bêta) : l'ordinateur partagé sonne et résout les cloches, même si la salle n'est pas ouverte.
+  // Un seul onglet à la fois (verrou du navigateur) : deux minuteurs sur la même cloche donneraient deux résolutions différentes.
   useEffect(() => {
     if (!host) return undefined;
-    let failed = null; // une cloche qui plante n'est pas retentée chaque seconde
-    const timer = setInterval(() => {
+    failed.current = null;
+    setAutoError(null);
+    const tick = () => {
       const state = host.getState();
-      if (!autoDue(state) || failed === nextBell(state).id) return;
-      try { host.replace(autoResolve(state)); } catch (e) { failed = nextBell(state).id; console.error("Résolution automatique impossible", e); }
-    }, 1000);
-    return () => clearInterval(timer);
+      if (!autoDue(state) || failed.current === nextBell(state).id) return;
+      try { host.replace(autoResolve(state)); } catch (e) { failed.current = nextBell(state).id; setAutoError(e.message || String(e)); console.error("Résolution automatique impossible", e); }
+    };
+    let timer, release;
+    const stop = new AbortController();
+    const start = () => { timer = setInterval(tick, 1000); return new Promise((resolve) => { release = resolve; }); };
+    if (navigator.locks) navigator.locks.request("lgn-auto", { signal: stop.signal }, start).catch(() => {});
+    else start();
+    return () => { stop.abort(); clearInterval(timer); release?.(); };
   }, [host]);
 
   const value = useMemo(() => ({
-    host, roles, scenarios, sync,
+    host, roles, scenarios, sync, autoError,
+    retryAuto() { failed.current = null; setAutoError(null); },
+    skipAuto() { failed.current = null; setAutoError(null); host.replace(autoSkip(host.getState())); },
     startNewGame(state) { const store = createHostStore(state); requestPersistence(); setHost(store); return store; },
     replaceGame(state) { setHost(createHostStore(state)); },
-  }), [host, roles, scenarios, sync]);
+  }), [host, roles, scenarios, sync, autoError]);
 
-  if (host === undefined) return <p className="game-loading">Chargement…</p>;
+  if (host === undefined) return <Loading />;
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 

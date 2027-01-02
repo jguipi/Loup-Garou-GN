@@ -7,6 +7,8 @@ export function Hearts({ state, id }) {
   return <span className="hearts" aria-label={n === 0 ? "éliminé" : `${n} vie${n > 1 ? "s" : ""}`}>{n === 0 ? "👻" : n === 1 ? "❤️ ❌" : "❤️ ❤️"}</span>;
 }
 
+export const Loading = ({ children = "Chargement…" }) => <p className="game-loading" role="status"><span className="spinner" aria-hidden="true" /> {children}</p>;
+
 // Lance une commande et garde le message d'erreur des règles.
 export function useAction(store) {
   const [message, setMessage] = useState({ text: "", error: false });

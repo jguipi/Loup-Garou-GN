@@ -1,7 +1,8 @@
 // Chaque commande du moteur, jouée par `apply`. Les refus vérifient le message en français.
 import { test, assert, describe } from "vitest";
-import { apply, lives, tally, ballotsLeft, powerLeft, availablePowers, announcements, rumors, inbox, nextBell, vif, publicView, player, GameError } from "./engine.js";
+import { PLAYER_COMMANDS, apply, lives, tally, ballotsLeft, powerLeft, availablePowers, announcements, rumors, inbox, nextBell, vif, publicView, player, GameError } from "./engine.js";
 import { powersOf } from "./rules.js";
+import { narrate } from "./narrate.js";
 import { env, run, byRole, mkGame, toManche } from "../testing/engine.js";
 
 const refused = (s, cmd, message) => {
@@ -547,4 +548,93 @@ describe("cloches, manches, pause", () => {
     const s = game();
     assert.strictEqual(run(s, { type: "resume" }), s);
   });
+});
+
+describe("Infect : convertir remplace une attaque", () => {
+  const infect = () => mkGame(["Infect Père des Loups", "Loup simple", "Voyante", "Soldat", "Idiot", "Salvateur"], { env });
+  const play = (s, power, to) => run(s, { type: "action", actor: s.players[0].id, power, targets: [s.players[to].id] });
+  const cards = (s) => availablePowers(s, s.players[0].id).find((p) => p.key === "attaque").left;
+  test("chaque conversion use une carte Attaque", () => {
+    let s = play(infect(), "infect", 2);
+    assert.equal(cards(s), 2);
+    s = play(play(toManche(s, "2"), "attaque", 3), "attaque", 4);
+    assert.equal(cards(s), 0);
+  });
+  test("sans carte Attaque restante, pas de conversion", () => {
+    let s = infect();
+    for (const ph of ["1", "2", "3"]) { s = play(s, "attaque", 2 + Number(ph)); if (ph !== "3") s = toManche(s, String(Number(ph) + 1)); }
+    refused(s, { type: "action", actor: s.players[0].id, power: "infect", targets: [s.players[2].id] }, /remplace une carte Attaque/);
+  });
+});
+
+test("bellTimes : après minuit c'est le lendemain, et une partie sans MJ lancée en retard commence maintenant", async () => {
+  const { bellTimes } = await import("./rules.js");
+  const now = new Date(2026, 11, 31, 22, 0);
+  const local = (iso) => new Date(iso);
+  const after = bellTimes(["23:00", "23:50", "00:20"], false, now).map(local);
+  assert.equal(after[2].getDate(), 1);
+  assert.ok(after[0] < after[1] && after[1] < after[2]);
+  const late = bellTimes(["20:30", "20:45"], true, now).map(local); // 1 h 30 de retard
+  assert.equal(late[0].getTime(), now.getTime());
+  assert.equal(late[1].getTime() - late[0].getTime(), 15 * 60000);
+  assert.equal(bellTimes(["20:30"], false, now).map(local)[0].getHours(), 20); // avec MJ : inchangé
+});
+
+test("par défaut : 1 bulletin par joueur et par manche", async () => {
+  const { newState } = await import("./engine.js");
+  let s = newState({ code: "ABCD", gm: {}, bells: [], players: ["Voyante", "Salvateur", "Reclus"].map((role, i) => ({ name: "J" + i, role })) }, env);
+  s = run(s, { type: "vote", actor: s.players[0].id, target: s.players[1].id });
+  refused(s, { type: "vote", actor: s.players[0].id, target: s.players[2].id }, /plus de bulletin/);
+  assert.equal(ballotsLeft(toManche(s, "2"), s.players[0].id), 1); // un bulletin neuf à la manche suivante
+});
+
+describe("changeSymbol : un symbole impossible à faire", () => {
+  const pack = () => mkGame(["Loup simple", "Loup simple", "Loup dormant", "Voyante", "Idiot", "Salvateur"], { symbol: "Geste : se gratter le coude droit en terminant une phrase.", env });
+  const id = (s, i) => s.players[i].id;
+  const change = (s, i) => run(s, { type: "changeSymbol", actor: id(s, i) });
+
+  test("un loup change le symbole pour toute la meute : nouveau texte, jamais un objet, message aux loups actifs", () => {
+    const s = change(pack(), 0);
+    assert.notEqual(s.config.symbol, "Geste : se gratter le coude droit en terminant une phrase.");
+    assert.match(s.config.symbol, /^(Geste|Phrase de code) : /);
+    for (const i of [0, 1]) assert.ok(inbox(s, id(s, i)).some((e) => e.detail.includes(s.config.symbol)), "loup prévenu");
+    assert.equal(inbox(s, id(s, 2)).length, 0, "le Loup dormant n'a pas de symbole");
+    assert.equal(inbox(s, id(s, 3)).length, 0, "le village n'apprend rien");
+  });
+
+  test("une seule fois par partie, quel que soit le loup", () => {
+    const s = change(pack(), 0);
+    refused(s, { type: "changeSymbol", actor: id(s, 1) }, /déjà été changé/);
+    refused(toManche(s, "2"), { type: "changeSymbol", actor: id(s, 0) }, /déjà été changé/);
+  });
+
+  test("refus : village, Loup dormant, loup éliminé, partie sans symbole", () => {
+    const s = pack();
+    refused(s, { type: "changeSymbol", actor: id(s, 3) }, /Seuls les loups/);
+    refused(s, { type: "changeSymbol", actor: id(s, 2) }, /Seuls les loups/);
+    let dead = run(s, { type: "record", kind: "loss", target: id(s, 0), cause: "hunter" });
+    dead = run(dead, { type: "record", kind: "loss", target: id(s, 0), cause: "hunter" });
+    refused(dead, { type: "changeSymbol", actor: id(s, 0) }, /fantômes/);
+    refused(mkGame(["Loup simple", "Voyante", "Idiot"], { env }), { type: "changeSymbol", actor: mkGame(["Loup simple"], { env }).players[0].id }, /Joueur introuvable|Seuls les loups/);
+  });
+
+  test("annuler le changement rend l'ancien symbole, et le changement est dans le récit", () => {
+    const s = change(pack(), 0);
+    const e = s.events.find((x) => x.kind === "symbol");
+    assert.equal(run(s, { type: "void", ref: e.id }).config.symbol, "Geste : se gratter le coude droit en terminant une phrase.");
+    assert.match(narrate(e), /fait changer le symbole de meute/);
+  });
+
+  test("le MJ ne peut pas le faire à la place d'un loup (commande de joueur), l'écran de la maison ne voit pas le symbole", () => {
+    assert.ok(PLAYER_COMMANDS.includes("changeSymbol"));
+    assert.equal(JSON.stringify(publicView(change(pack(), 0))).includes("Geste"), false);
+  });
+});
+
+test("defaultTimes : la première intervention est à l'heure donnée, les autres suivent avec les écarts par défaut", async () => {
+  const { defaultTimes } = await import("./rules.js");
+  assert.deepEqual(defaultTimes(8, "14:07"), ["14:07", "14:22", "14:42", "15:02", "15:22"]);
+  assert.deepEqual(defaultTimes(6, "14:07"), ["14:07", "14:22", "14:37", "14:52", "15:07"]);
+  assert.deepEqual(defaultTimes(8, new Date(2026, 11, 31, 23, 50)), ["23:50", "00:05", "00:25", "00:45", "01:05"]); // après minuit
+  assert.equal(defaultTimes(6)[0], new Date().toTimeString().slice(0, 5)); // sans heure : maintenant
 });

@@ -24,7 +24,7 @@ export async function mountView(loadView, { players = PLAYERS, config = {}, prep
   vi.stubGlobal("fetch", async (url) => ({ text: async () => String(url).endsWith("classement.json") ? '{"version":1,"games":[]}' : readFileSync(resolve("public", String(url).split("/").pop()), "utf8") }));
   const app = await freshApp();
   if (players) {
-    const seed = app.store.createHostStore(app.engine.newState({ code: "ABCD", gm: {}, bells: [], players, ...config }));
+    const seed = app.store.createHostStore(app.engine.newState({ code: "ABCD", gm: {}, bells: [], ballots: 2, players, ...config }));
     if (prepare) await prepare(seed, app);
     await settled(seed);
   }

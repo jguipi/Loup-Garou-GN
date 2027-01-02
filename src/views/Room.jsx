@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { go, useNow, useSession, useStatus } from "../session.jsx";
 import { useGame } from "../game/store.js";
-import { announcements, confessionsOf, lives, liveEvents, endingView, nextBell, timeline } from "../game/engine.js";
+import { announcements, confessionsOf, currentQuest, isActive, lives, liveEvents, endingView, nextBell, timeline } from "../game/engine.js";
 import { PHASES } from "../game/rules.js";
 import { verifySecret, hashSecret } from "../game/crypto.js";
 import { Ending, Hearts, Msg, Timeline, beep, formatClock, useAction } from "./shared.jsx";
@@ -54,6 +54,7 @@ function RoomInner({ host, sync }) {
       </header>
 
       <Timeline tl={timeline(state)} />
+      {c.auto && <AutoError />}
       {c.auto && <p className="warn">Partie sans MJ (bêta) : cette fonction est en test. Si quelque chose ne va pas, note-le et dis-le à l'organisateur.</p>}
       {ending && <Ending ending={ending} />}
       {ending && c.auto && <EndingText store={host} state={state} />}
@@ -73,6 +74,7 @@ function RoomInner({ host, sync }) {
               </button>
             ))}
           </div>
+          {c.auto && <QuestPanel store={host} state={state} />}
           <section className="panel">
             <h2>Annonces du village</h2>
             {announcements(state).length === 0 && <p className="muted">Rien pour l'instant.</p>}
@@ -81,6 +83,84 @@ function RoomInner({ host, sync }) {
         </>
       )}
     </main>
+  );
+}
+
+// Partie sans MJ : la résolution d'une cloche a planté. Sans ça, la partie resterait bloquée sans un mot.
+function AutoError() {
+  const { autoError, retryAuto, skipAuto } = useSession();
+  if (!autoError) return null;
+  return (
+    <section className="panel" role="alert">
+      <h2>La résolution de la manche a échoué</h2>
+      <p className="error">{autoError}</p>
+      <div className="row">
+        <button onClick={retryAuto}>Réessayer</button>
+        <button className="secondary" onClick={() => { if (window.confirm("Passer la manche sans aucun effet (attaques, votes, pouvoirs) ?")) skipAuto(); }}>Passer la manche sans effet</button>
+      </div>
+    </section>
+  );
+}
+
+// Partie sans MJ : la quête se décide ensemble, sur cet écran. Rien de secret ici : les choix secrets passent par le PIN.
+function QuestPanel({ store, state }) {
+  const [run, message] = useAction(store);
+  const q = currentQuest(state);
+  if (!q?.open) return null;
+  const sure = (text, cmd, ok) => window.confirm(text) && run(cmd, ok);
+  const team = (ids) => ids.map((id) => state.players.find((p) => p.id === id).name).join(", ");
+  let body;
+  if (!q.picked) {
+    body = (
+      <>
+        <p>{q.options.length > 1 ? "Choisissez ensemble la quête à jouer maintenant." : "La quête à jouer maintenant :"}</p>
+        <div className="grid">
+          {q.options.map((card) => (
+            <div key={card.name} className="card">
+              <h3>{card.name}</h3>
+              <p className="muted">{card.kind}, {card.duration}</p>
+              <p>{card.howNoGm}</p>
+              <button onClick={() => sure(`Jouer « ${card.name} » ?`, { type: "pickQuest", name: card.name }, "Quête lancée.")}>Jouer cette quête</button>
+            </div>
+          ))}
+        </div>
+      </>
+    );
+  } else if (!q.result) {
+    body = (
+      <>
+        <p><strong>{q.picked.name}</strong> ({q.picked.kind}, {q.picked.duration}). {q.picked.howNoGm}</p>
+        {q.duel ? (
+          <>
+            <p>Équipe A : {team(q.teams[0])}.<br />Équipe B : {team(q.teams[1])}.</p>
+            <div className="row">{[0, 1].map((i) => <button key={i} onClick={() => sure(`L'équipe ${"AB"[i]} a gagné ?`, { type: "questResult", team: i }, "Résultat noté.")}>L'équipe {"AB"[i]} a gagné</button>)}</div>
+          </>
+        ) : (
+          <div className="row">
+            <button onClick={() => sure("La quête est réussie ?", { type: "questResult", success: true }, "Résultat noté.")}>✅ Réussie</button>
+            <button className="secondary" onClick={() => sure("La quête est échouée ?", { type: "questResult", success: false }, "Résultat noté.")}>❌ Échouée</button>
+          </div>
+        )}
+      </>
+    );
+  } else if (q.result.success && !q.reward) {
+    body = (
+      <>
+        <p>Votez à main levée : qui reçoit le bonus du village ? Puis touchez son nom.</p>
+        <div className="grid">
+          {state.players.filter((p) => isActive(state, p.id)).map((p) => <button key={p.id} className="secondary" onClick={() => sure(`Le bonus va à ${p.name} ?`, { type: "questGive", target: p.id }, "Bonus donné.")}>{p.name}</button>)}
+        </div>
+      </>
+    );
+  } else {
+    body = <p className="muted">{q.reward ? "Quête terminée. Le bonus ou l'avantage s'applique à la prochaine cloche." : q.duel ? `L'équipe ${"AB"[q.result.team]} choisit en secret qui reçoit le bonus (onglet Mon pouvoir).` : "Les loups choisissent leur avantage en secret (onglet Mon pouvoir)."}</p>;
+  }
+  return (
+    <section className="panel">
+      <h2>🎯 Quête {q.n}</h2>
+      {body}
+      <Msg message={message} />
+    </section>
   );
 }
 

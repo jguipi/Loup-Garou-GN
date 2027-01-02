@@ -34,7 +34,7 @@ The viewer depends on these markdown patterns. Breaking them degrades the page t
 - `## N. Titre` and `## Scénario N : Nom` open a section card. First `# ` line is the hero title. In `game.md`, an unnumbered `## ` right after it is the tagline.
 - Roles in `game.md` section 3: one paragraph per role, `**Nom.** description`, under an `###` heading containing "information", "protection", "action", "confusion" or "loups" (sets the card color).
 - Scenario fact lines: `**Loups (n) :**`, `**Village (n) :**`, `**Quêtes :**` (comma separated, become chips). Other `**Label :**` lines become rows. A label starting with `Twist` is highlighted.
-- Quests: `###` headings under the `## Les quêtes` section, with the type in parentheses. A type containing "duel" gets the red badge.
+- Quests: `###` headings under the `## Les quêtes` section, with the type in parentheses. A type containing "duel" gets the red badge. The `- **Durée :**` and `- **Sans MJ :**` lines are read by `parseQuests` (`src/game/rules.js`): the game without MJ shows them when it proposes the quest (2 choices, scenario quests first, then any other quest). A quest without a `Sans MJ` line is never proposed. The announcement is cut at 500 characters, keep the line short. Bonus and wolf advantage names must match `VIF_BONUSES` and `WOLF_ADVANTAGES` in `rules.js`: the app applies them.
 - Role and quest emoji are keyword maps (`ROLE_EMOJI`, `QUEST_EMOJI`, `SEC_EMOJI`) in `index.html`. A new role or quest needs a keyword there or it gets a default icon.
 - Inline `` `game.md` `` and `` `scenarios.md` `` become links between tabs.
 

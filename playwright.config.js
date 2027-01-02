@@ -4,6 +4,7 @@ import { defineConfig } from "@playwright/test";
 // Lancer : npm run test:e2e (construit l'app, puis joue les parcours).
 export default defineConfig({
   testDir: "e2e",
+  testIgnore: "**/demo/**", // la démo à regarder a sa propre config (npm run demo)
   retries: 1, // un test qui échoue est rejoué une fois
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
