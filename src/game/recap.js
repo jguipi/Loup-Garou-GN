@@ -4,7 +4,7 @@ import { liveEvents, lives, soloNames, tally } from "./engine.js";
 import { clock, minutesSince, narrate } from "./narrate.js";
 
 // Moments marquants détectés automatiquement. L'IA choisit parmi eux, le MJ peut en ajouter dans les notes.
-function highlights(state, events) {
+export function highlights(state, events) {
   const out = [];
   const hp = new Map(state.players.map((p) => [p.id, 2]));
   const name = (id) => state.players.find((p) => p.id === id)?.name;

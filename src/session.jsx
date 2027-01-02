@@ -5,6 +5,7 @@ import { requestPersistence } from "./game/db.js";
 import { parseRoles, parseScenarios } from "./game/rules.js";
 import { nextBell } from "./game/engine.js";
 import { autoDue, autoResolve } from "./game/auto.js";
+import { gameRecord, syncGame } from "./game/leaderboard.js";
 
 // Un appareil « hôte » garde la partie dans son navigateur et accepte le MJ à distance.
 const SessionContext = createContext(null);
@@ -28,6 +29,19 @@ export function SessionProvider({ children }) {
     const link = startHost(host);
     setSync(link);
     return () => link.stop();
+  }, [host]);
+
+  // Classement : à la fin de la partie (ou si elle est rouverte), met à jour la ligne de cette partie.
+  useEffect(() => {
+    if (!host) return undefined;
+    let had = false;
+    const update = () => {
+      const state = host.getState(), has = !!gameRecord(state);
+      if (has || had) syncGame(state).catch((e) => console.error("Classement impossible", e));
+      had = has;
+    };
+    update();
+    return host.subscribe(update);
   }, [host]);
 
   // Partie sans MJ (bêta) : l'ordinateur partagé sonne et résout les cloches, même si la salle n'est pas ouverte.

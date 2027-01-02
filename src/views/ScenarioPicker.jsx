@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
+import { NEEDS_GM } from "../game/auto.js";
 
 // « Loup simple », « Loup simple » -> [["Loup simple", 2]]
 const counted = (roles) => [...roles.reduce((m, r) => m.set(r, (m.get(r) || 0) + 1), new Map())];
 
 // Fenêtre de choix d'un scénario, sur le modèle de la page « Scénarios et quêtes » des règles.
-export default function ScenarioPicker({ scenarios, onPick, onClose }) {
+export default function ScenarioPicker({ scenarios, auto = false, onPick, onClose }) {
   const [count, setCount] = useState("");
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -36,6 +37,7 @@ export default function ScenarioPicker({ scenarios, onPick, onClose }) {
               <div className="role-chips">
                 {sc.groups.flatMap((g) => counted(g.roles).map(([role, n]) => <span key={g.kind + role} className={`role-chip ${g.kind}`}>{role}{n > 1 ? ` ×${n}` : ""}</span>))}
               </div>
+              {auto && sc.roles.some((r) => NEEDS_GM.includes(r)) && <p className="warn">Sans MJ, sans effet : {[...new Set(sc.roles.filter((r) => NEEDS_GM.includes(r)))].join(", ")}.</p>}
               {sc.twist && <p className="sc-twist"><strong>Twist{sc.twist.title ? ` : ${sc.twist.title}` : ""}.</strong> {sc.twist.text}</p>}
               {sc.quests.length > 0 && <p className="muted">Quêtes : {sc.quests.join(", ")}</p>}
               <button type="button" aria-label={`Choisir ${sc.label}`} onClick={() => onPick(index)}>Choisir ce scénario</button>

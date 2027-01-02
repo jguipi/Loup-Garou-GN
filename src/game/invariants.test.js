@@ -34,7 +34,7 @@ function play(seed) {
   };
   const checkView = () => {
     const view = publicView(s), json = JSON.stringify(view);
-    assert.deepEqual(Object.keys(view).sort(), ["announcements", "bell", "confessions", "control", "phase", "players"]);
+    assert.deepEqual(Object.keys(view).sort(), ["announcements", "bell", "confessions", "control", "ending", "phase", "players", "timeline"]);
     for (const p of view.players) assert.deepEqual(Object.keys(p).sort(), ["id", "lives", "name"]);
     for (const leak of [...LEAKS, ...ROLES]) assert.ok(!json.includes(leak), `fuite : ${leak}`);
   };

@@ -50,6 +50,18 @@ describe("écran de la maison", () => {
     expect(page).not.toMatch(/bulletin|voté|enquête/i);
   });
 
+  test("partie terminée : message de victoire et informations, rôles seulement si le MJ le veut", async () => {
+    await mountView(() => import("./Screen.jsx"), { players: TEAM, config: { gm: { salt: "S", hash: "H" } }, prepare: async (seed) => {
+      await seed.dispatch({ type: "conclude", winner: "village", notes: "NOTE-PRIVEE", solos: [] });
+      await seed.dispatch({ type: "endGame", message: "Le village a gagné !", info: "Merci d'avoir joué", reveal: false });
+    } });
+    expect(await screen.findByText("Le village a gagné !")).toBeTruthy();
+    expect(screen.getByText("Merci d'avoir joué")).toBeTruthy();
+    expect(screen.getByText("🏁 Partie terminée")).toBeTruthy();
+    expect(document.body.innerHTML).not.toContain("NOTE-PRIVEE");
+    expect(screen.queryByText("Qui était qui")).toBeNull();
+  });
+
   test("sans partie sur l'appareil, demande le code de la partie", async () => {
     const { container } = await mountView(() => import("./Screen.jsx"), { players: null });
     expect(await screen.findByLabelText("Code de la partie")).toBeTruthy();

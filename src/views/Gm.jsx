@@ -4,16 +4,17 @@ import { useGame } from "../game/store.js";
 import { connectGm } from "../game/sync.js";
 import { verifySecret } from "../game/crypto.js";
 import {
-  announcements, confessionsOf, isActive, liveEvents, lives, nextBell, rumors, vif, voters,
+  announcements, confessionsOf, isActive, liveEvents, lives, nextBell, rumors, timeline, vif, voters, winCheck,
 } from "../game/engine.js";
 import { KINDS, PHASES, RESULTS, SOLO_ROLES, powersOf } from "../game/rules.js";
-import { recapFile } from "../game/recap.js";
+import { highlights, recapFile } from "../game/recap.js";
 import { downloadBackup, downloadFile } from "../game/backup.js";
 import { getClipFile, listClips } from "../confessional/lib/recordingsApi.js";
 import { montageManifest, montageReadme } from "../game/montage.js";
 import { loadLastExport, recordExport, unexportedClips, wipeEverything, wipeVideos } from "../game/cleanup.js";
+import { clearRecords, exportFile, importRecords, loadAll } from "../game/leaderboard.js";
 import { createClipsArchive } from "../confessional/lib/zip.js";
-import { Hearts, Msg, formatClock, useAction } from "./shared.jsx";
+import { Hearts, Msg, Timeline, formatClock, useAction } from "./shared.jsx";
 import Resolve from "./Resolve.jsx";
 
 export default function Gm() {
@@ -86,6 +87,8 @@ function Board({ session, onLogout }) {
         <div><h1>Tableau du MJ · {PHASES[state.phase]}</h1><p className="muted">Code {state.config.code} · {remote ? `liaison : ${status}` : "cet ordinateur"} {status !== "en ligne" && remote ? "⚠️" : ""}</p></div>
         <div className="row"><a href="#/salle">Salle de jeu</a><button className="secondary" onClick={onLogout}>Verrouiller</button></div>
       </header>
+      <Timeline tl={timeline(state)} />
+      <WinBanner store={store} state={state} />
       <nav className="tabs">{TABS.map(([k, l]) => <button key={k} className={tab === k ? "active" : "secondary"} onClick={() => setTab(k)}>{l}</button>)}</nav>
       {tab === "tableau" && <Dashboard store={store} state={state} remote={remote} />}
       {tab === "joueurs" && <Players store={store} state={state} />}
@@ -93,6 +96,24 @@ function Board({ session, onLogout }) {
       {tab === "journal" && <Journal store={store} state={state} />}
       {tab === "fin" && <End store={store} state={state} remote={remote} />}
     </main>
+  );
+}
+
+// Condition de victoire atteinte : le MJ peut terminer la partie d'un clic (ou continuer à jouer). Visible sur tous les onglets.
+function WinBanner({ store, state }) {
+  const [run, message] = useAction(store);
+  const [hidden, setHidden] = useState(false);
+  const check = winCheck(state);
+  if (!check.winner || hidden || state.ending || state.conclusion.winner) return null;
+  const end = async () => {
+    if (await run({ type: "conclude", winner: check.winner, notes: check.text })) run({ type: "endGame", message: RESULTS[check.winner], reveal: true }, "Partie terminée.");
+  };
+  return (
+    <section className="panel">
+      <p className="warn">🏁 {check.text}</p>
+      <div className="row"><button onClick={end}>Terminer la partie</button><button className="secondary" onClick={() => setHidden(true)}>Continuer à jouer</button></div>
+      <Msg message={message} />
+    </section>
   );
 }
 
@@ -299,7 +320,7 @@ function End({ store, state, remote }) {
   return (
     <div>
       <section className="panel">
-        <h2>Fin de partie : le récap pour l'IA</h2>
+        <h2>Résultat de la partie</h2>
         <div className="fields">
           <label>Résultat annoncé par le MJ<select value={winner} onChange={(e) => { setWinner(e.target.value); run({ type: "conclude", winner: e.target.value, notes, solos }); }}>
             <option value="">Choisir le résultat</option>{Object.entries(RESULTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
@@ -317,6 +338,8 @@ function End({ store, state, remote }) {
         <button onClick={() => downloadFile(recapFile({ ...state, conclusion: { winner, notes, solos } }), "text/markdown;charset=utf-8", `recap-ia-${date}.md`)}>Créer le fichier récap pour l'IA (.md)</button>
         <p className="muted">Après la révélation des rôles, donne ce fichier à ton IA. Il contient les secrets. Rien n'est envoyé automatiquement.</p>
       </section>
+      <Finish store={store} state={state} />
+      <Recap state={state} />
       <section className="panel">
         <h2>Sauvegardes</h2>
         <div className="row">
@@ -325,9 +348,80 @@ function End({ store, state, remote }) {
         </div>
         <p className="muted">La sauvegarde contient les rôles secrets. Pour reprendre après un problème : Accueil, « Reprendre depuis un fichier ». Les vidéos ne sont pas dans ce fichier.</p>
       </section>
+      {!remote && <LeaderboardFiles />}
       {!remote && <Cleanup clips={clipList} lastExport={lastExport} onDone={refresh} />}
       <Msg message={message} />
     </div>
+  );
+}
+
+// Terminer la partie pour de bon : message de victoire et informations montrés dans la salle et sur l'écran de la maison.
+function Finish({ store, state }) {
+  const [run, message] = useAction(store);
+  const ended = state.ending;
+  const [msg, setMsg] = useState(ended?.message || "");
+  const [info, setInfo] = useState(ended?.info || "");
+  const [reveal, setReveal] = useState(ended?.reveal ?? true);
+  const early = state.phase !== "4";
+  const end = () => {
+    if (!ended && early && !window.confirm(`Le conseil final n'a pas eu lieu (on est en ${PHASES[state.phase]}). Terminer la partie quand même ?`)) return;
+    run({ type: "endGame", message: msg, info, reveal }, ended ? "Texte mis à jour." : "Partie terminée.");
+  };
+  return (
+    <section className="panel">
+      <h2>{ended ? "🏁 Partie terminée" : "Terminer la partie"}</h2>
+      {!ended && early && <p className="warn">Le conseil final n'a pas encore été atteint : tu es en {PHASES[state.phase]}.</p>}
+      {!ended && !state.conclusion.winner && <p className="warn">Choisis d'abord le résultat ci-dessus.</p>}
+      <div className="fields">
+        <label className="wide">Message de victoire (affiché en grand)<input value={msg} maxLength={500} onChange={(e) => setMsg(e.target.value)} placeholder="Ex. : Le village a tenu bon. Bravo à tous !" /></label>
+        <label className="wide">Informations à l'écran<textarea rows={3} maxLength={2000} value={info} onChange={(e) => setInfo(e.target.value)} placeholder="Ce que tout le monde peut lire : merci, prochain rendez-vous, vidéo à venir…" /></label>
+        <label className="inline wide"><input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} /> Révéler qui était qui (rôles) dans la salle et sur l'écran de la maison</label>
+      </div>
+      <div className="row">
+        <button disabled={!state.conclusion.winner} onClick={end}>{ended ? "Mettre à jour le texte" : "Terminer la partie"}</button>
+        {ended && <button className="secondary" onClick={() => run({ type: "reopenGame" }, "Partie rouverte. Votes et actions restent fermés.")}>Rouvrir la partie</button>}
+      </div>
+      <p className="muted">Ferme les votes et les actions. Le message et les informations sont publics, n'y mets aucun secret.</p>
+      <Msg message={message} />
+    </section>
+  );
+}
+
+// Récap lisible à l'écran du MJ (le fichier pour l'IA est plus haut).
+function Recap({ state }) {
+  const events = liveEvents(state);
+  const count = (kind) => events.filter((e) => e.kind === kind).length;
+  return (
+    <section className="panel">
+      <h2>Récap de la partie</h2>
+      <p>{RESULTS[state.conclusion.winner] || "Résultat non renseigné"} · {PHASES[state.phase]} · {count("vote")} bulletins · {count("loss")} vies perdues · {count("confession")} confessions · {count("rumor")} rumeurs</p>
+      <ul className="feed">{state.players.map((p) => <li key={p.id}>{p.name} : {p.role} ({p.camp === "wolf" ? "loups" : "village"}) <Hearts state={state} id={p.id} /></li>)}</ul>
+      <h3>Moments marquants</h3>
+      <ul className="feed">{highlights(state, events).map((h, i) => <li key={i}><time>{h.manche}</time> {h.text}</li>)}</ul>
+    </section>
+  );
+}
+
+// Classement : fichier à garder (sauvegarde) et à publier avec le site (public/classement.json, voir scripts/classement.mjs).
+function LeaderboardFiles() {
+  const [message, setMessage] = useState({ text: "", error: false });
+  const attempt = async (fn) => { try { setMessage({ text: await fn(), error: false }); } catch (e) { setMessage({ text: e.message, error: true }); } };
+  const exportAll = async () => {
+    downloadFile(exportFile(await loadAll()), "application/json", `classement-${new Date().toISOString().slice(0, 10)}.json`);
+    return "Fichier téléchargé.";
+  };
+  return (
+    <section className="panel">
+      <h2>Classement : fichier</h2>
+      <div className="row">
+        <button className="secondary" onClick={() => attempt(exportAll)}>Exporter le classement (JSON)</button>
+        <label className="button secondary">Importer un fichier
+          <input type="file" accept="application/json" hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) attempt(async () => `${await importRecords(file)} partie(s) lue(s), ajoutées à cet ordinateur.`); }} />
+        </label>
+      </div>
+      <p className="muted">L'export contient toutes les parties (publiées et de cet ordinateur). L'import ajoute les parties absentes, sans doublon. Pour publier sur le site : lance le workflow « Classement » sur GitHub (colle le contenu du fichier), ou <code>npm run classement -- fichier.json</code> puis commit.</p>
+      <Msg message={message} />
+    </section>
   );
 }
 
@@ -341,9 +435,11 @@ function Cleanup({ clips, lastExport, onDone }) {
   return (
     <section className="panel">
       <h2>Effacer de cet ordinateur</h2>
+      <p className="muted">« Effacer toute la partie » garde le classement. Utilise « Effacer le classement » pour le remettre à zéro.</p>
       <p>{clips.length} vidéo(s) ici. {lastExport ? `Dernier export : ${new Date(lastExport.at).toLocaleString("fr-CA")} (${lastExport.ids.length} clip(s)).` : "Aucun export ZIP fait."}{missing.length > 0 && <strong className="warn"> {missing.length} vidéo(s) jamais exportée(s).</strong>}</p>
       <div className="row">
         <button className="secondary" disabled={!clips.length} onClick={async () => { if (guard("Les vidéos seront supprimées pour toujours.")) { await wipeVideos(); onDone(); } }}>Effacer les vidéos seulement</button>
+        <button className="secondary" onClick={async () => { if (window.confirm("Effacer tout le classement (toutes les parties passées) ? Impossible à annuler.")) await clearRecords(); }}>Effacer le classement</button>
         <button className="secondary" onClick={async () => { if (window.prompt("Effacer la partie, les vidéos, la copie de secours et les réglages de cet ordinateur. Impossible à annuler. Tape EFFACER pour continuer.") === "EFFACER" && (!missing.length || guard("Des vidéos seront perdues."))) { await wipeEverything(); window.location.hash = "#/"; window.location.reload(); } }}>Effacer toute la partie</button>
       </div>
       <p className="muted">Après l'export : ouvre le ZIP pour vérifier, déplace-le hors du dossier Téléchargements (vidéos et rôles secrets, non chiffrés), et supprime les anciens fichiers <code>nuit-des-secrets-…json</code>. La partie reste ensuite sur l'appareil du MJ si tu veux la garder (récap, journal).</p>

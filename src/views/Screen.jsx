@@ -4,7 +4,7 @@ import { useGame } from "../game/store.js";
 import { connectScreen } from "../game/sync.js";
 import { publicView } from "../game/engine.js";
 import { PHASES } from "../game/rules.js";
-import { formatClock } from "./shared.jsx";
+import { Ending, Timeline, formatClock } from "./shared.jsx";
 
 // Écran de la maison : ce que les villageois ont le droit de voir, rien d'autre.
 export default function Screen() {
@@ -64,7 +64,7 @@ function Display({ view, status }) {
       <header className="screen-top">
         <h1>{PHASES[view.phase]}</h1>
         <div className="screen-clock">
-          {c.resolving ? "🔔 Le MJ résout la manche" : view.bell ? <>⏳ {c.pausedAt ? "Pause · " : ""}{left > 0 ? formatClock(left) : "cloche imminente"} <small>{view.bell.label}</small></> : "Dernière manche"}
+          {view.ending ? "🏁 Partie terminée" : c.resolving ? "🔔 Le MJ résout la manche" : view.bell ? <>⏳ {c.pausedAt ? "Pause · " : ""}{left > 0 ? formatClock(left) : "cloche imminente"} <small>{view.bell.label}</small></> : "Dernière manche"}
         </div>
         <div className="chips">
           <span className={`chip ${c.voteOpen ? "on" : ""}`}>{c.voteOpen ? "Vote ouvert" : "Vote fermé"}</span>
@@ -73,6 +73,8 @@ function Display({ view, status }) {
           <span className="chip">🎥 {view.confessions} confession{view.confessions > 1 ? "s" : ""}</span>
         </div>
       </header>
+      {view.ending && <Ending ending={view.ending} />}
+      <Timeline tl={view.timeline} />
       <section className="screen-players">
         {alive.map((p) => <div key={p.id} className={`screen-player ${p.lives === 1 ? "hurt" : ""}`}><strong>{p.name}</strong><span>{hearts(p.lives)}</span></div>)}
       </section>

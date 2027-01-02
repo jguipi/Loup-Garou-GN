@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { lives } from "../game/engine.js";
+import { PHASES } from "../game/rules.js";
 
 export function Hearts({ state, id }) {
   const n = lives(state, id);
@@ -35,4 +36,42 @@ export function beep() {
       osc.start(audio.currentTime + t); osc.stop(audio.currentTime + t + 0.25);
     });
   } catch { /* pas de son */ }
+}
+
+// Déroulement de la partie : les 5 interventions (cloches), celles passées, celle en cours, celles à venir.
+// `tl` vient de timeline(state) ou de publicView(state).timeline.
+export function Timeline({ tl }) {
+  const cur = tl.bells.reduce((n, b, i) => (b.done ? i : n), 0);
+  const time = (b) => new Date(b.at).toLocaleTimeString("fr-CA", { hour: "2-digit", minute: "2-digit" });
+  return (
+    <ol className="timeline" aria-label="Déroulement de la partie">
+      {tl.bells.map((b, i) => {
+        const [head, text] = b.label.split(":");
+        return (
+          <li key={b.id} className={i < cur ? "done" : i === cur ? "now" : ""} aria-current={i === cur ? "step" : undefined}>
+            <small>{head} · {time(b)}</small>
+            <span>{text?.trim()}</span>
+            {i === cur && <em>📍 On est ici : {tl.ended ? "🏁 Partie terminée" : tl.resolving ? "résolution en cours" : PHASES[tl.phase]}</em>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+// Fin de partie : résultat, message de victoire du MJ, informations, et qui était qui si le MJ le veut.
+// `ending` vient de endingView(state) ou de publicView(state).ending.
+export function Ending({ ending }) {
+  return (
+    <section className="panel ending">
+      <h2>🏁 {ending.result || "Partie terminée"}</h2>
+      {ending.message && <p className="ending-message">{ending.message}</p>}
+      {ending.info && <p className="ending-info">{ending.info}</p>}
+      {ending.solos.length > 0 && <p>Victoire solitaire : {ending.solos.join(", ")}.</p>}
+      {ending.reveal && <>
+        <h3>Qui était qui</h3>
+        <ul className="feed">{ending.reveal.map((p) => <li key={p.id}>{p.name} : {p.role}{p.alive ? "" : " (éliminé)"}</li>)}</ul>
+      </>}
+    </section>
+  );
 }

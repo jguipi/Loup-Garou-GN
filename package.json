@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "classement": "node scripts/classement.mjs",
     "verify": "npm test && npm run build && npm run test:e2e"
   },
   "dependencies": {

@@ -1,6 +1,6 @@
 // Moteur de la partie. Fonctions pures : (état, commande) -> nouvel état, ou GameError.
 // L'état est un journal d'événements. Vies, votes et quotas se recalculent, rien n'est stocké en double.
-import { HOSTILE_ROLES, MAX_LIVES, PHASES, VIF_BONUSES, defaultCamp, powersOf, roleKey } from "./rules.js";
+import { HOSTILE_ROLES, MAX_LIVES, PHASES, RESULTS, VIF_BONUSES, defaultCamp, powersOf, roleKey } from "./rules.js";
 import { clock, minutesSince, narrate } from "./narrate.js";
 
 export class GameError extends Error {}
@@ -9,10 +9,10 @@ const fail = (message) => { throw new GameError(message); };
 export const defaultEnv = { now: () => new Date().toISOString(), id: () => crypto.randomUUID(), rng: Math.random };
 
 // auto : partie sans MJ (bêta). L'app résout les manches à la cloche, voir auto.js.
-export function newState({ code, gm, bells, ballots = 2, confessionLimit = 2, confessionSeconds = 15, symbol = "", auto = false, players }, env = defaultEnv) {
+export function newState({ code, gm, bells, ballots = 2, confessionLimit = 2, confessionSeconds = 15, symbol = "", auto = false, scenario = "", players }, env = defaultEnv) {
   return {
     version: 2,
-    config: { code, gm, bells, ballots, confessionLimit, confessionSeconds, symbol, auto, started: env.now() },
+    config: { code, gm, bells, ballots, confessionLimit, confessionSeconds, symbol, auto, scenario, started: env.now() },
     phase: "1",
     control: { voteOpen: true, actionsOpen: true, confessionalOpen: true, resolving: false, pausedAt: null, brouillard: 0 },
     rung: bells.slice(0, 1).map((b) => b.id), // l'intervention 1 (le jeu commence) a lieu au lancement
@@ -22,6 +22,7 @@ export function newState({ code, gm, bells, ballots = 2, confessionLimit = 2, co
     })),
     events: [],
     conclusion: { winner: "", notes: "", solos: [] },
+    ending: null, // le MJ a terminé la partie : { message, info, reveal }. Absent des vieilles sauvegardes, lu comme null.
   };
 }
 
@@ -112,6 +113,27 @@ export function vif(state) {
   return { holder: award?.target || null, award: award || null, used: used || null };
 }
 
+// Fin de partie montrée à tous (salle, écran de la maison). Texte du MJ seulement, les rôles ne sortent que si reveal.
+// Partie sans MJ : pas de commande endGame, le résultat posé par l'app suffit.
+export function endingView(state) {
+  const { winner, notes } = state.conclusion, e = state.ending;
+  if (!e && !(state.config.auto && winner)) return null;
+  const reveal = e ? e.reveal : true;
+  return {
+    result: RESULTS[winner] || "", message: e?.message || "", info: e ? e.info : notes,
+    solos: reveal ? soloNames(state) : [],
+    reveal: reveal ? state.players.map((p) => ({ id: p.id, name: p.name, role: p.role, alive: isActive(state, p.id) })) : null,
+  };
+}
+
+// Déroulement de la partie : les cloches (horaires et libellés sont publics), lesquelles ont sonné.
+export const timeline = (state) => ({
+  bells: state.config.bells.map((b) => ({ id: b.id, label: b.label, at: b.at, done: state.rung.includes(b.id) })),
+  phase: state.phase,
+  resolving: state.control.resolving,
+  ended: !!endingView(state), // partie sans MJ : la cloche finale laisse resolving à true, la fin prime
+});
+
 // Ce que l'écran de la maison a le droit de voir : jamais un rôle, un camp, un PIN, un vote ou une action.
 export function publicView(state) {
   const bell = nextBell(state);
@@ -120,6 +142,8 @@ export function publicView(state) {
     phase: state.phase,
     control: { voteOpen: c.voteOpen, actionsOpen: c.actionsOpen, confessionalOpen: c.confessionalOpen, resolving: c.resolving, pausedAt: c.pausedAt },
     bell: bell ? { label: bell.label.split(":")[0], at: bell.at } : null,
+    timeline: timeline(state),
+    ending: endingView(state),
     players: state.players.map((p) => ({ id: p.id, name: p.name, lives: lives(state, p.id) })),
     announcements: announcements(state).slice(-10).map((e) => ({ id: e.id, time: e.time, detail: e.detail })),
     confessions: liveEvents(state).filter((e) => e.kind === "confession").length,
@@ -463,6 +487,20 @@ const COMMANDS = {
   setConfig(state, { patch }) {
     const safe = Object.fromEntries(Object.entries(patch).filter(([k]) => ["ballots", "confessionLimit", "confessionSeconds", "symbol", "bells"].includes(k)));
     return { ...state, config: { ...state.config, ...safe } };
+  },
+  // Terminer pour de bon : ferme votes et actions, affiche le message de victoire. Rappeler la commande met le texte à jour.
+  endGame(state, { message = "", info = "", reveal = false }, env) {
+    if (!state.conclusion.winner) fail("Choisis d'abord le résultat de la partie.");
+    const ending = { message: String(message).slice(0, 500), info: String(info).slice(0, 2000), reveal: !!reveal };
+    if (state.ending) return { ...state, ending };
+    const next = { ...state, ending, control: { ...state.control, voteOpen: false, actionsOpen: false, resolving: false } };
+    return push(next, rec(next, env, "bell", { detail: "Fin de la partie", data: { end: true } }));
+  },
+  // Annule la fin. Votes et actions restent fermés : le MJ les rouvre lui-même.
+  reopenGame(state, _cmd, env) {
+    if (!state.ending) return state;
+    const next = { ...state, ending: null };
+    return push(next, rec(next, env, "bell", { detail: "Partie rouverte", data: { end: false } }));
   },
   conclude(state, { winner, notes, solos }) { return { ...state, conclusion: { winner, notes, solos: solos ?? state.conclusion.solos ?? [] } }; },
 };

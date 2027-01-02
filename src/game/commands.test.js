@@ -436,6 +436,36 @@ describe("contrôle de la partie", () => {
     assert.deepEqual(s.conclusion.solos, []);
   });
 
+  test("terminer la partie : refusée sans résultat, ferme votes et actions, texte mis à jour sans doublon, rouvrable", () => {
+    let s = base();
+    refused(s, { type: "endGame", message: "Bravo" }, /Choisis d'abord le résultat/);
+    s = run(s, { type: "conclude", winner: "village", notes: "secret MJ", solos: [] });
+    s = run(s, { type: "endGame", message: "Bravo", info: "Merci", reveal: false });
+    assert.deepEqual(s.ending, { message: "Bravo", info: "Merci", reveal: false });
+    assert.strictEqual(s.control.voteOpen, false);
+    assert.strictEqual(s.control.actionsOpen, false);
+    refused(s, { type: "vote", actor: s.players[0].id, target: s.players[1].id }, /Le vote est fermé/);
+    const bells = s.events.length;
+    s = run(s, { type: "endGame", message: "Bravo à tous", info: "", reveal: true });
+    assert.strictEqual(s.events.length, bells, "une 2e fois met le texte à jour sans nouvel événement");
+    assert.strictEqual(s.ending.message, "Bravo à tous");
+    s = run(s, { type: "reopenGame" });
+    assert.strictEqual(s.ending, null);
+    assert.strictEqual(s.control.voteOpen, false, "le MJ rouvre lui-même les votes");
+  });
+
+  test("écran de la maison : la fin montre le texte du MJ, les rôles seulement si reveal, jamais les notes privées", () => {
+    let s = run(base(), { type: "conclude", winner: "village", notes: "NOTE-PRIVEE", solos: [] });
+    assert.strictEqual(publicView(s).ending, null);
+    s = run(s, { type: "endGame", message: "Bravo", info: "Merci à tous", reveal: false });
+    let view = publicView(s);
+    assert.deepEqual([view.ending.result, view.ending.message, view.ending.info, view.ending.reveal], ["Victoire du village", "Bravo", "Merci à tous", null]);
+    assert.ok(!JSON.stringify(view).includes("Voyante"), "pas de rôle sans reveal");
+    assert.ok(!JSON.stringify(view).includes("NOTE-PRIVEE"));
+    view = publicView(run(s, { type: "endGame", message: "Bravo", info: "", reveal: true }));
+    assert.strictEqual(view.ending.reveal.find((p) => p.name === "J0").role, "Voyante");
+  });
+
   test("commande inconnue refusée", () => {
     refused(base(), { type: "triche" }, /Commande inconnue : triche/);
   });

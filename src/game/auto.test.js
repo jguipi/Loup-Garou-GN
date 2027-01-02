@@ -124,6 +124,10 @@ describe("la partie", () => {
     expect(s.conclusion.winner).toBe("wolf"); // aucun loup n'a perdu de vie
     expect(texts(s)).toContain("Fin de la partie");
     expect(s.control).toMatchObject({ voteOpen: false, actionsOpen: false });
+    expect(autoDue(s, Date.now() + 1e12)).toBe(false); // plus aucune résolution, même cloches dépassées
+    const view = publicView(s);
+    expect(view.ending.result).toBe("Victoire des loups"); // l'écran de la maison montre la fin sans commande du MJ
+    expect(view.timeline.ended).toBe(true);
   });
 
   test("s'arrête dès que tous les loups sont éliminés", () => {

@@ -914,7 +914,7 @@ Le maître du jeu doit préparer les rôles, les missions, les actions, les quê
 
 Cette option est en test. Elle permet de jouer sans personne à la place du maître du jeu : tout le monde est joueur.
 
-Elle se choisit au lancement de la partie dans l'application (case « Jouer sans maître du jeu »). Aucun mot de passe, aucun tableau du maître du jeu.
+Elle se choisit au lancement de la partie dans l'application (case « Jouer sans maître du jeu »). Aucun mot de passe, aucun tableau du maître du jeu. Il faut choisir un scénario : les rôles sont tirés au sort au lancement et restent cachés, même pour la personne qui crée la partie. Chacun découvre le sien avec son PIN.
 
 À chaque cloche, l'ordinateur partagé résout la manche seul, dans l'ordre de la section 6, avec des choix par défaut :
 
