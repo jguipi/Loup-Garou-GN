@@ -31,7 +31,7 @@ export default function Leaderboard() {
     <main className="game">
       <header className="bar">
         <div><h1>Classement</h1><p className="muted">{records.length} partie{records.length > 1 ? "s" : ""} terminée{records.length > 1 ? "s" : ""}. Mis à jour à la fin de chaque partie.</p></div>
-        <div className="row"><a href="#/">Accueil</a><button className="secondary" onClick={() => go("#/salle")}>Salle de jeu</button></div>
+        <div className="row"><a href="../">Page d'accueil</a><a href="#/">Menu du jeu</a><button className="secondary" onClick={() => go("#/salle")}>Salle de jeu</button></div>
       </header>
       {rows.length > 0 && <nav className="tabs" aria-label="Tableaux de bord">{[["classement", "Classement"], ["pouvoirs", "Rôles et pouvoirs"], ["scenarios", "Scénarios"], ...(records.some((g) => g.highlights?.length) ? [["faits", "Faits marquants"]] : [])].map(([k, l]) => <button key={k} className={tab === k ? "active" : "secondary"} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}</nav>}
       {tab === "pouvoirs" && rows.length > 0 && <Powers records={records} players={rows} />}
