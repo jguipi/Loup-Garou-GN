@@ -3,7 +3,7 @@
 //   npm run demo                      les deux parties
 //   npm run demo -- -g "sans MJ"      une seule
 import { test, expect } from "../fixtures.js";
-import { Demo } from "./demo.js";
+import { Demo, today } from "./demo.js";
 
 const WINNERS = [[/victoire des loups/i, "wolf"], [/Loup blanc/i, "white"], [/Joueur de flûte/i, "flute"], [/victoire du village/i, "village"]];
 
@@ -29,34 +29,30 @@ test("partie avec MJ", async ({ context, page }) => {
       break;
     }
   }
-  await d.finish(room);
+  await d.finish(room, "avec-mj");
 });
 
-// Partie sans MJ : l'ordinateur de la salle sonne et résout seul. Une fausse horloge saute d'une cloche à l'autre.
+// Partie sans MJ : l'ordinateur de la salle sonne et résout seul. La fausse horloge saute d'une cloche à l'autre.
 test("partie sans MJ", async ({ context, page }) => {
-  const d = new Demo(context, { clock: true });
-  await d.init({ startAt: today(20, 29, 30) });
+  const d = new Demo(context);
+  await d.init();
   const room = d.register(page);
   await d.createGame(room, { auto: true });
   await d.openWindow(room, "#/ecran");
   await d.tile();
 
-  const bells = [[20, 45], [21, 5], [21, 25], [21, 45]]; // cloches 2 à 5 (8 joueurs)
   for (let manche = 1; manche <= 4; manche++) {
     const start = Date.now();
     await playQuest(d, room, manche);
     await d.everyoneVotes(room, manche);
     await d.paceTo(start);
-    const [h, m] = bells[manche - 1];
-    await context.clock.fastForward(today(h, m, 2).getTime() - (await room.evaluate(() => Date.now())));
+    await d.ringNextBell(room);
     await expect(room.getByText(manche < 4 ? `Manche ${manche} résolue.` : /Fin de la partie/).first()).toBeVisible({ timeout: 20000 });
     if (await room.getByText(/Fin de la partie/).count()) break;
   }
   await expect(room.getByText(/Partie terminée/).first()).toBeVisible();
-  await d.finish(room);
+  await d.finish(room, "sans-mj");
 });
-
-const today = (h, m, s = 0) => { const date = new Date(); date.setHours(h, m, s, 0); return date; };
 
 // Sonne la cloche, applique attaques, pouvoirs, vote et chaînes, puis ouvre la manche suivante. Rend le vainqueur si la partie est jouée.
 async function gmResolve(d, gm, manche) {
@@ -64,11 +60,11 @@ async function gmResolve(d, gm, manche) {
   await d.click(gm.getByRole("button", { name: /Sonner la cloche/ }));
   const step = gm.locator("section.step button");
   const losses = step.filter({ hasText: /^(Perd 1 vie|Le plus voté perd 1 vie|Soin \+1|\+2 bulletins|Charmer |Convertir en loup|Appliquer)/ });
-  for (let i = 0, n = await losses.count(); i < n; i++) if (await losses.nth(i).isEnabled()) await d.click(losses.nth(i));
+  for (let i = 0, n = await losses.count(); i < n; i++) if (await losses.nth(i).isEnabled({ timeout: 500 }).catch(() => false)) await d.click(losses.nth(i)); // la liste change à chaque clic : un bouton peut avoir disparu
   const chain = step.filter({ hasText: /^Appliquer/ }); // les effets en chaîne apparaissent après les pertes de vie
-  for (let i = 0, n = await chain.count(); i < n; i++) if (await chain.nth(i).isEnabled()) await d.click(chain.nth(i));
+  for (let i = 0, n = await chain.count(); i < n; i++) if (await chain.nth(i).isEnabled({ timeout: 500 }).catch(() => false)) await d.click(chain.nth(i));
   await d.wait(800);
-  const hint = await gm.locator("p.warn", { hasText: "Indice de fin" }).first().textContent({ timeout: 1000 }).catch(() => "");
+  const hint = await gm.locator("p.warn", { hasText: /Indice de fin|Décompte du conseil final/ }).first().textContent({ timeout: 1000 }).catch(() => "");
   const winner = WINNERS.find(([re]) => re.test(hint))?.[1] || "";
   if (!winner && manche < 4) await d.click(gm.getByRole("button", { name: /^Ouvrir (Manche|Conseil)/ }));
   return winner;

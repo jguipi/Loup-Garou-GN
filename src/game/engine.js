@@ -2,6 +2,7 @@
 // L'état est un journal d'événements. Vies, votes et quotas se recalculent, rien n'est stocké en double.
 import { HOSTILE_ROLES, MAX_LIVES, PHASES, REWARD_TARGET, RESULTS, VIF_BONUSES, WOLF_ADVANTAGES, defaultCamp, isDuel, powersOf, roleKey } from "./rules.js";
 import { clock, minutesSince, narrate } from "./narrate.js";
+import { suggestSymbol } from "./symbols.js";
 
 export class GameError extends Error {}
 const fail = (message) => { throw new GameError(message); };
@@ -237,6 +238,20 @@ export function winCheck(state) {
   return NO_WIN;
 }
 export const winHint = (state) => winCheck(state).text;
+
+// Décompte du conseil final quand aucun camp n'a gagné avant (fin de game.md, section 5) : { winner, text }.
+export function finalCount(state) {
+  const wolves = state.players.filter((p) => p.camp === "wolf");
+  if (wolves.length) {
+    const lost = wolves.reduce((n, p) => n + MAX_LIVES - lives(state, p.id), 0);
+    return lost * 2 > wolves.length * MAX_LIVES
+      ? { winner: "village", text: "Les loups ont perdu plus de la moitié de leurs vies : victoire du village." }
+      : { winner: "wolf", text: "Les loups n'ont pas perdu plus de la moitié de leurs vies : victoire des loups." };
+  }
+  return state.players.filter((p) => isActive(state, p.id)).length * 2 > state.players.length
+    ? { winner: "village", text: "Plus de la moitié des joueurs sont encore actifs : victoire du village." }
+    : { winner: "unknown", text: "Moins de la moitié des joueurs sont encore actifs : aucun camp ne gagne." };
+}
 
 // Réponse conseillée à une enquête de Voyante ou d'Ivrogne. Le MJ peut toujours la changer.
 export function suggestInvestigation(state, askerId, targetId, env = defaultEnv) {
@@ -478,6 +493,20 @@ const COMMANDS = {
     return next;
   },
 
+  // Le symbole de meute est impossible à faire : un loup le fait changer, une seule fois par partie. Il change pour tous les loups (et les faux symboles).
+  // Jamais un objet caché : il faudrait le remettre à la main en pleine partie.
+  changeSymbol(state, { actor }, env) {
+    const p = needPlayer(state, actor);
+    if (!isWolf(state, actor) || p.role === "Loup dormant" || !state.config.symbol) fail("Seuls les loups qui ont un symbole de meute peuvent le changer.");
+    if (!isActive(state, actor)) fail("Les fantômes n'ont plus de pouvoir.");
+    if (liveEvents(state).some((e) => e.kind === "symbol")) fail("Le symbole a déjà été changé : une seule fois par partie.");
+    const symbol = suggestSymbol({ auto: true, not: state.config.symbol, rng: env.rng });
+    let next = { ...state, config: { ...state.config, symbol } };
+    next = push(next, rec(next, env, "symbol", { actor, detail: "Symbole de meute changé", before: state.config.symbol, after: symbol }));
+    for (const w of rewardWolves(next)) next = tellTo(next, env, w.id, `Un loup a fait changer le symbole de meute. Nouveau symbole : ${symbol}`);
+    return next;
+  },
+
   setPin(state, { id, pin }) { return mapPlayer(state, id, { pin }); },
   resetPin(state, { id }) { return mapPlayer(state, id, { pin: null }); },
 
@@ -618,6 +647,7 @@ const COMMANDS = {
     if (after > MAX_LIVES || after < 0) fail(`Annuler cet événement donnerait à ${t.name} un nombre de vies impossible. Annule d'abord ses événements plus récents.`);
     if (target.kind === "role" && t?.role === target.after) next = mapPlayer(next, t.id, { role: target.before });
     if (target.kind === "camp" && t?.camp === target.after) next = mapPlayer(next, t.id, { camp: target.before });
+    if (target.kind === "symbol" && next.config.symbol === target.after) next = { ...next, config: { ...next.config, symbol: target.before } };
     if (target.data?.power === "camp" && player(next, target.actor)?.camp === target.after) next = mapPlayer(next, target.actor, { camp: target.before });
     return next;
   },
@@ -702,7 +732,7 @@ function shiftBells(state, ms) {
   return state.config.bells.map((b) => (state.rung.includes(b.id) ? b : { ...b, at: new Date(new Date(b.at).getTime() + ms).toISOString() }));
 }
 
-export const PLAYER_COMMANDS = ["vote", "action", "wolfPaper", "rumor", "confession", "setPin", "useVif", "questVote", "questBonus"];
+export const PLAYER_COMMANDS = ["vote", "action", "wolfPaper", "rumor", "confession", "setPin", "useVif", "questVote", "questBonus", "changeSymbol"];
 
 export function apply(state, cmd, env = defaultEnv) {
   const fn = COMMANDS[cmd.type] || fail("Commande inconnue : " + cmd.type);

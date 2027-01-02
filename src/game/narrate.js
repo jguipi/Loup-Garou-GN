@@ -24,6 +24,7 @@ export function narrate(e) {
     case "grant": return `${t} reçoit une action en plus : ${powerLabel(e.data?.power)}`;
     case "void": return `Le MJ annule : ${e.detail}`;
     case "quest": return e.actor ? `${a}, en secret : ${e.detail}` : e.detail;
+    case "symbol": return `${a} fait changer le symbole de meute : ${e.after}`;
     case "note": return `Note du MJ : ${e.detail}`;
     default: return `${KINDS[e.kind] || e.kind} : ${e.detail}`;
   }

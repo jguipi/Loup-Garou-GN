@@ -104,7 +104,7 @@ export default function PlayerScreen({ store, state, id, onExit }) {
           </button>
         ))}
       </nav>
-      {tab === "carte" && <Card state={state} me={me} roles={roles} />}
+      {tab === "carte" && <Card state={state} me={me} roles={roles} run={run} />}
       {tab === "voter" && (
         <Vote state={state} me={me} run={run} onVoted={() => {
           if (state.control.confessionalOpen && confessionsLeft(state, id) > 0) {
@@ -122,7 +122,7 @@ export default function PlayerScreen({ store, state, id, onExit }) {
   );
 }
 
-function Card({ state, me, roles }) {
+function Card({ state, me, roles, run }) {
   const shown = shownRole(me.role);
   const info = roles[shown === "Maçon" ? "Maçons" : shown];
   const dormant = me.role === "Loup dormant"; // il se croit Voyante : ni camp ni symbole affichés
@@ -136,6 +136,7 @@ function Card({ state, me, roles }) {
       <p>{info?.text || "Demande les détails au MJ."}</p>
       <p>Ton camp : <strong>{wolf ? "Loups 🐺" : SOLO_ROLES.includes(me.role) ? "Solitaire" : "Village"}</strong></p>
       {(wolf || me.fakeSymbol) && state.config.symbol && <p className="symbol">Symbole de meute : <strong>{state.config.symbol}</strong></p>}
+      {wolf && state.config.symbol && isActive(state, me.id) && <SymbolChange state={state} me={me} run={run} />}
       {state.config.auto && me.role === "Maçon" && <p>L'autre Maçon : <strong>{state.players.filter((p) => p.role === "Maçon" && p.id !== me.id).map((p) => p.name).join(", ")}</strong></p>}
       {me.mission && <p>Ta mission secrète : {me.mission}</p>}
       {vif(state).holder === me.id && <p className="symbol">🏅 Tu as trouvé le Vif d'or. {vif(state).used ? "Tu l'as déjà utilisé." : "Utilise-le quand tu veux, dans l'onglet Mon pouvoir."}</p>}
@@ -146,6 +147,21 @@ function Card({ state, me, roles }) {
           <GhostRules state={state} me={me} />
         </div>
       )}
+    </div>
+  );
+}
+
+// Un symbole impossible à faire ce soir : les loups peuvent le changer une fois dans la partie. Le nouveau est le même pour tous les loups.
+function SymbolChange({ state, me, run }) {
+  const [asking, setAsking] = useState(false);
+  const used = liveEvents(state).some((e) => e.kind === "symbol");
+  if (used) return <p className="muted">Le symbole de meute a déjà été changé. Il ne peut plus l'être.</p>;
+  if (!asking) return <button type="button" className="secondary" onClick={() => setAsking(true)}>Ce symbole est impossible à faire</button>;
+  return (
+    <div className="row" role="group" aria-label="Changer le symbole de meute">
+      <p className="muted">Changer le symbole pour toute la meute ? Une seule fois par partie. Les autres loups recevront le nouveau dans leurs messages.</p>
+      <button type="button" onClick={() => { run({ type: "changeSymbol", actor: me.id }); setAsking(false); }}>Changer le symbole</button>
+      <button type="button" className="secondary" onClick={() => setAsking(false)}>Garder</button>
     </div>
   );
 }
@@ -271,11 +287,17 @@ function VifForm({ state, me, run }) {
 
 function PackPaper({ state, me, run }) {
   const [found, setFound] = useState([]);
-  const sent = liveEvents(state).some((e) => e.actor === me.id && e.data?.power === "meute");
+  const sent = liveEvents(state).filter((e) => e.actor === me.id && e.data?.power === "meute").at(-1);
+  const names = (ids) => ids.map((id) => state.players.find((p) => p.id === id)?.name).join(", ") || "personne";
   return (
     <fieldset className="power">
-      <legend>Papier de meute <small>(avant la deadline)</small></legend>
-      <p className="muted">Les loups que tu as trouvés (3 maximum). Le dernier papier envoyé compte.{sent ? " Tu en as déjà envoyé un." : ""}</p>
+      <legend>Papier de meute : les autres loups que tu as trouvés</legend>
+      <p className="muted">
+        Les loups ne se connaissent pas au départ. Avec le symbole de meute, cherche les autres. Avant la 1re cloche, touche ici les joueurs que tu crois être des loups (3 au maximum), puis envoie.
+      </p>
+      <p className="muted">
+        <strong>Toucher un nom veut dire « je pense que c'est un loup ».</strong> Rien ne te dit si tu as raison. Si chaque loup a trouvé tous les autres, sans aucun nom en trop ni en moins, la meute est complète : un loup tiré au sort reçoit 1 carte Attaque en plus. Un seul nom faux ou oublié, chez n'importe quel loup, et personne n'a de bonus. Tu ne perds jamais de vie à cause du papier.
+      </p>
       <div className="grid">
         {state.players.filter((p) => p.id !== me.id).map((p) => (
           <button type="button" key={p.id} className={found.includes(p.id) ? "active" : "secondary"}
@@ -284,6 +306,8 @@ function PackPaper({ state, me, run }) {
           </button>
         ))}
       </div>
+      <p className="muted">Choisis : {names(found)} ({found.length}/3). Tu peux laisser vide si tu n'as trouvé personne.</p>
+      {sent && <p className="muted">Ton dernier papier envoyé : {names(sent.data.found)}. Le dernier envoyé avant la cloche compte.</p>}
       <button type="button" onClick={() => run({ type: "wolfPaper", actor: me.id, found }, "Papier envoyé.")}>Envoyer le papier</button>
     </fieldset>
   );

@@ -1,9 +1,9 @@
 // Partie sans MJ (bêta). À chaque cloche, l'app fait ce que le MJ ferait dans l'onglet Résolution,
 // avec des choix par défaut. Même ordre que les règles : protections, blocages, attaques, pouvoirs,
 // vote, effets en chaîne, informations. Un refus des règles (GameError) saute l'étape, comme un clic refusé.
-import { MAX_LIVES, PHASES, defaultCamp } from "./rules.js";
+import { PHASES, defaultCamp } from "./rules.js";
 import {
-  GameError, apply, currentQuest, defaultEnv, inbox, isActive, liveEvents, lives, nextBell, player, resolveView,
+  GameError, apply, currentQuest, defaultEnv, finalCount, inbox, isActive, liveEvents, lives, nextBell, player, resolveView,
   rumors, settleQuest, soloWins, suggestInvestigation, tally, winCheck,
 } from "./engine.js";
 
@@ -171,7 +171,7 @@ export function autoResolve(state, env = defaultEnv) {
     tie ? "Égalité au vote : personne ne perd de vie." : "",
     veto ? "Veto des loups : le vote du village ne compte pas." : "",
   ].filter(Boolean).join(" ");
-  go({ type: "announce", text: `${PHASES[phase]} résolue. ${bilan}` });
+  go({ type: "announce", text: `${PHASES[phase]} ${phase === "4" ? "résolu" : "résolue"}. ${bilan}` });
   const fresh = rumors(s).filter((r) => r.phase === phase);
   if (fresh.length) go({ type: "announce", text: RUMOR + pick(fresh, env).detail });
   for (const r of rumors(s)) go({ type: "void", ref: r.id });
@@ -217,20 +217,7 @@ function proposeQuest(s, phase, env) {
 // Fin de partie : victoire atteinte, sinon décompte du conseil final (fin de game.md, section 5).
 function conclude(s, check, env) {
   let { winner, text } = check;
-  if (!winner) {
-    const wolves = s.players.filter((p) => p.camp === "wolf");
-    if (wolves.length) {
-      const lost = wolves.reduce((n, p) => n + MAX_LIVES - lives(s, p.id), 0);
-      [winner, text] = lost * 2 > wolves.length * MAX_LIVES
-        ? ["village", "Les loups ont perdu plus de la moitié de leurs vies : victoire du village."]
-        : ["wolf", "Les loups n'ont pas perdu plus de la moitié de leurs vies : victoire des loups."];
-    } else {
-      const active = s.players.filter((p) => isActive(s, p.id)).length;
-      [winner, text] = active * 2 > s.players.length
-        ? ["village", "Plus de la moitié des joueurs sont encore actifs : victoire du village."]
-        : ["unknown", "Moins de la moitié des joueurs sont encore actifs : aucun camp ne gagne."];
-    }
-  }
+  if (!winner) ({ winner, text } = finalCount(s));
   const solos = soloWins(s).filter((w) => !w.needsActive || isActive(s, w.id)).map((w) => w.id);
   s = apply(s, { type: "conclude", winner, notes: text, solos }, env);
   return apply(s, { type: "announce", text: `🏁 Fin de la partie. ${text}` }, env);

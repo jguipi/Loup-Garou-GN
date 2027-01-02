@@ -6,7 +6,7 @@ export const KINDS = {
   vote: "Vote", attack: "Attaque", protection: "Protection", avoided: "Mort / perte de vie évitée",
   loss: "Perte de vie", heal: "Soin", power: "Pouvoir / information", note: "Note",
   role: "Rôle modifié", camp: "Camp modifié", rumor: "Rumeur", confession: "Confession",
-  answer: "Réponse du MJ", vif: "Vif d'or", announce: "Annonce", bell: "Cloche", grant: "Action accordée", void: "Annulation", quest: "Quête",
+  answer: "Réponse du MJ", vif: "Vif d'or", announce: "Annonce", bell: "Cloche", grant: "Action accordée", void: "Annulation", quest: "Quête", symbol: "Symbole de meute",
 };
 export const RESULTS = {
   village: "Victoire du village", wolf: "Victoire des loups", white: "Victoire du Loup blanc seul",
@@ -43,11 +43,16 @@ export const WOLF_RE = /^(Loup |Infect Père des Loups)/;
 export const defaultCamp = (role) => (WOLF_RE.test(role) ? "wolf" : "village");
 export const wolfCount = (n) => (n <= 10 ? 2 : n <= 15 ? 3 : 4);
 
-// Horaires par défaut (fiche-mj.md). Moins de 7 joueurs : une seule quête, à l'intervention 3.
-export const DEFAULT_TIMES = {
-  normal: ["20:30", "20:45", "21:05", "21:25", "21:45"],
-  small: ["20:30", "20:45", "21:00", "21:15", "21:30"],
-};
+// Écarts par défaut entre les interventions, en minutes (fiche-mj.md). Moins de 7 joueurs : une seule quête, à l'intervention 3.
+const DEFAULT_GAPS = { normal: [15, 20, 20, 20], small: [15, 15, 15, 15] };
+// Les 5 heures « HH:MM » des interventions : la première part de l'heure donnée (par défaut maintenant), les autres suivent avec les écarts par défaut.
+export function defaultTimes(count, start = new Date()) {
+  let minutes = typeof start === "string" ? start.split(":").reduce((h, m) => h * 60 + Number(m), 0) : start.getHours() * 60 + start.getMinutes();
+  return [0, ...DEFAULT_GAPS[count >= 7 ? "normal" : "small"]].map((gap) => {
+    minutes = (minutes + gap) % 1440;
+    return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+  });
+}
 
 // Heures « HH:MM » du jour en dates ISO. Une heure plus petite que la précédente tombe après minuit : le lendemain.
 // startNow (partie sans MJ) : lancée après l'heure du début, tout glisse pour que le jeu commence maintenant.

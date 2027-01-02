@@ -190,6 +190,8 @@ Le maître du jeu choisit un seul symbole par partie :
 
 Le symbole se vérifie à voix basse ou à la main. Un loup qui l'essaie sur le mauvais joueur risque de se dévoiler.
 
+**Avec l'application :** une liste de symboles est prête (gestes comme tourner la main en rond sur son ventre, phrases de code avec la réponse de l'autre loup, objets cachés). Avec un maître du jeu, le bouton « Suggérer un symbole » en propose un au lancement, modifiable. Sans maître du jeu, il est tiré au sort, sans objet caché, et seuls les loups le voient sur leur carte.
+
 ### Faux symbole
 
 Le maître du jeu donne le même symbole à 1 ou 2 rôles de confusion (Ivrogne, Espion). Un loup peut donc croire avoir trouvé un complice alors que ce n'est pas le cas.
@@ -935,6 +937,7 @@ Ce qui n'existe pas dans cette version :
 - Le Vif d'or.
 - Les missions individuelles : ni mission secrète, ni mission de fantôme. Seules les quêtes de groupe restent.
 - Les corrections : une erreur ne peut pas être réparée.
+- Le choix du symbole de meute : il est tiré au sort dans la liste de l'application, sans objet caché.
 - Les rôles qui dépendent d'un humain, sans effet : Lavandière, Détective, Empathe, Montreur d'ours, Gitane, Maire, Saint, Loup dormant.
 - Le scénario 18 (Le réveil) : ses deux loups sont dormants et ne se réveillent jamais sans maître du jeu. L'application ne le propose pas.
 - Un converti (Infect, Enfant sauvage) devient un Loup simple : 3 cartes Attaque au lieu de 2.

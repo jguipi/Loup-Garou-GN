@@ -54,6 +54,43 @@ describe("rôle caché", () => {
     expect(screen.getByText(/Symbole de meute/).textContent).toContain("🌙");
   });
 
+  test("un loup peut changer un symbole impossible à faire, une seule fois, et l'autre loup reçoit le nouveau", async () => {
+    const user = userEvent.setup();
+    const { host } = await player("Eve", { config: { symbol: "Geste : se gratter le coude droit en terminant une phrase." } });
+    await user.click(screen.getByRole("button", { name: /Découvrir mon rôle/ }));
+    await user.click(screen.getByRole("button", { name: "Ce symbole est impossible à faire" }));
+    await user.click(screen.getByRole("button", { name: "Garder" })); // on peut renoncer
+    await user.click(screen.getByRole("button", { name: "Ce symbole est impossible à faire" }));
+    await user.click(screen.getByRole("button", { name: "Changer le symbole" }));
+    const now = host.getState().config.symbol;
+    expect(now).not.toContain("coude droit");
+    expect(screen.getByText(/Symbole de meute/).textContent).toContain(now);
+    expect(screen.getByText(/déjà été changé/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Ce symbole est impossible à faire" })).toBeNull();
+    const felix = host.getState().players.find((p) => p.name === "Félix");
+    expect((await import("../game/engine.js")).inbox(host.getState(), felix.id).some((e) => e.detail.includes(now))).toBe(true);
+  });
+
+  test("le village n'a pas de bouton de changement, ni de symbole", async () => {
+    const user = userEvent.setup();
+    await player("Alice", { config: { symbol: "🌙" } });
+    await user.click(screen.getByRole("button", { name: /Découvrir mon rôle/ }));
+    expect(screen.queryByRole("button", { name: /impossible à faire/ })).toBeNull();
+  });
+
+  test("le papier de meute explique ce que veut dire un nom touché, et rappelle le dernier envoi", async () => {
+    const user = userEvent.setup();
+    await player("Eve");
+    await tab(user, "Mon pouvoir");
+    expect(screen.getByText(/Toucher un nom veut dire « je pense que c'est un loup »/)).toBeTruthy();
+    expect(screen.getByText(/Tu ne perds jamais de vie à cause du papier/)).toBeTruthy();
+    const paper = within(screen.getByText(/Papier de meute/).closest("fieldset"));
+    await user.click(paper.getByRole("button", { name: "Alice" }));
+    expect(screen.getByText(/Choisis : Alice \(1\/3\)/)).toBeTruthy();
+    await user.click(paper.getByRole("button", { name: "Envoyer le papier" }));
+    expect(await screen.findByText(/Ton dernier papier envoyé : Alice/)).toBeTruthy();
+  });
+
   test("le Loup dormant voit une carte de Voyante, sans camp de loups ni symbole", async () => {
     const user = userEvent.setup();
     await player("Eve", { config: { symbol: "🌙" }, players: PLAYERS.map((p) => (p.name === "Eve" ? { ...p, role: "Loup dormant" } : p)) });

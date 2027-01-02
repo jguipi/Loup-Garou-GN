@@ -6,6 +6,7 @@ import { run, who, mkGame } from "../testing/engine.js";
 
 const game = () => mkGame(["Voyante", "Salvateur", "Reclus", "Bouffon", "Loup simple", "Loup simple"], {
   bells: [{ id: "b1", label: "Intervention 1", at: "20:30" }, { id: "b2", label: "Intervention 2", at: "20:45" }],
+  symbol: "Geste : se gratter le coude droit en terminant une phrase.",
   quests: [{ name: "Beer pong", kind: "duel de champions", duration: "5 minutes", howNoGm: "Formez 2 équipes." }],
 });
 // Le JSON du récap est dans le bloc clôturé après « Données de la partie ».
@@ -24,6 +25,7 @@ function fullGame() {
   s = run(s, { type: "record", kind: "heal", target: b.id, detail: "Soin" });
   s = run(s, { type: "setRole", id: a.id, role: "Soldat" });
   s = run(s, { type: "setCamp", id: a.id, camp: "wolf" });
+  s = run(s, { type: "changeSymbol", actor: wolf.id });
   s = run(s, { type: "rumor", text: "Quelqu'un ment" });
   s = run(s, { type: "confession", actor: a.id, clipId: "J0/c.webm", context: "libre" });
   s = run(s, { type: "answer", target: voy.id, text: "Enquête sur J1 : PAS LOUP" });

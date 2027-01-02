@@ -2,7 +2,7 @@ import { test, assert } from "vitest";
 import { KINDS } from "./rules.js";
 import { narrate, clock, minutesSince } from "./narrate.js";
 
-const base = { actorName: "Anna", targetName: "Bob", detail: "détail", weight: 1, data: { power: "salvateur" } };
+const base = { actorName: "Anna", targetName: "Bob", detail: "détail", after: "Geste : x", weight: 1, data: { power: "salvateur" } };
 
 test("chaque type d'événement du moteur a une phrase dédiée, pas le repli générique", () => {
   for (const kind of Object.keys(KINDS)) {
